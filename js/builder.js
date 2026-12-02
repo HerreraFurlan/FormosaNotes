@@ -529,6 +529,12 @@ const updateBuilderPreview = (precomputedSyntagmas = null) => {
     if (chEl) chEl.textContent = chinese;
     if (pyEl) pyEl.textContent = pinyin;
 
+    // Keep TTS UI button attributes synchronized with current constructed sentence
+    const ttsBuilderBtn = document.getElementById('btn-tts-builder');
+    const ttsBuilderSlowBtn = document.getElementById('btn-tts-builder-slow');
+    if (ttsBuilderBtn) ttsBuilderBtn.dataset.ttsText = chinese;
+    if (ttsBuilderSlowBtn) ttsBuilderSlowBtn.dataset.ttsText = chinese;
+
     if (formulaInput && !formulaManuallyEdited && typeof SyntaxEngine !== 'undefined' && SyntaxEngine.generateStructureFormula) {
         const syns = precomputedSyntagmas || SyntaxEngine.detectSyntagmas(builderTokens);
         formulaInput.value = SyntaxEngine.generateStructureFormula(syns);
@@ -584,6 +590,10 @@ const initBuilder = () => {
                 corrEl.innerHTML = `<div>${result.correccion || ''}</div><div style="font-size:0.95rem; font-family:var(--font-main); color:var(--text-secondary); margin-top:0.2rem;">${result.pinyin}</div>`;
             } else {
                 corrEl.textContent = result.correccion || '';
+            }
+            const ttsAiBtn = document.getElementById('btn-tts-ai-correction');
+            if (ttsAiBtn) {
+                ttsAiBtn.dataset.ttsText = result.correccion || chinese;
             }
             document.getElementById('ai-translation').textContent = result.traduccion || '';
 
@@ -825,7 +835,7 @@ const initBuilder = () => {
  * soporte de clic rápido para insertar y proyección en vivo de Ghost Slots en el DOM.
  * @param {string} filter - Filtro de categoría ('todos' o una de las categorías: N, V, Adv, Conj, Prep, M, Ptc, Det, Num, Phr)
  */
-const renderWordBank = (filter = 'todos') => {
+const renderWordBank = (catFilter = null, lessonFilter = null) => {
     const bankEl = document.getElementById('word-bank-grid');
     if (!bankEl) return;
 
@@ -844,9 +854,19 @@ const renderWordBank = (filter = 'todos') => {
         return;
     }
 
+    const activeCats = catFilter
+        ? (Array.isArray(catFilter) ? catFilter : [catFilter])
+        : (Array.isArray(window.currentBankCategories) ? window.currentBankCategories : ['todos']);
+    const activeLessons = lessonFilter
+        ? (Array.isArray(lessonFilter) ? lessonFilter : [lessonFilter])
+        : (Array.isArray(window.currentBankLessons) ? window.currentBankLessons : ['todas']);
+
     let words = getAllWords();
-    if (filter !== 'todos') {
-        words = words.filter(w => w.categoria === filter);
+    if (!activeCats.includes('todos') && activeCats.length > 0) {
+        words = words.filter(w => activeCats.includes(w.categoria));
+    }
+    if (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.matchesLessonFilter === 'function') {
+        words = words.filter(w => APP_CONFIG.matchesLessonFilter(w, activeLessons));
     }
 
     const initialBatch = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ui?.initialCardBatchSize)

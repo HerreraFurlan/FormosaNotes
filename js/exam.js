@@ -75,8 +75,9 @@ const loadExamPrefs = () => {
         if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
+                const maxLesson = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.count) || 9;
                 if (Array.isArray(parsed.selectedLessons) && parsed.selectedLessons.length > 0) {
-                    examPrefs.selectedLessons = parsed.selectedLessons.map(Number).filter(n => n >= 1 && n <= 8);
+                    examPrefs.selectedLessons = parsed.selectedLessons.map(Number).filter(n => n >= 1 && n <= maxLesson);
                 }
                 if (typeof parsed.includeUnassigned === 'boolean') {
                     examPrefs.includeUnassigned = parsed.includeUnassigned;
@@ -854,52 +855,40 @@ const renderExamWelcome = (container) => {
     const maxLessonNum = Math.max(...lessonNumbers);
 
     container.innerHTML = `
-        <div class="exam-welcome-card">
+        <div class="exam-welcome-card exam-welcome-compact">
             <div class="exam-welcome-header">
-                <div class="exam-badge">${isEn ? 'Official TOCFL Simulator · Customizable' : 'Simulador Oficial TOCFL · Personalizable'}</div>
                 <h1 class="exam-title">${isEn ? 'Exam Simulation' : 'Simulación de Examen'}</h1>
                 <p class="exam-subtitle">${isEn
-                    ? 'Configure the target lessons you want to take and customize the evaluation areas, length, and sentence complexity.'
-                    : 'Configura las lecciones foco que vas a presentar y personaliza las áreas, la extensión y la complejidad de las frases.'}</p>
+                    ? 'Choose target lessons, areas, length, and sentence complexity.'
+                    : 'Elige las lecciones foco, áreas a evaluar, extensión y complejidad.'}</p>
             </div>
 
-            <!-- PASO 0: Selector libre de Lecciones Foco -->
+            <!-- Selector compacto de Lecciones Foco -->
             <div class="exam-lesson-selector-card">
                 <div class="exam-section-header-row">
                     <div class="exam-lesson-selector-title">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
-                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-                        </svg>
-                        <span>${isEn ? 'Lessons to evaluate (Direct focus)' : 'Lecciones a evaluar (Enfoque directo)'}</span>
+                        <span>${isEn ? 'Target lessons' : 'Lecciones foco'}</span>
                     </div>
                     <div class="exam-quick-lesson-btns">
+                        <label class="exam-unassigned-checkbox-label">
+                            <input type="checkbox" id="exam-toggle-unassigned" ${examPrefs.includeUnassigned ? 'checked' : ''}>
+                            <span>${isEn ? 'Include unassigned (/)' : 'Sin lección (/)'}</span>
+                        </label>
                         <button type="button" class="btn btn-secondary btn-sm" id="btn-exam-all-lessons" title="${isEn ? 'Select all lessons' : 'Seleccionar todas las lecciones'}">
-                            📚 ${isEn ? `All (L1–L${maxLessonNum})` : `Todas (L1–L${maxLessonNum})`}
+                            ${isEn ? `All (L1–L${maxLessonNum})` : `Todas (L1–L${maxLessonNum})`}
                         </button>
                     </div>
                 </div>
-                <p class="exam-lesson-hint">
-                    ${isEn
-                        ? 'Select <strong>any combination of lessons</strong> so the exam directly tests their vocabulary and grammar structures. Earlier lessons will only be used as support context.'
-                        : 'Selecciona <strong>cualquier combinación de lecciones</strong> para que el examen evalúe sus palabras y estructuras. Las lecciones anteriores se usarán únicamente como base gramatical de soporte.'}
-                </p>
-                <div class="exam-lesson-checkboxes" id="exam-lesson-checkboxes">
+                <div class="exam-lesson-checkboxes exam-lesson-pills-compact" id="exam-lesson-checkboxes">
                     ${lessonNumbers.map(num => {
                         const isChecked = examPrefs.selectedLessons.includes(num);
                         return `
                             <label class="exam-lesson-cb-card ${isChecked ? 'active' : ''}">
                                 <input type="checkbox" data-lesson="${num}" ${isChecked ? 'checked' : ''}>
-                                <span class="cb-label">${isEn ? `Lesson ${num}` : `Lección ${num}`}</span>
+                                <span class="cb-label">L${num}</span>
                             </label>
                         `;
                     }).join('')}
-                </div>
-                <div class="exam-lesson-extra">
-                    <label class="exam-unassigned-checkbox-label">
-                        <input type="checkbox" id="exam-toggle-unassigned" ${examPrefs.includeUnassigned ? 'checked' : ''}>
-                        <span>${isEn ? 'Include cards without assigned lesson (/)' : 'Incluir tarjetas sin lección asignada (/)'}</span>
-                    </label>
                 </div>
             </div>
 
@@ -910,40 +899,32 @@ const renderExamWelcome = (container) => {
                     <label class="exam-area-card ${examPrefs.areas.vocabulario ? 'active' : ''}">
                         <input type="checkbox" data-area="vocabulario" ${examPrefs.areas.vocabulario ? 'checked' : ''}>
                         <div class="exam-area-body">
-                            <div class="exam-area-title">📖 ${isEn ? 'Vocabulary' : 'Vocabulario'} <span class="exam-area-tag">${isEn ? 'Phases 1–2' : 'Fases 1–2'}</span></div>
-                            <p class="exam-area-desc">${isEn
-                                ? `Recognize characters from Pinyin and type Pinyin with tones from the character (${qCount * 2} items).`
-                                : `Reconocer caracteres dado el Pinyin y escribir el Pinyin con tonos dado el carácter (${qCount * 2} reactivos).`}</p>
+                            <div class="exam-area-title">${isEn ? 'Vocabulary' : 'Vocabulario'} <span class="exam-area-tag">${qCount * 2} ${isEn ? 'items' : 'reactivos'}</span></div>
+                            <p class="exam-area-desc">${isEn ? 'Pinyin → Hanzi & Hanzi → Pinyin' : 'Pinyin → Hanzi y Hanzi → Pinyin'}</p>
                         </div>
                     </label>
 
                     <label class="exam-area-card ${examPrefs.areas.gramatica ? 'active' : ''}">
                         <input type="checkbox" data-area="gramatica" ${examPrefs.areas.gramatica ? 'checked' : ''}>
                         <div class="exam-area-body">
-                            <div class="exam-area-title">🧩 ${isEn ? 'Grammar' : 'Gramática'} <span class="exam-area-tag">${isEn ? 'Phases 3–4' : 'Fases 3–4'}</span></div>
-                            <p class="exam-area-desc">${isEn
-                                ? `Fill in the blanks (<code>[ ___ ]</code>) and multiple choice (A, B, C) on target structures (${qCount * 2} items).`
-                                : `Completado de frases (<code>[ ___ ]</code>) y selección múltiple (A, B, C) sobre las estructuras foco (${qCount * 2} reactivos).`}</p>
+                            <div class="exam-area-title">${isEn ? 'Grammar' : 'Gramática'} <span class="exam-area-tag">${qCount * 2} ${isEn ? 'items' : 'reactivos'}</span></div>
+                            <p class="exam-area-desc">${isEn ? 'Fill in blanks & multiple choice' : 'Completado y selección múltiple'}</p>
                         </div>
                     </label>
 
                     <label class="exam-area-card ${examPrefs.areas.redaccion ? 'active' : ''}">
                         <input type="checkbox" data-area="redaccion" ${examPrefs.areas.redaccion ? 'checked' : ''}>
                         <div class="exam-area-body">
-                            <div class="exam-area-title">✍️ ${isEn ? 'Writing' : 'Redacción'} <span class="exam-area-tag">${isEn ? 'Phases 5–6' : 'Fases 5–6'}</span></div>
-                            <p class="exam-area-desc">${isEn
-                                ? `Open situational responses and guided writing (using a required word or structure) (${qCount * 2} items).`
-                                : `Respuestas a preguntas libres y redacción con directrices (usar palabra o estructura específica) (${qCount * 2} reactivos).`}</p>
+                            <div class="exam-area-title">${isEn ? 'Writing' : 'Redacción'} <span class="exam-area-tag">${qCount * 2} ${isEn ? 'items' : 'reactivos'}</span></div>
+                            <p class="exam-area-desc">${isEn ? 'Situational & guided writing' : 'Respuestas libres y con directrices'}</p>
                         </div>
                     </label>
 
                     <label class="exam-area-card ${examPrefs.areas.lectura ? 'active' : ''}">
                         <input type="checkbox" data-area="lectura" ${examPrefs.areas.lectura ? 'checked' : ''}>
                         <div class="exam-area-body">
-                            <div class="exam-area-title">📜 ${isEn ? 'Reading' : 'Lectura'} <span class="exam-area-tag">${isEn ? 'Phase 7' : 'Fase 7'}</span></div>
-                            <p class="exam-area-desc">${isEn
-                                ? `Traditional Chinese reading passage with True/False and Multiple Choice questions (${qCount * 2} items).`
-                                : `Relato en chino tradicional con preguntas de Verdadero/Falso y Opción Múltiple (${qCount * 2} reactivos).`}</p>
+                            <div class="exam-area-title">${isEn ? 'Reading' : 'Lectura'} <span class="exam-area-tag">${qCount * 2} ${isEn ? 'items' : 'reactivos'}</span></div>
+                            <p class="exam-area-desc">${isEn ? 'Short story · T/F & MCQ' : 'Relato corto · V/F y opción múltiple'}</p>
                         </div>
                     </label>
                 </div>
@@ -951,40 +932,38 @@ const renderExamWelcome = (container) => {
 
             <!-- NIVEL 2 Y NIVEL 3 EN FILA -->
             <div class="exam-custom-row-2col">
-                <!-- NIVEL 2: Cantidad de preguntas por tema -->
                 <div class="exam-custom-section">
-                    <div class="exam-custom-title">${isEn ? '2. Questions per topic' : '2. Cantidad de preguntas por tema'}</div>
+                    <div class="exam-custom-title">${isEn ? '2. Questions per topic' : '2. Preguntas por tema'}</div>
                     <div class="exam-segmented-group" id="exam-count-group">
                         <button type="button" class="exam-seg-btn ${examPrefs.questionCount === 3 ? 'active' : ''}" data-count="3">
-                            <strong>⚡ ${isEn ? 'Short (3)' : 'Corto (3)'}</strong>
-                            <small>${isEn ? '3 per subphase' : '3 por subfase'}</small>
+                            <strong>${isEn ? 'Short' : 'Corto'}</strong>
+                            <small>3 / ${isEn ? 'phase' : 'fase'}</small>
                         </button>
                         <button type="button" class="exam-seg-btn ${examPrefs.questionCount === 5 ? 'active' : ''}" data-count="5">
-                            <strong>⚖️ ${isEn ? 'Medium (5)' : 'Medio (5)'}</strong>
-                            <small>${isEn ? '5 per subphase' : '5 por subfase'}</small>
+                            <strong>${isEn ? 'Medium' : 'Medio'}</strong>
+                            <small>5 / ${isEn ? 'phase' : 'fase'}</small>
                         </button>
                         <button type="button" class="exam-seg-btn ${examPrefs.questionCount === 10 ? 'active' : ''}" data-count="10">
-                            <strong>🏆 ${isEn ? 'Long (10)' : 'Largo (10)'}</strong>
-                            <small>${isEn ? '10 per subphase' : '10 por subfase'}</small>
+                            <strong>${isEn ? 'Long' : 'Largo'}</strong>
+                            <small>10 / ${isEn ? 'phase' : 'fase'}</small>
                         </button>
                     </div>
                 </div>
 
-                <!-- NIVEL 3: Dificultad (Longitud de frases) -->
                 <div class="exam-custom-section">
-                    <div class="exam-custom-title">${isEn ? '3. Difficulty (Sentence length)' : '3. Dificultad (Longitud de frases)'}</div>
+                    <div class="exam-custom-title">${isEn ? '3. Difficulty' : '3. Dificultad'}</div>
                     <div class="exam-segmented-group" id="exam-difficulty-group">
                         <button type="button" class="exam-seg-btn ${examPrefs.difficulty === 'basico' ? 'active' : ''}" data-diff="basico">
-                            <strong>🟢 ${isEn ? 'Basic' : 'Básico'}</strong>
-                            <small>${isEn ? 'Short (6–10 chars)' : 'Frases cortas (6–10 caract.)'}</small>
+                            <strong>${isEn ? 'Basic' : 'Básico'}</strong>
+                            <small>6–10 ${isEn ? 'chars' : 'caract.'}</small>
                         </button>
                         <button type="button" class="exam-seg-btn ${examPrefs.difficulty === 'estandar' ? 'active' : ''}" data-diff="estandar">
-                            <strong>🟡 ${isEn ? 'Standard' : 'Estándar'}</strong>
-                            <small>${isEn ? 'Exam level (10–16 chars)' : 'Nivel examen (10–16 caract.)'}</small>
+                            <strong>${isEn ? 'Standard' : 'Estándar'}</strong>
+                            <small>10–16 ${isEn ? 'chars' : 'caract.'}</small>
                         </button>
                         <button type="button" class="exam-seg-btn ${examPrefs.difficulty === 'avanzado' ? 'active' : ''}" data-diff="avanzado">
-                            <strong>🔴 ${isEn ? 'Advanced' : 'Avanzado'}</strong>
-                            <small>${isEn ? 'Compound (16–25 chars)' : 'Compuestas (16–25 caract.)'}</small>
+                            <strong>${isEn ? 'Advanced' : 'Avanzado'}</strong>
+                            <small>16–25 ${isEn ? 'chars' : 'caract.'}</small>
                         </button>
                     </div>
                 </div>
@@ -992,7 +971,7 @@ const renderExamWelcome = (container) => {
 
             <div class="exam-welcome-actions">
                 <button class="btn btn-primary btn-lg" id="btn-start-exam">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
                         <polygon points="5 3 19 12 5 21 5 3"></polygon>
                     </svg>
                     ${isEn ? `Start Exam (${totalQuestions} questions)` : `Comenzar Examen (${totalQuestions} preguntas)`}

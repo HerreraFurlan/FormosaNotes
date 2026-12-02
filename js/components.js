@@ -108,6 +108,11 @@ if (typeof window !== 'undefined') {
 }
 
 // --------------------------------------------------
+// Shared TTS Icon SVG (UI-only placeholder for upcoming TTS)
+// --------------------------------------------------
+const TTS_SPEAKER_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+
+// --------------------------------------------------
 // Flashcard (library & export grid)
 // --------------------------------------------------
 
@@ -115,11 +120,11 @@ if (typeof window !== 'undefined') {
  * Creates a full flashcard element with front/back flip.
  * Uses O(1) getWordById lookup for classifiers and radicals.
  * @param {object} word - Word data object
- * @param {object} options - { showSelect: boolean, showActions: boolean, isSelected: boolean, onSelectToggle: Function }
+ * @param {object} options - { showSelect: boolean, isSelected: boolean, onSelectToggle: Function }
  * @returns {HTMLElement}
  */
 const createFlashcard = (word, options = {}) => {
-    const { showSelect = false, showActions = false, isSelected = false, onSelectToggle = null } = options;
+    const { showSelect = false, isSelected = false, onSelectToggle = null } = options;
     const color = CATEGORY_COLORS[word.categoria] || 'var(--color-noun)';
 
     const wrapper = document.createElement('div');
@@ -146,26 +151,6 @@ const createFlashcard = (word, options = {}) => {
         wrapper.appendChild(selectDiv);
     }
 
-    // Edit/Delete action buttons
-    if (showActions) {
-        const actions = document.createElement('div');
-        actions.className = 'card-actions';
-        const editTitle = (typeof window !== 'undefined' && window.I18N) ? window.I18N.t('cardEdit') : 'Editar';
-        const deleteTitle = (typeof window !== 'undefined' && window.I18N) ? window.I18N.t('cardDelete') : 'Eliminar';
-        actions.innerHTML = `
-            <button class="edit-btn" title="${editTitle}" data-id="${word.id}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            </button>
-            <button class="delete-btn" title="${deleteTitle}" data-id="${word.id}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
-            </button>
-        `;
-        actions.addEventListener('click', (e) => e.stopPropagation());
-        actions.querySelector('.edit-btn').addEventListener('click', () => openEditDialog(word.id));
-        actions.querySelector('.delete-btn').addEventListener('click', () => openDeleteDialog(word.id, word.tradicional));
-        wrapper.appendChild(actions);
-    }
-
     // The flipping card container
     const card = document.createElement('div');
     card.className = 'flashcard';
@@ -184,12 +169,22 @@ const createFlashcard = (word, options = {}) => {
         ? ((window.I18N && window.I18N.getLessonLabel) ? window.I18N.getLessonLabel(word.leccion, true) : `L${word.leccion}`)
         : '';
 
+    const ttsTitle = (typeof window !== 'undefined' && window.I18N) ? window.I18N.t('ttsListenTitle') : 'Escuchar pronunciación';
+    const ttsBtnHtml = !showSelect ? `
+        <button type="button" class="tts-btn card-tts-btn" data-tts-text="${escapeHtml(word.tradicional)}" data-tts-rate="1" title="${ttsTitle}" aria-label="${ttsTitle}">
+            ${TTS_SPEAKER_SVG}
+        </button>
+    ` : '';
+
     const front = document.createElement('div');
     front.className = 'card-face card-front';
     front.innerHTML = `
-        ${word.zhuyin ? `<span class="zhuyin-corner">${word.zhuyin}</span>` : ''}
+        ${ttsBtnHtml}
         <div class="chinese-char ${lenClass}">${word.tradicional}</div>
-        <div class="pinyin-label ${pinyinLenClass}">${word.pinyin}</div>
+        <div class="card-front-pronunciation">
+            <div class="pinyin-label ${pinyinLenClass}">${word.pinyin}</div>
+            ${word.zhuyin ? `<div class="zhuyin-corner zhuyin-front-label">${word.zhuyin}</div>` : ''}
+        </div>
         <span class="card-category-badge badge badge-${word.categoria}" title="${posBadge.tooltip}">${posBadge.label}${lessonShort ? ` · ${lessonShort}` : ''}</span>
     `;
 
@@ -229,6 +224,7 @@ const createFlashcard = (word, options = {}) => {
     const notesText = getNotes(word);
 
     back.innerHTML = `
+        ${ttsBtnHtml}
         <div class="card-back-body">
             <div class="spanish-meaning">${meaningText}</div>
             <div class="card-pronunciation-block">
@@ -248,6 +244,10 @@ const createFlashcard = (word, options = {}) => {
             </div>
         ` : ''}
     `;
+
+    // Prevent TTS button clicks from flipping the card
+    front.querySelectorAll('.card-tts-btn').forEach(btn => btn.addEventListener('click', (e) => e.stopPropagation()));
+    back.querySelectorAll('.card-tts-btn').forEach(btn => btn.addEventListener('click', (e) => e.stopPropagation()));
 
     card.appendChild(front);
     card.appendChild(back);
@@ -394,15 +394,15 @@ const parseFormulaVariants = (rawFormula) => {
         let badgeType = 'info';
         let expr = part;
 
-        const prefixMatch = part.match(/^((?:Afirm\.|Neg\.|Preg\.|Total|Parcial|Completa|Breve|Estándar|Taiwán|Prohibición|\d+\))\s*:?)\s*(.*)/i);
+        const prefixMatch = part.match(/^((?:Af+irm\.|Neg\.|Preg\.|Quest\.|Q\.|Total|Parcial|Partial|Completa|Complete|Full|Breve|Short|Long|Large|Estándar|Standard|Taiwán|Taiwan|Prohibición|Prohibition|Formal|Informal|Coloquial|Colloquial|Pos\.|Positiva|Positive|\d+\))\s*:?|[A-Za-zÁÉÍÓÚáéíóúÑñ][A-Za-zÁÉÍÓÚáéíóúÑñ\s\.\/-]{1,22}:)\s*(.*)/i);
         if (prefixMatch) {
             label = prefixMatch[1].replace(/:$/, '').trim();
             expr = prefixMatch[2].trim();
 
             const lower = label.toLowerCase();
-            if (lower.startsWith('afirm')) badgeType = 'afirm';
+            if (lower.startsWith('afirm') || lower.startsWith('affirm') || lower.startsWith('pos')) badgeType = 'afirm';
             else if (lower.startsWith('neg') || lower.includes('prohib')) badgeType = 'neg';
-            else if (lower.startsWith('preg')) badgeType = 'preg';
+            else if (lower.startsWith('preg') || lower.startsWith('quest') || lower === 'q.') badgeType = 'preg';
             else badgeType = 'info';
         }
 
@@ -597,14 +597,12 @@ const createStructureCard = (struct) => {
     div.dataset.id = struct.id;
 
     const t = (key, fallback) => (typeof window !== 'undefined' && window.I18N) ? window.I18N.t(key) : fallback;
-    const deleteTitle = t('cardDelete', 'Eliminar');
     const copyTitle = t('structCopyFormula', 'Copiar fórmula');
     const copiedToast = t('structFormulaCopied', 'Fórmula copiada al portapapeles');
-    const blueprintTitle = t('structBlueprintTitle', 'Estructura de la Oración');
-    const usageTitle = t('structUsageTitle', 'Uso y Reglas Gramaticales');
-    const examplesTitle = t('structExamplesTitle', 'Ejemplos de Aplicación');
+    const examplesTitle = t('structExamplesTitle', 'Ejemplos');
     const showAllTemplate = t('structShowAll', 'Ver todos ({count}) ▾');
     const showCompactText = t('structShowCompact', 'Modo compacto ▴');
+    const ttsTitle = t('ttsListenTitle', 'Escuchar pronunciación');
 
     const transValue = (typeof window !== 'undefined' && window.I18N && window.I18N.getStructureTranslation)
         ? window.I18N.getStructureTranslation(struct)
@@ -621,7 +619,7 @@ const createStructureCard = (struct) => {
         ? (typeof I18N !== 'undefined' ? I18N.getLessonLabel(struct.leccion, false) : 'Lección ' + struct.leccion)
         : (typeof I18N !== 'undefined' ? I18N.t('unassignedLessonTitle') : 'Sin lección asignada');
 
-    // 1. Header
+    // 1. Header (read-only: copy formula only)
     let html = `
         <div class="structure-card-header">
             <div class="structure-title-row">
@@ -629,11 +627,8 @@ const createStructureCard = (struct) => {
                 <h4>${escapeHtml(struct.nombre)}</h4>
             </div>
             <div class="structure-actions">
-                <button class="btn-ghost btn-icon copy-formula-btn" title="${copyTitle}" aria-label="${copyTitle}">
+                <button type="button" class="btn-ghost btn-icon copy-formula-btn" title="${copyTitle}" aria-label="${copyTitle}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-                </button>
-                <button class="btn-ghost btn-icon delete-btn" title="${deleteTitle}" data-id="${struct.id}" aria-label="${deleteTitle}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
                 </button>
             </div>
         </div>
@@ -642,35 +637,25 @@ const createStructureCard = (struct) => {
     // 2. Blueprint (Sentence Structure)
     html += `
         <div class="struct-blueprint-section">
-            <div class="struct-subhead">
-                <span class="subhead-icon">📐</span>
-                <span>${blueprintTitle}</span>
-            </div>
             ${renderFormulaBlueprint(struct.formula)}
         </div>
     `;
 
-    // 3. Usage & Rules (Prominent Grammar Description)
+    // 3. Usage & Rules (Clean Grammar Description)
     if (struct.notas) {
         html += `
             <div class="struct-usage-section">
-                <div class="struct-subhead">
-                    <span class="subhead-icon">💡</span>
-                    <span>${usageTitle}</span>
-                </div>
                 ${formatStructureUsage(struct.notas)}
             </div>
         `;
     }
 
-    // 4. Compact Application Examples
+    // 4. Compact Application Examples with TTS button per example
     html += `
         <div class="struct-examples-section">
             <div class="struct-examples-header-row">
                 <div class="struct-subhead" style="margin-bottom:0;">
-                    <span class="subhead-icon">💬</span>
                     <span>${examplesTitle}</span>
-                    <span class="pattern-badge pattern-badge-info" style="font-size:0.68rem;padding:0.1rem 0.45rem;">${examples.length}</span>
                 </div>
     `;
 
@@ -678,9 +663,9 @@ const createStructureCard = (struct) => {
         html += `
                 <div style="display:flex;align-items:center;gap:0.5rem;">
                     <div class="struct-examples-pills">
-                        ${examples.map((_, idx) => `<button class="struct-ex-pill ${idx === 0 ? 'active' : ''}" data-idx="${idx}">${idx + 1}</button>`).join('')}
+                        ${examples.map((_, idx) => `<button type="button" class="struct-ex-pill ${idx === 0 ? 'active' : ''}" data-idx="${idx}">${idx + 1}</button>`).join('')}
                     </div>
-                    <button class="struct-toggle-all-btn">${showAllTemplate.replace('{count}', examples.length)}</button>
+                    <button type="button" class="struct-toggle-all-btn">${showAllTemplate.replace('{count}', examples.length)}</button>
                 </div>
         `;
     }
@@ -696,6 +681,9 @@ const createStructureCard = (struct) => {
         html += `
             <div class="struct-example-item" data-idx="${idx}" style="${isHidden ? 'display: none;' : ''}">
                 <div class="struct-example-chinese-line">
+                    <button type="button" class="tts-btn tts-btn-inline" data-tts-text="${escapeHtml(ex.chinese)}" data-tts-rate="1" title="${ttsTitle}" aria-label="${ttsTitle}">
+                        ${TTS_SPEAKER_SVG}
+                    </button>
                     <span class="struct-example-chinese">${escapeHtml(ex.chinese)}</span>
                     <span class="struct-example-pinyin">${escapeHtml(ex.pinyin)}</span>
                 </div>
@@ -712,12 +700,7 @@ const createStructureCard = (struct) => {
     div.innerHTML = html;
 
     // Attach listeners
-    // 1. Delete
-    div.querySelector('.delete-btn').addEventListener('click', () => {
-        openDeleteDialog(struct.id, struct.nombre, 'estructura');
-    });
-
-    // 2. Copy formula
+    // 1. Copy formula
     div.querySelector('.copy-formula-btn').addEventListener('click', () => {
         if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(struct.formula).then(() => {

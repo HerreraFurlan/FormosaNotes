@@ -17,6 +17,7 @@ const I18N_DICT = {
         navBuilder: "Constructor",
         navStructures: "Estructuras",
         navStudyHeader: "Estudio",
+        navPracticeHeader: "Práctica",
         navStudy: "Modo Estudio",
         navPractice: "Conversación",
         navLiveConversation: "Conversación",
@@ -31,16 +32,25 @@ const I18N_DICT = {
         // Loading / Placeholders
         loadingLanguage: "Cargando paquete de idioma...",
         loadingCards: "Cargando tarjetas...",
-        // Library
-        searchPlaceholder: "Buscar tarjetas",
+        // Library & Filters
+        searchPlaceholder: "Buscar tarjetas...",
         newWordBtn: "Nueva Palabra",
         lessonLabel: "Lección:",
         categoryLabel: "Categoría:",
+        filterLessonsBtn: "Lecciones",
+        filterCategoriesBtn: "Categorías",
+        filterClearBtn: "Limpiar",
+        filterOptionsBtn: "Opciones",
+        libraryCountSummary: "{count} tarjetas",
         allLessons: "Todas",
-        allCategories: "Todos",
+        allCategories: "Todas",
         noCardsFound: "No se encontraron resultados",
         noCardsFoundSub: "Intenta con otro filtro o término de búsqueda.",
         unassignedLessonTitle: "Sin lección asignada",
+        // TTS Buttons (UI placeholders)
+        ttsListen: "Escuchar",
+        ttsListenTitle: "Escuchar pronunciación",
+        ttsSlowTitle: "Escuchar lento (0.75x)",
         // Categories (fallback if not in APP_CONFIG)
         catNoun: "Sustantivos",
         catPronoun: "Pronombres",
@@ -81,7 +91,7 @@ const I18N_DICT = {
         builderFormulaPh: "Ej: S + 是 + N",
         builderTranslation: "Traducción al español",
         builderTranslationPh: "Ej: Yo soy una persona",
-        builderExamineBtn: "🪄 Examinar Oración",
+        builderExamineBtn: "Examinar",
         builderSaveBtn: "Guardar Estructura",
         builderBankTitle: "Banco de Palabras",
         // Structures
@@ -116,6 +126,11 @@ const I18N_DICT = {
         studyTabChars: "Ver Caracteres",
         studyTabPron: "Ver Pronunciación",
         studyTabDef: "Ver Definición",
+        studyTabCharsShort: "Caracteres",
+        studyTabPronShort: "Pronunciación",
+        studyTabDefShort: "Definición",
+        studyMarkKnown: "Conocida",
+        studyMarkUnknown: "Repasar",
         studyToastShuffled: "Mazo mezclado aleatoriamente",
         studyFilterUnmastered: "Por estudiar",
         studyFilterUnmasteredTitle: "Estudiar solo tarjetas no conocidas (✕) y sin marcar (ignora las conocidas ✓)",
@@ -129,11 +144,12 @@ const I18N_DICT = {
         practiceTitle: "Práctica de oraciones",
         examTitle: "Simulación de examen",
         // Export / Print
-        printSearchPlaceholder: "Buscar tarjetas",
+        printSearchPlaceholder: "Buscar tarjetas...",
         printSelectAll: "Seleccionar todas",
-        printDeselectAll: "Deseleccionar todas",
+        printDeselectAll: "Limpiar selección",
         printSelectedCount: "{count} seleccionadas",
         printBtn: "Imprimir Flashcards",
+        printIncludeLabel: "Incluir en PDF:",
         printPinyin: "Pinyin",
         printZhuyin: "Zhuyin",
         printCategory: "Categoría",
@@ -389,6 +405,7 @@ const I18N_DICT = {
         navBuilder: "Builder",
         navStructures: "Structures",
         navStudyHeader: "Study",
+        navPracticeHeader: "Practice",
         navStudy: "Study Mode",
         navPractice: "Live Conversation",
         navLiveConversation: "Live Conversation",
@@ -403,16 +420,25 @@ const I18N_DICT = {
         // Loading / Placeholders
         loadingLanguage: "Loading language pack...",
         loadingCards: "Loading flashcards...",
-        // Library
-        searchPlaceholder: "Search cards",
+        // Library & Filters
+        searchPlaceholder: "Search cards...",
         newWordBtn: "New Word",
         lessonLabel: "Lesson:",
         categoryLabel: "Category:",
+        filterLessonsBtn: "Lessons",
+        filterCategoriesBtn: "Categories",
+        filterClearBtn: "Clear",
+        filterOptionsBtn: "Options",
+        libraryCountSummary: "{count} cards",
         allLessons: "All",
         allCategories: "All",
         noCardsFound: "No results found",
         noCardsFoundSub: "Try another filter or search term.",
         unassignedLessonTitle: "Unassigned lesson",
+        // TTS Buttons (UI placeholders)
+        ttsListen: "Listen",
+        ttsListenTitle: "Listen to pronunciation",
+        ttsSlowTitle: "Listen slowly (0.75x)",
         // Categories (fallback)
         catNoun: "Nouns",
         catPronoun: "Pronouns",
@@ -453,7 +479,7 @@ const I18N_DICT = {
         builderFormulaPh: "Ex: S + 是 + N",
         builderTranslation: "English translation",
         builderTranslationPh: "Ex: I am a person",
-        builderExamineBtn: "🪄 Examine Sentence",
+        builderExamineBtn: "Examine",
         builderSaveBtn: "Save Structure",
         builderBankTitle: "Word Bank",
         // Structures
@@ -488,6 +514,11 @@ const I18N_DICT = {
         studyTabChars: "View Characters",
         studyTabPron: "View Pronunciation",
         studyTabDef: "View Definition",
+        studyTabCharsShort: "Characters",
+        studyTabPronShort: "Pronunciation",
+        studyTabDefShort: "Definition",
+        studyMarkKnown: "Known",
+        studyMarkUnknown: "Review",
         studyToastShuffled: "Deck shuffled randomly",
         studyFilterUnmastered: "To study",
         studyFilterUnmasteredTitle: "Study only unknown (✕) and unmarked cards (ignores known ✓)",
@@ -501,11 +532,12 @@ const I18N_DICT = {
         practiceTitle: "Sentence Practice",
         examTitle: "Exam Simulation",
         // Export / Print
-        printSearchPlaceholder: "Search cards",
+        printSearchPlaceholder: "Search cards...",
         printSelectAll: "Select all",
-        printDeselectAll: "Deselect all",
+        printDeselectAll: "Clear selection",
         printSelectedCount: "{count} selected",
         printBtn: "Print Flashcards",
+        printIncludeLabel: "Include in PDF:",
         printPinyin: "Pinyin",
         printZhuyin: "Zhuyin",
         printCategory: "Category",
@@ -1093,8 +1125,13 @@ const setLanguage = async (newLang) => {
     if (typeof updateStudyToolbarUI === 'function') updateStudyToolbarUI();
     if (typeof initStudyMode === 'function') initStudyMode();
     if (typeof renderWordBank === 'function') {
-        const activeBankChip = document.querySelector('#bank-filter-chips .chip.active');
-        renderWordBank(activeBankChip ? activeBankChip.dataset.filter : 'todos');
+        renderWordBank();
+    }
+    if (typeof updateAllDropdownTriggers === 'function') {
+        updateAllDropdownTriggers();
+    }
+    if (typeof updateMobileTopbarTitle === 'function') {
+        updateMobileTopbarTitle();
     }
     if (typeof updateExportCount === 'function') updateExportCount();
     if (typeof renderExam === 'function') renderExam();

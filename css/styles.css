@@ -6545,3 +6545,990 @@ input:checked+.slider:before {
     line-height: 1.2;
 }
 
+
+
+/* ==========================================================
+   MINIMALIST UX REDESIGN & TTS UI LAYER (v4.3.0)
+   ========================================================== */
+
+/* --- Mobile Topbar (prevents floating button overlap) --- */
+.mobile-topbar {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .mobile-topbar {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 54px;
+        padding: 0 1rem;
+        background: var(--bg-secondary);
+        border-bottom: 1px solid var(--border-color);
+        z-index: 95;
+        box-shadow: var(--shadow-xs);
+    }
+
+    .mobile-topbar .sidebar-toggle {
+        display: flex;
+        position: static;
+        width: 36px;
+        height: 36px;
+        box-shadow: none;
+        border-radius: var(--radius-sm);
+    }
+
+    .mobile-topbar-title {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        letter-spacing: -0.01em;
+    }
+
+    .main-content {
+        padding-top: 54px;
+    }
+
+    .page-body {
+        padding: 1.15rem 1rem !important;
+    }
+}
+
+/* --- Minimal Single-Row Toolbar --- */
+.minimal-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.minimal-toolbar .search-box {
+    flex: 1 1 240px;
+    max-width: 380px;
+}
+
+.toolbar-filters-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.toolbar-count-badge {
+    margin-left: auto;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.toolbar-clear-btn {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.toolbar-clear-btn:hover {
+    background: var(--accent-light);
+    color: var(--accent);
+}
+
+/* --- Unified Filter Dropdown Popovers --- */
+.filter-dropdown {
+    position: relative;
+    display: inline-flex;
+}
+
+.filter-dropdown-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 38px;
+    padding: 0 0.85rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    font-weight: 600;
+    font-family: var(--font-main);
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+}
+
+.filter-dropdown-trigger-sm {
+    height: 32px;
+    padding: 0 0.7rem;
+    font-size: 0.8rem;
+}
+
+.filter-dropdown-trigger:hover {
+    border-color: rgba(179, 58, 58, 0.45);
+    background: #FFFFFF;
+}
+
+.filter-dropdown.is-open .filter-dropdown-trigger,
+.filter-dropdown-trigger.has-active {
+    border-color: var(--accent);
+    background: rgba(179, 58, 58, 0.06);
+    color: var(--accent);
+}
+
+.filter-dropdown.is-open .trigger-chevron {
+    transform: rotate(180deg);
+}
+
+.trigger-chevron {
+    transition: transform 0.2s ease;
+    opacity: 0.7;
+    flex-shrink: 0;
+}
+
+.trigger-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9999px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.filter-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 210px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 0.4rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    z-index: 80;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.filter-dropdown-menu-wide {
+    min-width: 245px;
+}
+
+.filter-dropdown-menu-right {
+    left: auto;
+    right: 0;
+}
+
+.filter-dropdown.is-open .filter-dropdown-menu {
+    display: flex;
+    animation: dropdownFadeIn 0.14s ease-out;
+}
+
+@keyframes dropdownFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dropdown-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    width: 100%;
+    padding: 0.48rem 0.65rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 0.83rem;
+    font-weight: 500;
+    font-family: var(--font-main);
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+}
+
+.dropdown-option:hover {
+    background: var(--bg-tertiary);
+}
+
+.dropdown-option.active {
+    background: rgba(179, 58, 58, 0.09);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.dropdown-option-label-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.cat-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.dropdown-check {
+    font-size: 0.78rem;
+    font-weight: 700;
+    opacity: 0;
+    color: var(--accent);
+    transition: opacity 0.12s ease;
+}
+
+.dropdown-option.active .dropdown-check {
+    opacity: 1;
+}
+
+/* --- TTS Buttons (UI-only placeholders ready for upcoming TTS) --- */
+.tts-btn,
+.tts-slow-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    border: 1px solid var(--border-color);
+    background: rgba(255, 253, 248, 0.92);
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: var(--font-main);
+}
+
+.tts-btn:hover,
+.tts-slow-btn:hover {
+    color: var(--accent);
+    border-color: rgba(179, 58, 58, 0.45);
+    background: #FFFFFF;
+}
+
+/* Library Flashcard corner TTS button */
+.card-tts-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 50%;
+    z-index: 4;
+    background: rgba(255, 253, 248, 0.85);
+    border: 1px solid rgba(229, 217, 204, 0.85);
+    opacity: 0.78;
+}
+
+.flashcard-wrapper:hover .card-tts-btn,
+.card-tts-btn:focus-visible {
+    opacity: 1;
+}
+
+/* Study Mode card TTS group (normal + 0.75x) */
+.study-card-tts-group {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    z-index: 5;
+}
+
+.study-tts-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.study-tts-slow-btn {
+    height: 28px;
+    padding: 0 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+/* Builder preview unified actions & TTS split-group */
+.builder-preview-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+}
+
+.tts-control-group {
+    display: inline-flex;
+    align-items: center;
+}
+
+.tts-control-group .tts-btn {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-right: none;
+}
+
+.tts-control-group .tts-slow-btn {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding-left: 0.55rem;
+    padding-right: 0.55rem;
+}
+
+/* Inline TTS button for Structures examples & AI dialog */
+.tts-btn-inline,
+.tts-btn-icon {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.struct-example-chinese-line {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+}
+
+.ai-suggested-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+/* --- Builder Word Bank Header --- */
+.word-bank-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+    flex-wrap: wrap;
+}
+
+.word-bank-header h4 {
+    margin: 0;
+}
+
+/* --- Study Mode Focus Bar & Clean Controls --- */
+.study-focus-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    margin-bottom: 1.5rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+    flex-wrap: wrap;
+}
+
+.study-focus-left,
+.study-focus-right {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.study-mode-segmented {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    gap: 2px;
+}
+
+.study-mode-segmented .study-mode-tab {
+    padding: 0.42rem 0.85rem;
+    border: none;
+    border-radius: calc(var(--radius-md) - 3px);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    font-family: var(--font-main);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    box-shadow: none;
+}
+
+.study-mode-segmented .study-mode-tab:hover {
+    color: var(--text-primary);
+}
+
+.study-mode-segmented .study-mode-tab.active {
+    background: var(--bg-secondary);
+    color: var(--accent);
+    box-shadow: var(--shadow-xs);
+}
+
+.study-shuffle-icon-btn {
+    height: 38px;
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+}
+
+.study-options-popover {
+    min-width: 245px;
+    padding: 0.6rem 0.75rem;
+    gap: 0.55rem;
+}
+
+.popover-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    font-size: 0.83rem;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.study-progress-wrapper {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto 0.9rem;
+}
+
+.study-progress-wrapper .study-card-meta-bar {
+    max-width: 100%;
+    width: 100%;
+    padding: 0;
+}
+
+.study-progress-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--bg-tertiary);
+    box-shadow: none;
+    overflow: hidden;
+    margin-top: 0.45rem;
+    position: relative;
+}
+
+.study-progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 9999px;
+    box-shadow: none;
+    transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.study-flip-btn {
+    min-width: 132px;
+    justify-content: center;
+}
+
+.study-eval-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+.study-eval-row .study-mark-btn {
+    min-width: 138px;
+    height: 40px;
+    padding: 0 1rem;
+    border-radius: var(--radius-md);
+    font-size: 0.84rem;
+    font-weight: 600;
+    gap: 0.45rem;
+    background: var(--bg-secondary);
+    border: 1.5px solid var(--border-color);
+    transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.study-eval-row .study-mark-btn:active {
+    transform: scale(0.96);
+}
+
+.study-eval-row .study-mark-unknown {
+    border-color: rgba(200, 62, 59, 0.38);
+    color: #B83532;
+    background: rgba(200, 62, 59, 0.05);
+}
+
+.study-eval-row .study-mark-unknown:hover {
+    border-color: #C83E3B;
+    color: #C83E3B;
+    background: #FDECEC;
+    box-shadow: 0 2px 8px rgba(200, 62, 59, 0.14);
+}
+
+.study-eval-row .study-mark-unknown.is-marked-unknown {
+    background: #C83E3B;
+    border-color: #C83E3B;
+    color: #FFFFFF;
+    box-shadow: 0 3px 10px rgba(200, 62, 59, 0.34);
+}
+
+.study-eval-row .study-mark-known {
+    border-color: rgba(30, 140, 94, 0.38);
+    color: #18754E;
+    background: rgba(30, 140, 94, 0.05);
+}
+
+.study-eval-row .study-mark-known:hover {
+    border-color: #1E8C5E;
+    color: #1E8C5E;
+    background: #E6F6EF;
+    box-shadow: 0 2px 8px rgba(30, 140, 94, 0.14);
+}
+
+.study-eval-row .study-mark-known.is-marked-known {
+    background: #1E8C5E;
+    border-color: #1E8C5E;
+    color: #FFFFFF;
+    box-shadow: 0 3px 10px rgba(30, 140, 94, 0.34);
+}
+
+/* --- Library Card Front: Zhuyin cleanly stacked below Pinyin --- */
+.card-front-pronunciation {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1rem;
+    margin-bottom: 0.55rem;
+}
+
+.card-front-pronunciation .pinyin-label {
+    margin-bottom: 0 !important;
+}
+
+.card-front .zhuyin-front-label {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    writing-mode: horizontal-tb !important;
+    font-family: var(--font-chinese);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.25;
+    letter-spacing: 0.04em;
+}
+
+/* --- Redesigned Seal Logo Polish --- */
+.sidebar-brand .brand-icon,
+.brand-info .brand-icon {
+    border-radius: 10px !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+.sidebar-brand .brand-icon img,
+.brand-info .brand-icon img {
+    border-radius: 10px !important;
+}
+
+.study-kbd {
+    font-size: 0.68rem;
+    font-family: var(--font-main);
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(44, 24, 16, 0.06);
+    color: var(--text-muted);
+    margin-left: 0.15rem;
+}
+
+.study-mark-btn.is-marked-known .study-kbd,
+.study-mark-btn.is-marked-unknown .study-kbd {
+    background: rgba(255, 255, 255, 0.22);
+    color: #FFFFFF;
+}
+
+/* --- Calm Editorial Structures Cards (No Nested Boxes / No Distracting Hover) --- */
+.structure-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-left: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 1.35rem 1.55rem;
+    margin-bottom: 1.15rem;
+    gap: 0.9rem;
+    box-shadow: 0 2px 6px rgba(44, 24, 16, 0.05), 0 1px 2px rgba(44, 24, 16, 0.04);
+    transition: none;
+}
+
+.structure-card:hover {
+    box-shadow: 0 2px 6px rgba(44, 24, 16, 0.05), 0 1px 2px rgba(44, 24, 16, 0.04);
+    border-color: var(--border-color);
+}
+
+.structure-card-header {
+    padding-right: 2.75rem;
+}
+
+.structure-card h4 {
+    font-size: 1.05rem;
+    letter-spacing: -0.01em;
+}
+
+.structure-actions {
+    opacity: 0.55;
+    transition: opacity 0.15s ease;
+}
+
+.structure-card:hover .structure-actions {
+    opacity: 0.9;
+}
+
+/* 1. Formula: clean open typography, highlight only key Hanzi in vermillion */
+.structure-card .struct-blueprint-section {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0.15rem 0 0.25rem;
+}
+
+.structure-card .struct-variants-list {
+    gap: 0.5rem;
+}
+
+.structure-card .pattern-badge {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin-right: 0.2rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.structure-card .blueprint-slot {
+    background: var(--bg-tertiary);
+    border: 1px solid rgba(44, 24, 16, 0.07);
+    color: var(--text-secondary);
+    font-size: 0.86rem;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+}
+
+/* Override rainbow slots to calm neutral grammar tokens */
+.structure-card .blueprint-slot-subject,
+.structure-card .blueprint-slot-verb,
+.structure-card .blueprint-slot-object,
+.structure-card .blueprint-slot-adverb,
+.structure-card .blueprint-slot-clf,
+.structure-card .blueprint-slot-num,
+.structure-card .blueprint-slot-time,
+.structure-card .blueprint-slot-place,
+.structure-card .blueprint-slot-role {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    border-color: rgba(44, 24, 16, 0.08);
+}
+
+/* Key Chinese characters stand out immediately */
+.structure-card .blueprint-slot-hanzi {
+    background: rgba(179, 58, 58, 0.09);
+    color: var(--accent);
+    border: 1px solid rgba(179, 58, 58, 0.26);
+    font-family: var(--font-chinese);
+    font-size: 1.06rem;
+    font-weight: 700;
+    padding: 0.14rem 0.55rem;
+}
+
+.structure-card .blueprint-slot-optional {
+    background: transparent;
+    border: 1px dashed var(--border-color);
+    color: var(--text-muted);
+    opacity: 0.9;
+}
+
+.structure-card .blueprint-op {
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 0.85rem;
+}
+
+/* 2. Usage & Rules: clean editorial prose, no nested boxes */
+.structure-card .struct-usage-section {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+}
+
+.structure-card .struct-usage-lead {
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+}
+
+.structure-card .struct-rule-list {
+    gap: 0.4rem;
+    margin-top: 0.45rem;
+}
+
+.structure-card .struct-rule-item {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0.15rem 0;
+    gap: 0.55rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.structure-card .struct-rule-num {
+    width: auto;
+    height: auto;
+    min-width: 1.15rem;
+    background: transparent;
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 700;
+    border-radius: 0;
+    margin-top: 0.05rem;
+}
+
+.structure-card .struct-rule-num::after {
+    content: '.';
+}
+
+.structure-card .struct-emphasis {
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.structure-card .struct-hanzi-inline {
+    background: transparent;
+    color: var(--text-primary);
+    padding: 0;
+    font-weight: 600;
+}
+
+/* 3. Examples: calm divider + borderless rows, zero hover jitter */
+.structure-card .struct-examples-section {
+    border-top: 1px solid rgba(229, 217, 204, 0.75);
+    padding-top: 0.8rem;
+    padding-bottom: 0;
+    gap: 0.55rem;
+}
+
+.structure-card .struct-subhead {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+}
+
+.structure-card .struct-ex-pill {
+    border-radius: 6px;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+
+.structure-card .struct-ex-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+}
+
+.structure-card .struct-toggle-all-btn:hover {
+    color: var(--accent);
+    background: rgba(179, 58, 58, 0.07);
+}
+
+.structure-card .struct-examples-display {
+    gap: 0.55rem;
+}
+
+.structure-card .struct-example-item {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0.2rem 0;
+    gap: 0.18rem;
+    transition: none;
+}
+
+.structure-card .struct-example-item + .struct-example-item {
+    border-top: 1px dashed rgba(229, 217, 204, 0.75);
+    padding-top: 0.55rem;
+}
+
+.structure-card .struct-example-item:hover {
+    background: transparent;
+    border-color: rgba(229, 217, 204, 0.75);
+}
+
+.structure-card .struct-example-translation {
+    padding-left: 2.3rem;
+    font-style: normal;
+    color: var(--text-muted);
+}
+
+/* --- Compact Exam Welcome Configurator --- */
+.exam-welcome-compact {
+    padding: 1.5rem 1.75rem !important;
+}
+
+.exam-welcome-compact .exam-welcome-header {
+    margin-bottom: 1rem;
+    text-align: left;
+}
+
+.exam-welcome-compact .exam-title {
+    font-size: 1.45rem;
+    margin-bottom: 0.2rem;
+}
+
+.exam-welcome-compact .exam-subtitle {
+    font-size: 0.88rem;
+    margin: 0;
+}
+
+.exam-lesson-pills-compact {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 0.45rem !important;
+    margin-top: 0.65rem;
+}
+
+.exam-lesson-pills-compact .exam-lesson-cb-card {
+    padding: 0.4rem 0.8rem !important;
+    min-width: 54px;
+    justify-content: center;
+}
+
+.exam-welcome-compact .exam-quick-lesson-btns {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.exam-welcome-compact .exam-areas-grid {
+    gap: 0.6rem;
+}
+
+.exam-welcome-compact .exam-area-card {
+    padding: 0.7rem 0.85rem;
+}
+
+.exam-welcome-compact .exam-welcome-actions {
+    margin-top: 1.25rem;
+}
+
+/* --- Export / Print 2-Row Clean Toolbar --- */
+.export-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    padding: 0.9rem 1rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+}
+
+.export-toolbar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.export-toolbar-row .search-box {
+    flex: 1 1 200px;
+    max-width: 300px;
+}
+
+.export-toolbar-cta {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.export-toolbar-switches {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 0.65rem;
+    border-top: 1px dashed var(--border-color);
+    flex-wrap: wrap;
+}
+
+.export-switches-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+@media (max-width: 768px) {
+    .study-focus-bar {
+        justify-content: center;
+    }
+    .study-mode-segmented {
+        order: -1;
+        width: 100%;
+        justify-content: space-between;
+    }
+    .study-mode-segmented .study-mode-tab {
+        flex: 1;
+        text-align: center;
+        padding: 0.42rem 0.4rem;
+    }
+    .export-toolbar-cta {
+        margin-left: 0;
+        width: 100%;
+        justify-content: space-between;
+    }
+    .filter-dropdown-menu-right {
+        right: auto;
+        left: 0;
+    }
+}
+
+@media print {
+    .mobile-topbar,
+    .tts-btn,
+    .tts-slow-btn,
+    .study-card-tts-group,
+    .filter-dropdown {
+        display: none !important;
+    }
+}

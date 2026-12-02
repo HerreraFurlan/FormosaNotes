@@ -19,6 +19,7 @@ const STUDY_UNMASTERED_FILTER_KEY = 'appchino_study_only_unmastered_v1';
 
 let studyDeck = [];
 let studyIndex = 0;
+let lastStudyProgressPct = 0;
 let currentStudyLessons = ['todas'];
 let studyOnlyUnmastered = false;
 let studyProgress = {}; // { [wordId]: 'known' | 'unknown' }
@@ -220,7 +221,9 @@ const setStudyMode = (mode) => {
  */
 const updateStudyToolbarUI = () => {
     document.querySelectorAll('.study-mode-tab').forEach(tab => {
-        tab.classList.toggle('active', tab.dataset.studyMode === currentStudyMode);
+        const isActive = tab.dataset.studyMode === currentStudyMode;
+        tab.classList.toggle('active', isActive);
+        tab.setAttribute('aria-selected', String(isActive));
     });
 
     const toggleCat = document.getElementById('study-toggle-categoria');
@@ -232,10 +235,14 @@ const updateStudyToolbarUI = () => {
     const toggleRads = document.getElementById('study-toggle-radicales');
     if (toggleRads) toggleRads.checked = studyShowRadicals;
 
-    document.querySelectorAll('#study-lesson-filters .chip').forEach(chip => {
-        const lessonVal = chip.dataset.lessonFilter;
-        chip.classList.toggle('active', currentStudyLessons.includes(lessonVal));
+    document.querySelectorAll('#study-lesson-filters .dropdown-option, #study-lesson-filters .chip').forEach(opt => {
+        const lessonVal = opt.dataset.lessonFilter;
+        opt.classList.toggle('active', currentStudyLessons.includes(lessonVal));
     });
+
+    if (typeof window.updateDropdownTriggerState === 'function') {
+        window.updateDropdownTriggerState('study-lessons', currentStudyLessons, 'todas');
+    }
 
     const unmasteredPill = document.getElementById('study-unmastered-pill');
     if (unmasteredPill) {
@@ -371,10 +378,29 @@ const buildCardFacesHtml = (word) => {
         ? window.I18N.t('studyFlipHint')
         : 'Toca o presiona espacio para voltear';
 
+    const ttsListenTitle = (typeof window !== 'undefined' && window.I18N) ? window.I18N.t('ttsListenTitle') : 'Escuchar pronunciación';
+    const ttsSlowTitle = (typeof window !== 'undefined' && window.I18N) ? window.I18N.t('ttsSlowTitle') : 'Escuchar lento (0.75x)';
+    const safeWordText = (word.tradicional || '').replace(/"/g, '&quot;');
+    const speakerIcon = typeof TTS_SPEAKER_SVG !== 'undefined'
+        ? TTS_SPEAKER_SVG
+        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+
+    const studyTtsGroupHtml = `
+        <div class="study-card-tts-group">
+            <button type="button" class="tts-btn study-tts-btn" data-tts-text="${safeWordText}" data-tts-rate="1" title="${ttsListenTitle}" aria-label="${ttsListenTitle}">
+                ${speakerIcon}
+            </button>
+            <button type="button" class="tts-slow-btn study-tts-slow-btn" data-tts-text="${safeWordText}" data-tts-rate="0.75" title="${ttsSlowTitle}" aria-label="${ttsSlowTitle}">
+                0.75x
+            </button>
+        </div>
+    `;
+
     if (currentStudyMode === 'caracteres') {
         const frontHtml = `
             <div class="card-face card-front study-mode-caracteres-front">
                 ${categoryBadge}
+                ${studyTtsGroupHtml}
                 <div class="study-card-body">
                     <div class="chinese-char ${lenClass}">${word.tradicional}</div>
                 </div>
@@ -385,6 +411,7 @@ const buildCardFacesHtml = (word) => {
         const backHtml = `
             <div class="card-face card-back study-mode-caracteres-back">
                 ${categoryBadge}
+                ${studyTtsGroupHtml}
                 <div class="study-card-body">
                     <div class="spanish-meaning">${meaningText}</div>
                     <div class="study-pronunciation-block">
@@ -403,6 +430,7 @@ const buildCardFacesHtml = (word) => {
         const frontHtml = `
             <div class="card-face card-front study-mode-pronunciacion-front">
                 ${categoryBadge}
+                ${studyTtsGroupHtml}
                 <div class="study-card-body">
                     <div class="study-prompt-pinyin ${pinyinLenClass}">${word.pinyin}</div>
                     ${word.zhuyin ? `<div class="study-prompt-zhuyin">${word.zhuyin}</div>` : ''}
@@ -414,6 +442,7 @@ const buildCardFacesHtml = (word) => {
         const backHtml = `
             <div class="card-face card-back study-mode-pronunciacion-back">
                 ${categoryBadge}
+                ${studyTtsGroupHtml}
                 <div class="study-card-body">
                     <div class="chinese-char ${lenClass}" style="margin-bottom:0.4rem;">${word.tradicional}</div>
                     <div class="spanish-meaning">${meaningText}</div>
@@ -429,6 +458,7 @@ const buildCardFacesHtml = (word) => {
         const frontHtml = `
             <div class="card-face card-front study-mode-definicion-front">
                 ${categoryBadge}
+                ${studyTtsGroupHtml}
                 <div class="study-card-body">
                     <div class="study-prompt-definition">${meaningText}</div>
                 </div>
@@ -439,6 +469,7 @@ const buildCardFacesHtml = (word) => {
         const backHtml = `
             <div class="card-face card-back study-mode-definicion-back">
                 ${categoryBadge}
+                ${studyTtsGroupHtml}
                 <div class="study-card-body">
                     <div class="chinese-char ${lenClass}" style="margin-bottom:0.35rem;">${word.tradicional}</div>
                     <div class="study-pronunciation-block">
@@ -501,29 +532,29 @@ const renderStudyCard = () => {
     const prevLabel = tFn('studyPrev') || 'Anterior';
     const flipLabel = tFn('studyFlip') || 'Voltear';
     const nextLabel = tFn('studyNext') || 'Siguiente';
-    const shuffleLabel = tFn('studyShuffle') || 'Mezclar';
+    const knownLabel = tFn('studyMarkKnown') || 'Conocida';
+    const unknownLabel = tFn('studyMarkUnknown') || 'Repasar';
     const markKnownTitle = tFn('studyMarkKnownTitle') || 'Marcar como conocida (Atajo: ↑ Flecha arriba)';
     const markUnknownTitle = tFn('studyMarkUnknownTitle') || 'Marcar como no conocida (Atajo: ↓ Flecha abajo)';
     const trackerSummaryTitle = tFn('studyTrackerSummaryTitle') || 'Tarjetas marcadas en las lecciones seleccionadas (✓ conocidas · ✕ no conocidas)';
 
-    const tabChars = tFn('studyTabChars') || 'Ver Caracteres';
-    const tabPron = tFn('studyTabPron') || 'Ver Pronunciación';
-    const tabDef = tFn('studyTabDef') || 'Ver Definición';
+    const progressPct = studyDeck.length > 0 ? Math.round(((studyIndex + 1) / studyDeck.length) * 100) : 0;
+    const prevPct = lastStudyProgressPct;
 
     container.innerHTML = `
-        <div class="study-card-meta-bar">
-            <div class="study-progress">
-                ${progressHtml}
-            </div>
-            <div class="study-meta-right">
+        <div class="study-progress-wrapper">
+            <div class="study-card-meta-bar">
+                <div class="study-progress">
+                    ${progressHtml}
+                </div>
                 <div class="study-tracker-summary" id="study-tracker-summary" title="${trackerSummaryTitle}">
                     <span class="tracker-known">✓ <strong id="study-known-count">${counts.known}</strong></span>
                     <span class="tracker-sep">·</span>
                     <span class="tracker-unknown">✕ <strong id="study-unknown-count">${counts.unknown}</strong></span>
                 </div>
-                <div class="study-mode-badge-indicator">
-                    ${currentStudyMode === 'caracteres' ? '🀄 ' + tabChars : currentStudyMode === 'pronunciacion' ? '🗣️ ' + tabPron : '📖 ' + tabDef}
-                </div>
+            </div>
+            <div class="study-progress-track" aria-hidden="true">
+                <div class="study-progress-fill" id="study-progress-fill" style="width: ${prevPct}%;"></div>
             </div>
         </div>
 
@@ -539,47 +570,34 @@ const renderStudyCard = () => {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
                     <polyline points="15 18 9 12 15 6"/>
                 </svg>
-                ${prevLabel}
+                <span>${prevLabel}</span>
             </button>
-            <button class="btn study-mark-btn study-mark-unknown ${cardStatus === 'unknown' ? 'is-marked-unknown' : ''}" id="study-mark-unknown" title="${markUnknownTitle}" aria-label="${markUnknownTitle}" aria-pressed="${cardStatus === 'unknown' ? 'true' : 'false'}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
-                    <line x1="18" y1="6" x2="6" y2="18"/>
-                    <line x1="6" y1="6" x2="18" y2="18"/>
-                </svg>
-            </button>
-            <button class="btn btn-primary" id="study-flip" title="${flipLabel}">
-                🔄 ${flipLabel}
-            </button>
-            <button class="btn study-mark-btn study-mark-known ${cardStatus === 'known' ? 'is-marked-known' : ''}" id="study-mark-known" title="${markKnownTitle}" aria-label="${markKnownTitle}" aria-pressed="${cardStatus === 'known' ? 'true' : 'false'}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
-                    <polyline points="20 6 9 17 4 12"/>
-                </svg>
+            <button class="btn btn-primary study-flip-btn" id="study-flip" title="${flipLabel}">
+                ${flipLabel}
             </button>
             <button class="btn btn-secondary" id="study-next" title="${nextLabel}">
-                ${nextLabel}
+                <span>${nextLabel}</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
                     <polyline points="9 18 15 12 9 6"/>
                 </svg>
             </button>
         </div>
 
-        <div class="study-bottom-bar">
-            <div class="study-modes-tabs">
-                <button class="study-mode-tab ${currentStudyMode === 'caracteres' ? 'active' : ''}" data-study-mode="caracteres">
-                    <span class="tab-icon">🀄</span>
-                    <span class="tab-text">${tabChars}</span>
-                </button>
-                <button class="study-mode-tab ${currentStudyMode === 'pronunciacion' ? 'active' : ''}" data-study-mode="pronunciacion">
-                    <span class="tab-icon">🗣️</span>
-                    <span class="tab-text">${tabPron}</span>
-                </button>
-                <button class="study-mode-tab ${currentStudyMode === 'definicion' ? 'active' : ''}" data-study-mode="definicion">
-                    <span class="tab-icon">📖</span>
-                    <span class="tab-text">${tabDef}</span>
-                </button>
-            </div>
-            <button class="btn btn-secondary btn-sm" id="study-shuffle" title="${shuffleLabel}">
-                🔀 ${shuffleLabel}
+        <div class="study-eval-row">
+            <button class="btn study-mark-btn study-mark-unknown ${cardStatus === 'unknown' ? 'is-marked-unknown' : ''}" id="study-mark-unknown" title="${markUnknownTitle}" aria-label="${markUnknownTitle}" aria-pressed="${cardStatus === 'unknown' ? 'true' : 'false'}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+                <span>${unknownLabel}</span>
+                <kbd class="study-kbd">↓</kbd>
+            </button>
+            <button class="btn study-mark-btn study-mark-known ${cardStatus === 'known' ? 'is-marked-known' : ''}" id="study-mark-known" title="${markKnownTitle}" aria-label="${markKnownTitle}" aria-pressed="${cardStatus === 'known' ? 'true' : 'false'}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                <span>${knownLabel}</span>
+                <kbd class="study-kbd">↑</kbd>
             </button>
         </div>
     `;
@@ -587,11 +605,28 @@ const renderStudyCard = () => {
     const studyCard = document.getElementById('study-card');
     const studyWrapper = document.getElementById('study-card-wrapper');
 
+    // Animate progress bar smoothly from previous percentage to new percentage
+    const progressFillEl = document.getElementById('study-progress-fill');
+    if (progressFillEl) {
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                progressFillEl.style.width = `${progressPct}%`;
+            });
+        });
+    }
+    lastStudyProgressPct = progressPct;
+
     const toggleFlip = () => {
         if (studyCard) studyCard.classList.toggle('is-flipped');
     };
 
     studyWrapper?.addEventListener('click', toggleFlip);
+
+    // Prevent TTS button clicks from flipping the study card
+    studyWrapper?.querySelectorAll('.study-card-tts-group, .tts-btn, .tts-slow-btn').forEach(el => {
+        el.addEventListener('click', (e) => e.stopPropagation());
+    });
+
     document.getElementById('study-flip')?.addEventListener('click', (e) => {
         e.stopPropagation();
         toggleFlip();
@@ -617,26 +652,6 @@ const renderStudyCard = () => {
     document.getElementById('study-next')?.addEventListener('click', () => {
         studyIndex = (studyIndex + 1) % studyDeck.length;
         renderStudyCard();
-    });
-
-    container.querySelectorAll('.study-bottom-bar .study-mode-tab').forEach(tab => {
-        tab.addEventListener('click', () => {
-            const mode = tab.dataset.studyMode;
-            if (mode) setStudyMode(mode);
-        });
-    });
-
-    document.getElementById('study-shuffle')?.addEventListener('click', () => {
-        if (studyOnlyUnmastered) {
-            studyDeck = getLessonFilteredStudyWords().filter(w => getCardStudyStatus(w.id) !== 'known');
-        }
-        for (let i = studyDeck.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [studyDeck[i], studyDeck[j]] = [studyDeck[j], studyDeck[i]];
-        }
-        studyIndex = 0;
-        renderStudyCard();
-        showToast(typeof I18N !== 'undefined' ? I18N.t('studyToastShuffled') : 'Mazo mezclado aleatoriamente', 'success');
     });
 };
 
@@ -681,9 +696,9 @@ const initStudyEventListeners = () => {
     const lessonFiltersContainer = document.getElementById('study-lesson-filters');
     if (lessonFiltersContainer) {
         lessonFiltersContainer.addEventListener('click', (e) => {
-            const chip = e.target.closest('.chip');
-            if (!chip) return;
-            const lessonFilter = chip.dataset.lessonFilter || 'todas';
+            const opt = e.target.closest('.dropdown-option, .chip');
+            if (!opt) return;
+            const lessonFilter = opt.dataset.lessonFilter || 'todas';
 
             if (lessonFilter === 'todas') {
                 currentStudyLessons = ['todas'];
@@ -700,6 +715,22 @@ const initStudyEventListeners = () => {
                 currentStudyLessons = lessons;
             }
             initStudyMode(currentStudyLessons);
+        });
+    }
+
+    const shuffleBtn = document.getElementById('study-shuffle');
+    if (shuffleBtn) {
+        shuffleBtn.addEventListener('click', () => {
+            if (studyOnlyUnmastered) {
+                studyDeck = getLessonFilteredStudyWords().filter(w => getCardStudyStatus(w.id) !== 'known');
+            }
+            for (let i = studyDeck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [studyDeck[i], studyDeck[j]] = [studyDeck[j], studyDeck[i]];
+            }
+            studyIndex = 0;
+            renderStudyCard();
+            showToast(typeof I18N !== 'undefined' ? I18N.t('studyToastShuffled') : 'Mazo mezclado aleatoriamente', 'success');
         });
     }
 

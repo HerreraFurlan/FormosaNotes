@@ -58,9 +58,15 @@ try {
 let currentCategoriesFilter = ['todos'];
 let currentLessonFilter = ['todas'];
 let currentStructLessonFilter = ['todas'];
+let currentBankCategories = ['todos'];
+let currentBankLessons = ['todas'];
+let currentPrintLessons = ['todas'];
 let currentSearch = '';
 let currentStructSearch = '';
 let currentPrintSearch = '';
+
+window.currentBankCategories = currentBankCategories;
+window.currentBankLessons = currentBankLessons;
 
 let libraryGridObserver = null;
 let exportGridObserver = null;
@@ -76,12 +82,137 @@ Object.defineProperty(window, 'currentFilter', {
 });
 
 // ==========================================================
-// GENERADOR DE UI DINÁMICA DESDE APP_CONFIG
+// UNIFIED FILTER DROPDOWN POPOVERS
 // ==========================================================
 
 /**
- * Genera dinámicamente los chips de categorías, chips de lecciones,
- * opciones de <select id="w-categoria"> y píldoras de lecciones en el modal
+ * Updates a filter dropdown trigger's active state and count badge.
+ * @param {string} dropdownKey - data-dropdown value
+ * @param {Array<string>} activeValues
+ * @param {string} allKey - 'todas' | 'todos'
+ */
+const updateDropdownTriggerState = (dropdownKey, activeValues, allKey = 'todas') => {
+    const wrapper = document.querySelector(`.filter-dropdown[data-dropdown="${dropdownKey}"]`);
+    if (!wrapper) return;
+    const trigger = wrapper.querySelector('.filter-dropdown-trigger');
+    const badge = wrapper.querySelector('.trigger-badge');
+    const selected = (activeValues || []).filter(v => v && v !== allKey);
+    const hasActive = selected.length > 0;
+
+    if (trigger) trigger.classList.toggle('has-active', hasActive);
+    if (badge) {
+        if (hasActive) {
+            badge.textContent = String(selected.length);
+            badge.style.display = 'inline-flex';
+        } else {
+            badge.textContent = '';
+            badge.style.display = 'none';
+        }
+    }
+};
+window.updateDropdownTriggerState = updateDropdownTriggerState;
+
+const updateAllDropdownTriggers = () => {
+    const allLessonsKey = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.allFilterId) || 'todas';
+    updateDropdownTriggerState('library-lessons', currentLessonFilter, allLessonsKey);
+    updateDropdownTriggerState('library-categories', currentCategoriesFilter, 'todos');
+    updateDropdownTriggerState('structures-lessons', currentStructLessonFilter, allLessonsKey);
+    updateDropdownTriggerState('bank-lessons', currentBankLessons, allLessonsKey);
+    updateDropdownTriggerState('bank-categories', currentBankCategories, 'todos');
+    updateDropdownTriggerState('print-lessons', currentPrintLessons, allLessonsKey);
+};
+window.updateAllDropdownTriggers = updateAllDropdownTriggers;
+
+const initFilterDropdowns = () => {
+    document.addEventListener('click', (e) => {
+        const trigger = e.target.closest('.filter-dropdown-trigger');
+        if (trigger) {
+            e.stopPropagation();
+            const dropdown = trigger.closest('.filter-dropdown');
+            const isOpen = dropdown.classList.contains('is-open');
+            document.querySelectorAll('.filter-dropdown.is-open').forEach(d => {
+                d.classList.remove('is-open');
+                d.querySelector('.filter-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+            });
+            if (!isOpen) {
+                dropdown.classList.add('is-open');
+                trigger.setAttribute('aria-expanded', 'true');
+            }
+            return;
+        }
+
+        // Keep open when clicking inside a dropdown menu (supports multi-select)
+        if (e.target.closest('.filter-dropdown-menu')) {
+            return;
+        }
+
+        document.querySelectorAll('.filter-dropdown.is-open').forEach(d => {
+            d.classList.remove('is-open');
+            d.querySelector('.filter-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+        });
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.filter-dropdown.is-open').forEach(d => {
+                d.classList.remove('is-open');
+                d.querySelector('.filter-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+            });
+        }
+    });
+};
+
+// ==========================================================
+// GENERADOR DE UI DINÁMICA DESDE APP_CONFIG (DESPLEGABLES)
+// ==========================================================
+
+const buildLessonDropdownHtml = (activeList, lessonsCfg, tFn) => {
+    const allKey = lessonsCfg.allFilterId || 'todas';
+    const lessonItems = lessonsCfg.items || [];
+    let html = `<button type="button" class="dropdown-option ${activeList.includes(allKey) ? 'active' : ''}" data-lesson-filter="${allKey}">
+        <span class="dropdown-option-text" data-i18n="allLessons">${tFn('allLessons')}</span>
+        <span class="dropdown-check" aria-hidden="true">✓</span>
+    </button>`;
+    lessonItems.forEach(item => {
+        const isActive = activeList.includes(String(item.id));
+        const fullLbl = typeof I18N !== 'undefined' ? I18N.getLessonLabel(item.id, false) : `Lección ${item.number}`;
+        html += `<button type="button" class="dropdown-option ${isActive ? 'active' : ''}" data-lesson-filter="${item.id}">
+            <span class="dropdown-option-text" data-lesson-label="${item.id}" data-lesson-short="false">${fullLbl}</span>
+            <span class="dropdown-check" aria-hidden="true">✓</span>
+        </button>`;
+    });
+    if (lessonsCfg.allowUnassigned) {
+        const unKey = lessonsCfg.unassignedFilterId || 'ninguna';
+        const isActive = activeList.includes(unKey);
+        html += `<button type="button" class="dropdown-option ${isActive ? 'active' : ''}" data-lesson-filter="${unKey}">
+            <span class="dropdown-option-text" data-i18n="unassignedLessonTitle">${tFn('unassignedLessonTitle')}</span>
+            <span class="dropdown-check" aria-hidden="true">✓</span>
+        </button>`;
+    }
+    return html;
+};
+
+const buildCategoryDropdownHtml = (activeList, categories, tFn, getCatLbl) => {
+    let html = `<button type="button" class="dropdown-option ${activeList.includes('todos') ? 'active' : ''}" data-filter="todos">
+        <span class="dropdown-option-text" data-i18n="allCategories">${tFn('allCategories')}</span>
+        <span class="dropdown-check" aria-hidden="true">✓</span>
+    </button>`;
+    categories.forEach(cat => {
+        const isActive = activeList.includes(cat.id);
+        const dotColor = cat.color || 'var(--accent)';
+        html += `<button type="button" class="dropdown-option ${isActive ? 'active' : ''}" data-filter="${cat.id}">
+            <span class="dropdown-option-label-wrap">
+                <span class="cat-dot" style="background:${dotColor};"></span>
+                <span class="dropdown-option-text" data-cat-label="${cat.id}" data-cat-plural="true">${getCatLbl(cat.id, true)}</span>
+            </span>
+            <span class="dropdown-check" aria-hidden="true">✓</span>
+        </button>`;
+    });
+    return html;
+};
+
+/**
+ * Genera dinámicamente los menús desplegables de categorías y lecciones
  * a partir de APP_CONFIG (js/config.js).
  */
 const renderConfigurableFiltersAndInputs = () => {
@@ -89,111 +220,34 @@ const renderConfigurableFiltersAndInputs = () => {
 
     const categories = APP_CONFIG.categories || [];
     const lessonsCfg = APP_CONFIG.lessons || { items: [], allowUnassigned: true, unassignedFilterId: 'ninguna', unassignedSymbol: '/', allFilterId: 'todas' };
-    const lessonItems = lessonsCfg.items || [];
 
     const tFn = (key) => (typeof I18N !== 'undefined' ? I18N.t(key) : key);
     const getCatLbl = (id, plural) => (typeof I18N !== 'undefined' ? I18N.getCategoryLabel(id, plural) : id);
 
-    // 1. Library Lesson Filter Chips (#library-lesson-chips)
+    // Lesson dropdown menus
     const libLessonEl = document.getElementById('library-lesson-chips');
-    if (libLessonEl) {
-        const allKey = lessonsCfg.allFilterId || 'todas';
-        let html = `<button class="chip ${currentLessonFilter.includes(allKey) ? 'active' : ''}" data-lesson-filter="${allKey}" data-i18n="allLessons">${tFn('allLessons')}</button>`;
-        lessonItems.forEach(item => {
-            const isActive = currentLessonFilter.includes(String(item.id));
-            html += `<button class="chip ${isActive ? 'active' : ''}" data-lesson-filter="${item.id}" data-lesson-label="${item.id}" data-lesson-short="true">${item.shortLabel || `L${item.number}`}</button>`;
-        });
-        if (lessonsCfg.allowUnassigned) {
-            const unKey = lessonsCfg.unassignedFilterId || 'ninguna';
-            const isActive = currentLessonFilter.includes(unKey);
-            html += `<button class="chip ${isActive ? 'active' : ''}" data-lesson-filter="${unKey}" data-i18n="unassignedLessonTitle" title="${tFn('unassignedLessonTitle')}">${tFn('unassignedLessonTitle')}</button>`;
-        }
-        libLessonEl.innerHTML = html;
-    }
+    if (libLessonEl) libLessonEl.innerHTML = buildLessonDropdownHtml(currentLessonFilter, lessonsCfg, tFn);
 
-    // 1b. Structures Lesson Filter Chips (#structures-lesson-chips)
     const structLessonEl = document.getElementById('structures-lesson-chips');
-    if (structLessonEl) {
-        const allKey = lessonsCfg.allFilterId || 'todas';
-        let html = `<button class="chip ${currentStructLessonFilter.includes(allKey) ? 'active' : ''}" data-lesson-filter="${allKey}" data-i18n="allLessons">${tFn('allLessons')}</button>`;
-        lessonItems.forEach(item => {
-            const isActive = currentStructLessonFilter.includes(String(item.id));
-            html += `<button class="chip ${isActive ? 'active' : ''}" data-lesson-filter="${item.id}" data-lesson-label="${item.id}" data-lesson-short="true">${item.shortLabel || `L${item.number}`}</button>`;
-        });
-        if (lessonsCfg.allowUnassigned) {
-            const unKey = lessonsCfg.unassignedFilterId || 'ninguna';
-            const isActive = currentStructLessonFilter.includes(unKey);
-            html += `<button class="chip ${isActive ? 'active' : ''}" data-lesson-filter="${unKey}" data-i18n="unassignedLessonTitle" title="${tFn('unassignedLessonTitle')}">${tFn('unassignedLessonTitle')}</button>`;
-        }
-        structLessonEl.innerHTML = html;
-    }
+    if (structLessonEl) structLessonEl.innerHTML = buildLessonDropdownHtml(currentStructLessonFilter, lessonsCfg, tFn);
 
-    // 2. Study Mode Lesson Filter Chips (#study-lesson-filters)
     const studyLessonEl = document.getElementById('study-lesson-filters');
-    if (studyLessonEl) {
-        const allKey = lessonsCfg.allFilterId || 'todas';
-        let html = `<button class="chip active" data-lesson-filter="${allKey}" data-i18n="allLessons">${tFn('allLessons')}</button>`;
-        lessonItems.forEach(item => {
-            html += `<button class="chip" data-lesson-filter="${item.id}" data-lesson-label="${item.id}" data-lesson-short="true">${item.shortLabel || `L${item.number}`}</button>`;
-        });
-        if (lessonsCfg.allowUnassigned) {
-            const unKey = lessonsCfg.unassignedFilterId || 'ninguna';
-            html += `<button class="chip" data-lesson-filter="${unKey}" data-i18n="unassignedLessonTitle" title="${tFn('unassignedLessonTitle')}">${tFn('unassignedLessonTitle')}</button>`;
-        }
-        studyLessonEl.innerHTML = html;
-    }
+    if (studyLessonEl) studyLessonEl.innerHTML = buildLessonDropdownHtml(['todas'], lessonsCfg, tFn);
 
-    // 3. Library Category Filter Chips (#filter-chips)
+    const bankLessonEl = document.getElementById('bank-lesson-chips');
+    if (bankLessonEl) bankLessonEl.innerHTML = buildLessonDropdownHtml(currentBankLessons, lessonsCfg, tFn);
+
+    const printLessonEl = document.getElementById('print-lesson-chips');
+    if (printLessonEl) printLessonEl.innerHTML = buildLessonDropdownHtml(currentPrintLessons, lessonsCfg, tFn);
+
+    // Category dropdown menus
     const libCatEl = document.getElementById('filter-chips');
-    if (libCatEl) {
-        let html = `<button class="chip ${currentCategoriesFilter.includes('todos') ? 'active' : ''}" data-filter="todos" data-i18n="allCategories">${tFn('allCategories')}</button>`;
-        categories.forEach(cat => {
-            const isActive = currentCategoriesFilter.includes(cat.id);
-            const iconHtml = cat.icon ? `${cat.icon} ` : '';
-            html += `<button class="chip ${isActive ? 'active' : ''}" data-filter="${cat.id}">${iconHtml}<span data-cat-label="${cat.id}" data-cat-plural="true">${getCatLbl(cat.id, true)}</span></button>`;
-        });
-        libCatEl.innerHTML = html;
-    }
+    if (libCatEl) libCatEl.innerHTML = buildCategoryDropdownHtml(currentCategoriesFilter, categories, tFn, getCatLbl);
 
-    // 4. Builder Word Bank Category Filter Chips (#bank-filter-chips)
     const bankCatEl = document.getElementById('bank-filter-chips');
-    if (bankCatEl) {
-        const currentBankFilter = bankCatEl.querySelector('.chip.active')?.dataset.filter || 'todos';
-        let html = `<button class="chip ${currentBankFilter === 'todos' ? 'active' : ''}" data-filter="todos" data-i18n="allCategories">${tFn('allCategories')}</button>`;
-        categories.forEach(cat => {
-            const isActive = currentBankFilter === cat.id;
-            html += `<button class="chip ${isActive ? 'active' : ''}" data-filter="${cat.id}" data-cat-label="${cat.id}" data-cat-plural="true">${getCatLbl(cat.id, true)}</button>`;
-        });
-        bankCatEl.innerHTML = html;
-    }
+    if (bankCatEl) bankCatEl.innerHTML = buildCategoryDropdownHtml(currentBankCategories, categories, tFn, getCatLbl);
 
-    // 5. Word Dialog Category Select (#w-categoria)
-    const wordCatSelect = document.getElementById('w-categoria');
-    if (wordCatSelect) {
-        const prevVal = wordCatSelect.value || APP_CONFIG.ui?.defaultCategoryId || 'sustantivo';
-        wordCatSelect.innerHTML = categories.map(cat => `
-            <option value="${cat.id}" data-cat-label="${cat.id}" data-cat-plural="false">${getCatLbl(cat.id, false)}</option>
-        `).join('');
-        if (categories.some(c => c.id === prevVal)) {
-            wordCatSelect.value = prevVal;
-        }
-    }
-
-    // 7. Word Dialog Lesson Pill Group (#w-lesson-group)
-    const wordLessonGroup = document.getElementById('w-lesson-group');
-    if (wordLessonGroup) {
-        const currentHiddenVal = document.getElementById('w-leccion')?.value || '';
-        let html = '';
-        if (lessonsCfg.allowUnassigned) {
-            html += `<button type="button" class="btn-lesson-pill ${currentHiddenVal === '' ? 'active' : ''}" data-lesson="" title="${tFn('unassignedLessonTitle')}">${lessonsCfg.unassignedSymbol || '/'}</button>`;
-        }
-        lessonItems.forEach(item => {
-            const isActive = String(currentHiddenVal) === String(item.id);
-            const fullLbl = typeof I18N !== 'undefined' ? I18N.getLessonLabel(item.id, false) : `Lección ${item.number}`;
-            html += `<button type="button" class="btn-lesson-pill ${isActive ? 'active' : ''}" data-lesson="${item.id}" title="${fullLbl}">${item.number}</button>`;
-        });
-        wordLessonGroup.innerHTML = html;
-    }
+    updateAllDropdownTriggers();
 };
 window.renderConfigurableFiltersAndInputs = renderConfigurableFiltersAndInputs;
 
@@ -425,6 +479,21 @@ const renderGrid = () => {
         words = window.searchAndSortWords(currentSearch, words);
     }
 
+    // Update Library count badge & Clear filters button visibility
+    const libCountBadge = document.getElementById('library-count-badge');
+    if (libCountBadge) {
+        libCountBadge.textContent = typeof I18N !== 'undefined'
+            ? I18N.t('libraryCountSummary', { count: words.length })
+            : `${words.length} tarjetas`;
+    }
+    const clearLibBtn = document.getElementById('btn-clear-library-filters');
+    if (clearLibBtn) {
+        const hasFilters = Boolean(currentSearch.trim())
+            || !currentLessonFilter.includes('todas')
+            || !currentCategoriesFilter.includes('todos');
+        clearLibBtn.style.display = hasFilters ? 'inline-flex' : 'none';
+    }
+
     if (words.length === 0) {
         const emptyTitle = typeof I18N !== 'undefined' ? I18N.t('noCardsFound') : 'No se encontraron resultados';
         const emptySub = typeof I18N !== 'undefined' ? I18N.t('noCardsFoundSub') : 'Intenta con otro filtro o término de búsqueda.';
@@ -542,6 +611,9 @@ const renderStructures = () => {
  */
 const getFilteredExportWords = () => {
     let words = getAllWords();
+    if (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.matchesLessonFilter === 'function') {
+        words = words.filter(w => APP_CONFIG.matchesLessonFilter(w, currentPrintLessons));
+    }
     if (currentPrintSearch) {
         words = window.searchAndSortWords(currentPrintSearch, words);
     }
@@ -648,115 +720,7 @@ const refreshAll = () => {
 };
 
 // ==========================================================
-// DIALOGS — Add / Edit / Delete
-// ==========================================================
-
-let editingWordId = null;
-let deletingItemId = null;
-let deletingItemType = 'palabra';
-
-const wordDialog   = document.getElementById('word-dialog');
-const wordForm     = document.getElementById('word-form');
-const deleteDialog = document.getElementById('delete-dialog');
-
-// ==========================================================
-// RADICAL BUILDER LOGIC - STATE & RENDER
-// ==========================================================
-let currentRadicals = [];
-
-const renderRadicalChips = () => {
-    const container = document.getElementById('radical-chips-container');
-    if (!container) return;
-    container.innerHTML = '';
-    const lookup = (id) => (typeof getWordById === 'function' ? getWordById(id) : getAllWords().find(w => w.id === id));
-    const getMeaning = (w) => (window.I18N && window.I18N.getWordMeaning) ? window.I18N.getWordMeaning(w) : (w.espanol || '');
-    const unknownTxt = (window.I18N && window.I18N.t) ? window.I18N.t('unknownRadical') : 'Desconocido';
-
-    currentRadicals.forEach((rad, index) => {
-        const chip = document.createElement('div');
-        chip.className = 'radical-chip' + (rad.type === 'ref' ? ' chip-ref' : '');
-        
-        if (rad.type === 'text') {
-            chip.innerHTML = `<span>${rad.value}</span>`;
-        } else if (rad.type === 'ref') {
-            const word = lookup(rad.id);
-            if (word) {
-                const color = CATEGORY_COLORS[word.categoria] || 'var(--accent)';
-                chip.style.setProperty('--chip-color', color);
-                chip.innerHTML = `<span class="sug-char">${word.tradicional}</span> <span class="sug-spanish">(${getMeaning(word)})</span>`;
-            } else {
-                chip.innerHTML = `<span>${unknownTxt}</span>`;
-            }
-        }
-        
-        const removeBtn = document.createElement('button');
-        removeBtn.type = 'button';
-        removeBtn.className = 'chip-remove';
-        removeBtn.innerHTML = '✕';
-        removeBtn.addEventListener('click', () => {
-            currentRadicals.splice(index, 1);
-            renderRadicalChips();
-        });
-        chip.appendChild(removeBtn);
-        container.appendChild(chip);
-    });
-};
-
-let sortableRadicals = null;
-const initSortableRadicals = () => {
-    const container = document.getElementById('radical-chips-container');
-    if (container && !sortableRadicals) {
-        if (typeof Sortable !== 'undefined') {
-            sortableRadicals = new Sortable(container, {
-                animation: 150,
-                onEnd: function (evt) {
-                    const newIndex = evt.newIndex;
-                    const oldIndex = evt.oldIndex;
-                    if (newIndex === oldIndex) return;
-                    
-                    const [movedItem] = currentRadicals.splice(oldIndex, 1);
-                    currentRadicals.splice(newIndex, 0, movedItem);
-                    renderRadicalChips();
-                }
-            });
-        }
-    }
-};
-
-const formatClassifierShort = (c) => {
-    let desc = (window.I18N && window.I18N.getWordMeaning) ? window.I18N.getWordMeaning(c) : (c.espanol || '');
-    desc = desc.replace(/^(Clasificador|Classifier)\s+(para\s+|de\s+|numeral\s+para\s+|universal\s+|for\s+|of\s+)?/i, '');
-    desc = desc.replace(/^verbal\s+(de\s+|for\s+)?/i, '');
-    desc = desc.charAt(0).toUpperCase() + desc.slice(1);
-    if (desc.length > 28) desc = desc.slice(0, 26) + '...';
-    return `${c.tradicional} (${c.pinyin}) — ${desc}`;
-};
-
-/**
- * Populates the classifier select dropdown with all registered classifiers.
- * @param {string} selectedId
- */
-const populateClassifierSelect = (selectedId = '') => {
-    const clfSelect = document.getElementById('w-clasificador');
-    if (!clfSelect) return;
-    const classifiers = getAllClassifiers();
-    const noneLabel = typeof I18N !== 'undefined' ? I18N.t('wordDialogNone') : 'Ninguno';
-    const getMeaning = (w) => (window.I18N && window.I18N.getWordMeaning) ? window.I18N.getWordMeaning(w) : (w.espanol || '');
-    clfSelect.innerHTML = `<option value="" data-i18n="wordDialogNone">${noneLabel}</option>`;
-    classifiers.forEach(c => {
-        const opt = document.createElement('option');
-        opt.value = c.id;
-        opt.textContent = formatClassifierShort(c);
-        opt.title = `${c.tradicional} (${c.pinyin}) - ${getMeaning(c)}`;
-        if (c.id === selectedId) {
-            opt.selected = true;
-        }
-        clfSelect.appendChild(opt);
-    });
-};
-
-// ==========================================================
-// PINYIN TONE NUMBER CONVERTER (Field #w-pinyin)
+// PINYIN TONE NUMBER CONVERTER (Used by Exam Mode Phase 2)
 // ==========================================================
 
 const PINYIN_UNACCENT_MAP = {
@@ -937,107 +901,28 @@ window.attachPinyinToneInput = attachPinyinToneInput;
 window.convertPinyinSyllable = convertPinyinSyllable;
 window.extractLastPinyinSyllable = extractLastPinyinSyllable;
 
-const initPinyinToneInput = () => {
-    const input = document.getElementById('w-pinyin');
-    if (!input) return;
-    attachPinyinToneInput(input);
-};
-
-/**
- * Sets the active lesson pill in the Word Dialog.
- * @param {string|number|null} lessonVal
- */
-const setWordDialogLesson = (lessonVal) => {
-    const valStr = lessonVal ? String(lessonVal).trim() : '';
-    const hiddenInput = document.getElementById('w-leccion');
-    if (hiddenInput) {
-        hiddenInput.value = valStr;
-    }
-    document.querySelectorAll('#w-lesson-group .btn-lesson-pill').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.lesson === valStr);
-    });
-};
-
-/**
- * Opens the Add Word dialog.
- */
-const openAddDialog = () => {
-    editingWordId = null;
-    document.getElementById('word-dialog-title').textContent = typeof I18N !== 'undefined' ? I18N.t('wordDialogNewTitle') : 'Nueva Palabra';
-    wordForm.reset();
-    setWordDialogLesson('');
-    populateClassifierSelect('');
-    const clfSelect = document.getElementById('w-clasificador');
-    if (clfSelect) clfSelect.disabled = false;
-    
-    currentRadicals = [];
-    renderRadicalChips();
-    initSortableRadicals();
-    document.querySelector('.radical-tab[data-type="text"]')?.click();
-    
-    wordDialog.showModal();
-};
-
-/**
- * Opens the Edit Word dialog, pre-populated with existing data.
- * @param {string} id - Word ID
- */
-const openEditDialog = (id) => {
-    editingWordId = id;
-    const word = (typeof getWordById === 'function')
-        ? getWordById(id)
-        : getAllWords().find(w => w.id === id);
-    if (!word) return;
-
-    const getMeaning = (w) => (window.I18N && window.I18N.getWordMeaning) ? window.I18N.getWordMeaning(w) : (w.espanol || '');
-    const getNotes = (w) => (window.I18N && window.I18N.getWordNotes) ? window.I18N.getWordNotes(w) : (w.notas || '');
-    const defaultCat = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ui?.defaultCategoryId) || 'sustantivo';
-
-    document.getElementById('word-dialog-title').textContent = typeof I18N !== 'undefined' ? I18N.t('wordDialogEditTitle') : 'Editar Palabra';
-    document.getElementById('w-espanol').value      = getMeaning(word);
-    document.getElementById('w-categoria').value    = word.categoria || defaultCat;
-    document.getElementById('w-tradicional').value  = word.tradicional || '';
-    document.getElementById('w-pinyin').value       = word.pinyin || '';
-    document.getElementById('w-zhuyin').value       = word.zhuyin || '';
-    setWordDialogLesson(word.leccion || '');
-    populateClassifierSelect(word.clasificador || '');
-    const clfSelect = document.getElementById('w-clasificador');
-    if (clfSelect) {
-        const catDef = typeof APP_CONFIG !== 'undefined' ? APP_CONFIG.getCategory(word.categoria) : null;
-        clfSelect.disabled = catDef ? (catDef.allowsClassifier === false) : (word.categoria === 'clasificador');
-    }
-    document.getElementById('w-notas').value        = getNotes(word);
-
-    if (typeof word.radicales === 'string' && word.radicales.trim() !== '') {
-        currentRadicals = [{ type: 'text', value: word.radicales }];
-    } else if (Array.isArray(word.radicales)) {
-        currentRadicals = [...word.radicales];
-    } else {
-        currentRadicals = [];
-    }
-    renderRadicalChips();
-    initSortableRadicals();
-    document.querySelector('.radical-tab[data-type="text"]')?.click();
-
-    wordDialog.showModal();
-};
-
-/**
- * Opens the delete confirmation dialog.
- * @param {string} id
- * @param {string} name - Display name for confirmation message
- * @param {string} type - 'palabra' or 'estructura'
- */
-const openDeleteDialog = (id, name, type = 'palabra') => {
-    deletingItemId = id;
-    deletingItemType = type;
-    document.getElementById('delete-item-name').textContent = `"${name}"`;
-    deleteDialog.showModal();
-};
-
 // ==========================================================
 // NAVIGATION
 // ==========================================================
+
+const SECTION_TITLE_KEYS = {
+    biblioteca: 'navLibrary',
+    estudio: 'navStudy',
+    constructor: 'navBuilder',
+    estructuras: 'navStructures',
+    exam: 'navExam',
+    exportar: 'navExport'
+};
+
+const updateMobileTopbarTitle = (sectionName = null) => {
+    const titleEl = document.getElementById('mobile-topbar-title');
+    if (!titleEl) return;
+    const activeSec = sectionName || document.querySelector('.section.active')?.id?.replace('section-', '') || 'biblioteca';
+    const key = SECTION_TITLE_KEYS[activeSec] || 'navLibrary';
+    titleEl.dataset.i18n = key;
+    titleEl.textContent = typeof I18N !== 'undefined' ? I18N.t(key) : activeSec;
+};
+window.updateMobileTopbarTitle = updateMobileTopbarTitle;
 
 /**
  * Navigates to a section by name.
@@ -1052,9 +937,16 @@ const navigateTo = (sectionName) => {
     const navItem = document.querySelector(`.nav-item[data-section="${sectionName}"]`);
     if (navItem) navItem.classList.add('active');
 
+    updateMobileTopbarTitle(sectionName);
+
+    // Close any open filter dropdowns when switching views
+    document.querySelectorAll('.filter-dropdown.is-open').forEach(d => {
+        d.classList.remove('is-open');
+        d.querySelector('.filter-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+    });
+
     if (sectionName === 'constructor') {
-        const activeBankChip = document.querySelector('#bank-filter-chips .chip.active');
-        renderWordBank(activeBankChip ? activeBankChip.dataset.filter : 'todos');
+        renderWordBank(currentBankCategories, currentBankLessons);
     } else if (sectionName === 'estudio') {
         initStudyMode();
     } else if (sectionName === 'exam') {
@@ -1174,78 +1066,59 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('sidebar-overlay').classList.remove('open');
     });
 
-    // 7. Add word & Pinyin input
-    document.getElementById('btn-add-word').addEventListener('click', openAddDialog);
-    initPinyinToneInput();
+    // 7. Filter dropdowns popover controller
+    initFilterDropdowns();
 
-    // 8. Search
-    document.getElementById('search-input').addEventListener('input', (e) => {
+    // Helper for multi-select dropdown filters
+    const toggleMultiFilter = (currentList, clickedVal, allKey) => {
+        if (clickedVal === allKey) return [allKey];
+        let next = currentList.filter(v => v !== allKey);
+        if (next.includes(clickedVal)) {
+            next = next.filter(v => v !== clickedVal);
+        } else {
+            next.push(clickedVal);
+        }
+        return next.length === 0 ? [allKey] : next;
+    };
+
+    // 8. Library Search
+    document.getElementById('search-input')?.addEventListener('input', (e) => {
         currentSearch = e.target.value;
         renderGrid();
     });
 
-    // 9. Library lesson filter chips (stackable multi-selection)
+    // 9. Library lesson filter dropdown (multi-select)
     const libraryLessonChips = document.getElementById('library-lesson-chips');
     if (libraryLessonChips) {
         libraryLessonChips.addEventListener('click', (e) => {
-            const chip = e.target.closest('.chip');
-            if (!chip) return;
+            const opt = e.target.closest('.dropdown-option');
+            if (!opt) return;
             const allKey = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.allFilterId) || 'todas';
-            const lessonVal = chip.dataset.lessonFilter || allKey;
+            const lessonVal = opt.dataset.lessonFilter || allKey;
+            currentLessonFilter = toggleMultiFilter(currentLessonFilter, lessonVal, allKey);
 
-            if (lessonVal === allKey) {
-                currentLessonFilter = [allKey];
-            } else {
-                let lessons = currentLessonFilter.filter(l => l !== allKey);
-                if (lessons.includes(lessonVal)) {
-                    lessons = lessons.filter(l => l !== lessonVal);
-                } else {
-                    lessons.push(lessonVal);
-                }
-                if (lessons.length === 0) {
-                    lessons = [allKey];
-                }
-                currentLessonFilter = lessons;
-            }
-
-            document.querySelectorAll('#library-lesson-chips .chip').forEach(c => {
-                const val = c.dataset.lessonFilter;
-                c.classList.toggle('active', currentLessonFilter.includes(val));
+            libraryLessonChips.querySelectorAll('.dropdown-option').forEach(o => {
+                o.classList.toggle('active', currentLessonFilter.includes(o.dataset.lessonFilter));
             });
-
+            updateDropdownTriggerState('library-lessons', currentLessonFilter, allKey);
             renderGrid();
         });
     }
 
-    // 9b. Structures lesson filter chips (stackable multi-selection from APP_CONFIG)
+    // 9b. Structures lesson filter dropdown (multi-select)
     const structLessonChips = document.getElementById('structures-lesson-chips');
     if (structLessonChips) {
         structLessonChips.addEventListener('click', (e) => {
-            const chip = e.target.closest('.chip');
-            if (!chip) return;
+            const opt = e.target.closest('.dropdown-option');
+            if (!opt) return;
             const allKey = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.allFilterId) || 'todas';
-            const lessonVal = chip.dataset.lessonFilter || allKey;
+            const lessonVal = opt.dataset.lessonFilter || allKey;
+            currentStructLessonFilter = toggleMultiFilter(currentStructLessonFilter, lessonVal, allKey);
 
-            if (lessonVal === allKey) {
-                currentStructLessonFilter = [allKey];
-            } else {
-                let lessons = currentStructLessonFilter.filter(l => l !== allKey);
-                if (lessons.includes(lessonVal)) {
-                    lessons = lessons.filter(l => l !== lessonVal);
-                } else {
-                    lessons.push(lessonVal);
-                }
-                if (lessons.length === 0) {
-                    lessons = [allKey];
-                }
-                currentStructLessonFilter = lessons;
-            }
-
-            document.querySelectorAll('#structures-lesson-chips .chip').forEach(c => {
-                const val = c.dataset.lessonFilter;
-                c.classList.toggle('active', currentStructLessonFilter.includes(val));
+            structLessonChips.querySelectorAll('.dropdown-option').forEach(o => {
+                o.classList.toggle('active', currentStructLessonFilter.includes(o.dataset.lessonFilter));
             });
-
+            updateDropdownTriggerState('structures-lessons', currentStructLessonFilter, allKey);
             renderStructures();
         });
     }
@@ -1259,151 +1132,96 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // 10. Library category filter chips (stackable multi-selection)
+    // 10. Library category filter dropdown (multi-select)
     const libraryCatChips = document.getElementById('filter-chips');
     if (libraryCatChips) {
         libraryCatChips.addEventListener('click', (e) => {
-            const chip = e.target.closest('.chip');
-            if (!chip) return;
-            const catVal = chip.dataset.filter || 'todos';
+            const opt = e.target.closest('.dropdown-option');
+            if (!opt) return;
+            const catVal = opt.dataset.filter || 'todos';
+            currentCategoriesFilter = toggleMultiFilter(currentCategoriesFilter, catVal, 'todos');
 
-            if (catVal === 'todos') {
-                currentCategoriesFilter = ['todos'];
-            } else {
-                let cats = currentCategoriesFilter.filter(c => c !== 'todos');
-                if (cats.includes(catVal)) {
-                    cats = cats.filter(c => c !== catVal);
-                } else {
-                    cats.push(catVal);
-                }
-                if (cats.length === 0) {
-                    cats = ['todos'];
-                }
-                currentCategoriesFilter = cats;
-            }
-
-            document.querySelectorAll('#filter-chips .chip').forEach(c => {
-                const val = c.dataset.filter;
-                c.classList.toggle('active', currentCategoriesFilter.includes(val));
+            libraryCatChips.querySelectorAll('.dropdown-option').forEach(o => {
+                o.classList.toggle('active', currentCategoriesFilter.includes(o.dataset.filter));
             });
-
+            updateDropdownTriggerState('library-categories', currentCategoriesFilter, 'todos');
             renderGrid();
         });
     }
 
-    // 11. Builder bank filter chips
-    document.getElementById('bank-filter-chips').addEventListener('click', (e) => {
-        const chip = e.target.closest('.chip');
-        if (!chip) return;
-        document.querySelectorAll('#bank-filter-chips .chip').forEach(c => c.classList.remove('active'));
-        chip.classList.add('active');
-        renderWordBank(chip.dataset.filter);
+    // 10b. Clear library filters button
+    document.getElementById('btn-clear-library-filters')?.addEventListener('click', () => {
+        const allKey = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.allFilterId) || 'todas';
+        currentSearch = '';
+        currentLessonFilter = [allKey];
+        currentCategoriesFilter = ['todos'];
+
+        const searchEl = document.getElementById('search-input');
+        if (searchEl) searchEl.value = '';
+        document.querySelectorAll('#library-lesson-chips .dropdown-option').forEach(o => {
+            o.classList.toggle('active', o.dataset.lessonFilter === allKey);
+        });
+        document.querySelectorAll('#filter-chips .dropdown-option').forEach(o => {
+            o.classList.toggle('active', o.dataset.filter === 'todos');
+        });
+        updateDropdownTriggerState('library-lessons', currentLessonFilter, allKey);
+        updateDropdownTriggerState('library-categories', currentCategoriesFilter, 'todos');
+        renderGrid();
     });
 
-    // 12. Category change listener (Word Dialog)
-    const catSelect = document.getElementById('w-categoria');
-    const clfSelect = document.getElementById('w-clasificador');
-    if (catSelect && clfSelect) {
-        catSelect.addEventListener('change', (e) => {
-            const catDef = typeof APP_CONFIG !== 'undefined' ? APP_CONFIG.getCategory(e.target.value) : null;
-            const disableClf = catDef ? (catDef.allowsClassifier === false) : (e.target.value === 'clasificador');
-            if (disableClf) {
-                clfSelect.value = '';
-                clfSelect.disabled = true;
-            } else {
-                clfSelect.disabled = false;
-            }
-        });
-    }
+    // 11. Builder bank lesson & category filter dropdowns (multi-select)
+    const bankLessonChips = document.getElementById('bank-lesson-chips');
+    if (bankLessonChips) {
+        bankLessonChips.addEventListener('click', (e) => {
+            const opt = e.target.closest('.dropdown-option');
+            if (!opt) return;
+            const allKey = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.allFilterId) || 'todas';
+            const lessonVal = opt.dataset.lessonFilter || allKey;
+            currentBankLessons = toggleMultiFilter(currentBankLessons, lessonVal, allKey);
+            window.currentBankLessons = currentBankLessons;
 
-    // 13. Lesson picker pills listener (Word Dialog)
-    const lessonGroup = document.getElementById('w-lesson-group');
-    if (lessonGroup) {
-        lessonGroup.addEventListener('click', (e) => {
-            const btn = e.target.closest('.btn-lesson-pill');
-            if (!btn) return;
-            setWordDialogLesson(btn.dataset.lesson);
-        });
-    }
-
-    // 14. Radical builder tabs & inputs
-    document.querySelectorAll('.radical-tab').forEach(tab => {
-        tab.addEventListener('click', (e) => {
-            document.querySelectorAll('.radical-tab').forEach(t => t.classList.remove('active'));
-            e.target.classList.add('active');
-            const type = e.target.dataset.type;
-            document.getElementById('radical-text-area').style.display = type === 'text' ? 'block' : 'none';
-            document.getElementById('radical-library-area').style.display = type === 'library' ? 'block' : 'none';
-        });
-    });
-
-    const btnAddText = document.getElementById('btn-add-radical-text');
-    if (btnAddText) {
-        btnAddText.addEventListener('click', () => {
-            const input = document.getElementById('w-radicales-text');
-            const val = input.value.trim();
-            if (val) {
-                currentRadicals.push({ type: 'text', value: val });
-                input.value = '';
-                renderRadicalChips();
-            }
-        });
-    }
-
-    const radSearchInput = document.getElementById('w-radicales-search');
-    const radSuggestions = document.getElementById('radical-suggestions');
-
-    const searchLibraryRadicals = (query) => {
-        if (!query || query.length < 1) return [];
-        return window.searchAndSortWords(query).filter(w => {
-            const catDef = typeof APP_CONFIG !== 'undefined' ? APP_CONFIG.getCategory(w.categoria) : null;
-            return catDef ? !catDef.isClassifier : w.categoria !== 'clasificador';
-        }).slice(0, 8);
-    };
-
-    const renderRadSuggestions = (results) => {
-        if (results.length === 0) {
-            radSuggestions.classList.remove('visible');
-            radSuggestions.innerHTML = '';
-            return;
-        }
-        const getMeaning = (w) => (window.I18N && window.I18N.getWordMeaning) ? window.I18N.getWordMeaning(w) : (w.espanol || '');
-        radSuggestions.innerHTML = results.map((w, i) => {
-            const color = CATEGORY_COLORS[w.categoria] || 'var(--text-muted)';
-            return `
-                <div class="pinyin-suggestion-item" data-index="${i}">
-                    <span class="sug-char" style="color: ${color}">${w.tradicional}</span>
-                    <span class="sug-pinyin">${w.pinyin}</span>
-                    <span class="sug-spanish">(${getMeaning(w)})</span>
-                </div>
-            `;
-        }).join('');
-        radSuggestions.classList.add('visible');
-
-        radSuggestions.querySelectorAll('.pinyin-suggestion-item').forEach(item => {
-            item.addEventListener('click', () => {
-                const idx = parseInt(item.dataset.index, 10);
-                const w = results[idx];
-                currentRadicals.push({ type: 'ref', id: w.id });
-                renderRadicalChips();
-                radSearchInput.value = '';
-                radSuggestions.classList.remove('visible');
+            bankLessonChips.querySelectorAll('.dropdown-option').forEach(o => {
+                o.classList.toggle('active', currentBankLessons.includes(o.dataset.lessonFilter));
             });
-        });
-    };
-
-    if (radSearchInput) {
-        radSearchInput.addEventListener('input', (e) => {
-            const results = searchLibraryRadicals(e.target.value);
-            renderRadSuggestions(results);
+            updateDropdownTriggerState('bank-lessons', currentBankLessons, allKey);
+            renderWordBank(currentBankCategories, currentBankLessons);
         });
     }
 
-    document.addEventListener('click', (e) => {
-        if (radSuggestions && !e.target.closest('#radical-library-area')) {
-            radSuggestions.classList.remove('visible');
-        }
-    });
+    const bankCatChips = document.getElementById('bank-filter-chips');
+    if (bankCatChips) {
+        bankCatChips.addEventListener('click', (e) => {
+            const opt = e.target.closest('.dropdown-option');
+            if (!opt) return;
+            const catVal = opt.dataset.filter || 'todos';
+            currentBankCategories = toggleMultiFilter(currentBankCategories, catVal, 'todos');
+            window.currentBankCategories = currentBankCategories;
+
+            bankCatChips.querySelectorAll('.dropdown-option').forEach(o => {
+                o.classList.toggle('active', currentBankCategories.includes(o.dataset.filter));
+            });
+            updateDropdownTriggerState('bank-categories', currentBankCategories, 'todos');
+            renderWordBank(currentBankCategories, currentBankLessons);
+        });
+    }
+
+    // 11b. Print / Export lesson filter dropdown (multi-select)
+    const printLessonChips = document.getElementById('print-lesson-chips');
+    if (printLessonChips) {
+        printLessonChips.addEventListener('click', (e) => {
+            const opt = e.target.closest('.dropdown-option');
+            if (!opt) return;
+            const allKey = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.allFilterId) || 'todas';
+            const lessonVal = opt.dataset.lessonFilter || allKey;
+            currentPrintLessons = toggleMultiFilter(currentPrintLessons, lessonVal, allKey);
+
+            printLessonChips.querySelectorAll('.dropdown-option').forEach(o => {
+                o.classList.toggle('active', currentPrintLessons.includes(o.dataset.lessonFilter));
+            });
+            updateDropdownTriggerState('print-lessons', currentPrintLessons, allKey);
+            renderExportGrid();
+        });
+    }
 
     // ==========================================================
     // NESTED HOVERS LOGIC (O(1) getWordById)
@@ -1521,60 +1339,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    // --- Word form submit ---
-    wordForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const leccionRaw = document.getElementById('w-leccion')?.value?.trim();
-        const meaningVal = document.getElementById('w-espanol').value.trim();
-        const isEn = typeof I18N !== 'undefined' && I18N.getLanguage() === 'en';
-        const data = {
-            espanol:      meaningVal,
-            tradicional:  document.getElementById('w-tradicional').value.trim(),
-            pinyin:       document.getElementById('w-pinyin').value.trim(),
-            zhuyin:       document.getElementById('w-zhuyin').value.trim(),
-            categoria:    document.getElementById('w-categoria').value,
-            clasificador: document.getElementById('w-clasificador').value.trim(),
-            leccion:      leccionRaw ? parseInt(leccionRaw, 10) : null,
-            radicales:    currentRadicals.length > 0 ? currentRadicals : '',
-            notas:        document.getElementById('w-notas').value.trim()
-        };
-        if (isEn) {
-            data.english = meaningVal;
-            data.notas_en = data.notas;
-        }
-
-        if (editingWordId) {
-            updateWord(editingWordId, data);
-            showToast(typeof I18N !== 'undefined' ? I18N.t('toastWordUpdated', { word: data.tradicional }) : `"${data.tradicional}" actualizado correctamente`, 'success');
-        } else {
-            addWord(data);
-            showToast(typeof I18N !== 'undefined' ? I18N.t('toastWordAdded', { word: data.tradicional }) : `"${data.tradicional}" agregado a tu biblioteca`, 'success');
-        }
-
-        wordDialog.close();
-        refreshAll();
-    });
-
-    // --- Delete confirm ---
-    document.getElementById('delete-dialog-confirm').addEventListener('click', () => {
-        if (deletingItemType === 'estructura') {
-            deleteStructure(deletingItemId);
-            showToast(typeof I18N !== 'undefined' ? I18N.t('toastStructureDeleted') : 'Estructura eliminada', 'success');
-        } else {
-            deleteWord(deletingItemId);
-            selectedExportIds.delete(deletingItemId);
-            showToast(typeof I18N !== 'undefined' ? I18N.t('toastWordDeleted') : 'Palabra eliminada', 'success');
-        }
-        deleteDialog.close();
-        refreshAll();
-    });
-
-    // --- Dialog close buttons ---
-    document.getElementById('word-dialog-close').addEventListener('click',  () => wordDialog.close());
-    document.getElementById('word-dialog-cancel').addEventListener('click', () => wordDialog.close());
-    document.getElementById('delete-dialog-close').addEventListener('click',  () => deleteDialog.close());
-    document.getElementById('delete-dialog-cancel').addEventListener('click', () => deleteDialog.close());
-
     // --- Export controls (compatible with Lazy Rendering) ---
     document.getElementById('print-search-input').addEventListener('input', (e) => {
         currentPrintSearch = e.target.value;
@@ -1671,21 +1435,6 @@ const initSettings = () => {
     const saveSettingsBtn = document.getElementById('settings-dialog-save');
     const geminiKeyInput = document.getElementById('settings-gemini-key');
     const toggleGeminiKeyBtn = document.getElementById('btn-toggle-gemini-key');
-    const toggleLangBtn = document.getElementById('btn-toggle-lang');
-
-    // Sidebar quick language toggle button
-    if (toggleLangBtn) {
-        toggleLangBtn.addEventListener('click', () => {
-            if (typeof I18N !== 'undefined') {
-                const avail = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.languages?.available)
-                    ? Object.keys(APP_CONFIG.languages.available)
-                    : ['es', 'en'];
-                const current = I18N.getLanguage();
-                const nextIdx = (avail.indexOf(current) + 1) % avail.length;
-                I18N.setLanguage(avail[nextIdx]);
-            }
-        });
-    }
 
     // Language pills inside settings dialog
     document.querySelectorAll('.lang-choice-btn').forEach(btn => {
