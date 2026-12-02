@@ -939,6 +939,10 @@ const navigateTo = (sectionName) => {
 
     updateMobileTopbarTitle(sectionName);
 
+    if (window.AppTTS && typeof window.AppTTS.stop === 'function') {
+        window.AppTTS.stop();
+    }
+
     // Close any open filter dropdowns when switching views
     document.querySelectorAll('.filter-dropdown.is-open').forEach(d => {
         d.classList.remove('is-open');
@@ -1435,6 +1439,33 @@ const initSettings = () => {
     const saveSettingsBtn = document.getElementById('settings-dialog-save');
     const geminiKeyInput = document.getElementById('settings-gemini-key');
     const toggleGeminiKeyBtn = document.getElementById('btn-toggle-gemini-key');
+    const ttsAutoPlayCheckbox = document.getElementById('settings-tts-autoplay');
+
+    let pendingTtsAccent = 'zh-TW';
+    let pendingTtsGender = 'female';
+
+    const syncTtsSettingsUI = () => {
+        document.querySelectorAll('.tts-accent-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.ttsAccent === pendingTtsAccent);
+        });
+        document.querySelectorAll('.tts-gender-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.ttsGender === pendingTtsGender);
+        });
+    };
+
+    document.querySelectorAll('.tts-accent-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            pendingTtsAccent = btn.dataset.ttsAccent === 'zh-CN' ? 'zh-CN' : 'zh-TW';
+            syncTtsSettingsUI();
+        });
+    });
+
+    document.querySelectorAll('.tts-gender-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            pendingTtsGender = btn.dataset.ttsGender === 'male' ? 'male' : 'female';
+            syncTtsSettingsUI();
+        });
+    });
 
     // Language pills inside settings dialog
     document.querySelectorAll('.lang-choice-btn').forEach(btn => {
@@ -1462,6 +1493,14 @@ const initSettings = () => {
                 document.querySelectorAll('.lang-choice-btn').forEach(btn => {
                     btn.classList.toggle('active', btn.dataset.lang === curLang);
                 });
+            }
+
+            if (window.AppTTS && typeof window.AppTTS.getPrefs === 'function') {
+                const ttsPrefs = window.AppTTS.getPrefs();
+                pendingTtsAccent = ttsPrefs.accent || 'zh-TW';
+                pendingTtsGender = ttsPrefs.gender || 'female';
+                if (ttsAutoPlayCheckbox) ttsAutoPlayCheckbox.checked = Boolean(ttsPrefs.autoPlayStudy);
+                syncTtsSettingsUI();
             }
 
             settingsDialog.showModal();
@@ -1501,6 +1540,14 @@ const initSettings = () => {
             if (geminiKeyInput && typeof setGeminiApiKey === 'function') {
                 const newKey = geminiKeyInput.value.trim();
                 setGeminiApiKey(newKey);
+            }
+
+            if (window.AppTTS && typeof window.AppTTS.savePrefs === 'function') {
+                window.AppTTS.savePrefs({
+                    accent: pendingTtsAccent,
+                    gender: pendingTtsGender,
+                    autoPlayStudy: Boolean(ttsAutoPlayCheckbox?.checked)
+                });
             }
 
             showToast(typeof I18N !== 'undefined' ? I18N.t('toastSettingsSaved') : 'Configuración guardada correctamente', 'success');

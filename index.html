@@ -615,6 +615,38 @@
             </div>
 
             <div class="settings-section" style="margin-top: 1.25rem; padding-top: 1.15rem; border-top: 1px solid var(--border-color);">
+                <label class="settings-section-title">
+                    <span data-i18n="settingsTtsTitle">Pronunciación y Audio (TTS)</span>
+                    <span class="settings-section-subtitle" data-i18n="settingsTtsSubtitle">Elige el acento de mandarín y la voz para escuchar flashcards y oraciones:</span>
+                </label>
+                <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
+                    <button type="button" class="btn btn-secondary tts-accent-btn active" data-tts-accent="zh-TW" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.45rem; height: 40px;">
+                        <span>🇹🇼</span>
+                        <strong data-i18n="settingsTtsTaiwan">Taiwán (zh-TW)</strong>
+                    </button>
+                    <button type="button" class="btn btn-secondary tts-accent-btn" data-tts-accent="zh-CN" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.45rem; height: 40px;">
+                        <span>🇨🇳</span>
+                        <strong data-i18n="settingsTtsStandard">Estándar (zh-CN)</strong>
+                    </button>
+                </div>
+                <div style="display: flex; gap: 0.75rem; margin-top: 0.6rem;">
+                    <button type="button" class="btn btn-secondary btn-sm tts-gender-btn active" data-tts-gender="female" style="flex: 1; justify-content: center; height: 34px;">
+                        <span data-i18n="settingsTtsFemale">Voz femenina</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm tts-gender-btn" data-tts-gender="male" style="flex: 1; justify-content: center; height: 34px;">
+                        <span data-i18n="settingsTtsMale">Voz masculina</span>
+                    </button>
+                </div>
+                <label class="switch-label" style="display: flex; align-items: center; justify-content: space-between; margin-top: 0.75rem; font-size: 0.85rem; cursor: pointer;">
+                    <span data-i18n="settingsTtsAutoPlay">Reproducir audio automáticamente en Modo Estudio</span>
+                    <span class="switch">
+                        <input type="checkbox" id="settings-tts-autoplay">
+                        <span class="slider"></span>
+                    </span>
+                </label>
+            </div>
+
+            <div class="settings-section" style="margin-top: 1.25rem; padding-top: 1.15rem; border-top: 1px solid var(--border-color);">
                 <label class="settings-section-title" for="settings-gemini-key">
                     <span data-i18n="settingsGeminiTitle">Clave API de Gemini (Opcional)</span>
                     <span class="settings-section-subtitle" data-i18n="settingsGeminiSubtitle">Para análisis pedagógico con IA y simulación de examen con Gemini</span>
@@ -649,9 +681,10 @@
     <script src="js/ai.js?v=4.3.0"></script>
     <script src="js/builder.js?v=4.3.0"></script>
     <script src="js/study.js?v=4.3.0"></script>
-    <script src="js/pdf.js?v=4.3.0"></script>
-    <script src="js/exam.js?v=4.3.0"></script>
-    <script src="js/app.js?v=4.3.0"></script>
+    <script src="js/pdf.js?v=4.3.1"></script>
+    <script src="js/exam.js?v=4.3.1"></script>
+    <script src="js/tts.js?v=4.3.1"></script>
+    <script src="js/app.js?v=4.3.1"></script>
 
 </body>
 

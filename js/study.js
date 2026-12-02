@@ -617,8 +617,18 @@ const renderStudyCard = () => {
     lastStudyProgressPct = progressPct;
 
     const toggleFlip = () => {
-        if (studyCard) studyCard.classList.toggle('is-flipped');
+        if (!studyCard) return;
+        const isNowFlipped = studyCard.classList.toggle('is-flipped');
+        if (isNowFlipped && window.AppTTS && window.AppTTS.getPrefs().autoPlayStudy && currentStudyMode !== 'pronunciacion') {
+            const btn = studyCard.querySelector('.card-back .study-tts-btn');
+            window.AppTTS.speak(word.tradicional, { rate: 1, buttonEl: btn });
+        }
     };
+
+    if (window.AppTTS && window.AppTTS.getPrefs().autoPlayStudy && currentStudyMode === 'pronunciacion') {
+        const frontBtn = studyCard?.querySelector('.card-front .study-tts-btn');
+        window.AppTTS.speak(word.tradicional, { rate: 1, buttonEl: frontBtn });
+    }
 
     studyWrapper?.addEventListener('click', toggleFlip);
 
@@ -644,12 +654,14 @@ const renderStudyCard = () => {
 
     document.getElementById('study-prev')?.addEventListener('click', () => {
         if (studyIndex > 0) {
+            if (window.AppTTS) window.AppTTS.stop();
             studyIndex--;
             renderStudyCard();
         }
     });
 
     document.getElementById('study-next')?.addEventListener('click', () => {
+        if (window.AppTTS) window.AppTTS.stop();
         studyIndex = (studyIndex + 1) % studyDeck.length;
         renderStudyCard();
     });

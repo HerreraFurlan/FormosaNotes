@@ -6825,6 +6825,29 @@ input:checked+.slider:before {
     background: #FFFFFF;
 }
 
+.tts-btn.is-loading,
+.tts-slow-btn.is-loading {
+    opacity: 0.65;
+    cursor: wait;
+    border-color: rgba(179, 58, 58, 0.45);
+    color: var(--accent);
+}
+
+.tts-btn.is-speaking,
+.tts-slow-btn.is-speaking {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+    opacity: 1;
+}
+
+.tts-accent-btn.active,
+.tts-gender-btn.active {
+    border-color: var(--accent) !important;
+    background: rgba(179, 58, 58, 0.08) !important;
+    color: var(--accent) !important;
+}
+
 /* Library Flashcard corner TTS button */
 .card-tts-btn {
     position: absolute;
