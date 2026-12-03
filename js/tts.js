@@ -338,7 +338,7 @@
             buttonEl.classList.add('is-loading');
         }
 
-        const cacheKey = `${accent}|${gender}|${rate}|${text}`;
+        const cacheKey = `v2|${accent}|${gender}|${rate}|${text}`;
 
         // 1. Try IndexedDB local cache first
         try {
