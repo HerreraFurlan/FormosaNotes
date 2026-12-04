@@ -56,16 +56,20 @@ try {
 // ==========================================================
 
 let currentCategoriesFilter = ['todos'];
+let currentBookFilter = ['todos'];
 let currentLessonFilter = ['todas'];
 let currentStructLessonFilter = ['todas'];
 let currentBankCategories = ['todos'];
+let currentBankBooks = ['todos'];
 let currentBankLessons = ['todas'];
+let currentPrintBooks = ['todos'];
 let currentPrintLessons = ['todas'];
 let currentSearch = '';
 let currentStructSearch = '';
 let currentPrintSearch = '';
 
 window.currentBankCategories = currentBankCategories;
+window.currentBankBooks = currentBankBooks;
 window.currentBankLessons = currentBankLessons;
 
 let libraryGridObserver = null;
@@ -114,11 +118,15 @@ window.updateDropdownTriggerState = updateDropdownTriggerState;
 
 const updateAllDropdownTriggers = () => {
     const allLessonsKey = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.allFilterId) || 'todas';
+    const allBooksKey = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.books?.allFilterId) || 'todos';
+    updateDropdownTriggerState('library-books', currentBookFilter, allBooksKey);
     updateDropdownTriggerState('library-lessons', currentLessonFilter, allLessonsKey);
     updateDropdownTriggerState('library-categories', currentCategoriesFilter, 'todos');
     updateDropdownTriggerState('structures-lessons', currentStructLessonFilter, allLessonsKey);
+    updateDropdownTriggerState('bank-books', currentBankBooks, allBooksKey);
     updateDropdownTriggerState('bank-lessons', currentBankLessons, allLessonsKey);
     updateDropdownTriggerState('bank-categories', currentBankCategories, 'todos');
+    updateDropdownTriggerState('print-books', currentPrintBooks, allBooksKey);
     updateDropdownTriggerState('print-lessons', currentPrintLessons, allLessonsKey);
 };
 window.updateAllDropdownTriggers = updateAllDropdownTriggers;
@@ -166,31 +174,161 @@ const initFilterDropdowns = () => {
 // GENERADOR DE UI DINÁMICA DESDE APP_CONFIG (DESPLEGABLES)
 // ==========================================================
 
+const buildBookDropdownHtml = (activeList, booksCfg, tFn) => {
+    const allKey = booksCfg.allFilterId || 'todos';
+    const bookItems = booksCfg.items || [];
+    let html = `<button type="button" class="dropdown-option ${activeList.includes(allKey) ? 'active' : ''}" data-book-filter="${allKey}">
+        <span class="dropdown-option-text" data-i18n="allBooks">${tFn('allBooks')}</span>
+        <span class="dropdown-check" aria-hidden="true">✓</span>
+    </button>`;
+    bookItems.forEach(item => {
+        const isActive = activeList.includes(String(item.id));
+        const lbl = typeof I18N !== 'undefined' && typeof I18N.getBookLabel === 'function'
+            ? I18N.getBookLabel(item.id)
+            : (item.labels?.es || `Libro ${item.number}`);
+        html += `<button type="button" class="dropdown-option ${isActive ? 'active' : ''}" data-book-filter="${item.id}">
+            <span class="dropdown-option-text" data-book-label="${item.id}">${lbl}</span>
+            <span class="dropdown-check" aria-hidden="true">✓</span>
+        </button>`;
+    });
+    return html;
+};
+
+/**
+ * Builds a unified Book → Lessons grouped dropdown menu.
+ * Clicking a Book header toggles all lessons of that book in 1 click;
+ * clicking an individual lesson toggles just that exact B#L# lesson.
+ */
 const buildLessonDropdownHtml = (activeList, lessonsCfg, tFn) => {
     const allKey = lessonsCfg.allFilterId || 'todas';
     const lessonItems = lessonsCfg.items || [];
+    const isEn = (typeof I18N !== 'undefined' && I18N.getLanguage && I18N.getLanguage() === 'en');
+
     let html = `<button type="button" class="dropdown-option ${activeList.includes(allKey) ? 'active' : ''}" data-lesson-filter="${allKey}">
         <span class="dropdown-option-text" data-i18n="allLessons">${tFn('allLessons')}</span>
         <span class="dropdown-check" aria-hidden="true">✓</span>
     </button>`;
+
+    // Group lessons by book number
+    const byBook = new Map();
     lessonItems.forEach(item => {
-        const isActive = activeList.includes(String(item.id));
-        const fullLbl = typeof I18N !== 'undefined' ? I18N.getLessonLabel(item.id, false) : `Lección ${item.number}`;
-        html += `<button type="button" class="dropdown-option ${isActive ? 'active' : ''}" data-lesson-filter="${item.id}">
-            <span class="dropdown-option-text" data-lesson-label="${item.id}" data-lesson-short="false">${fullLbl}</span>
-            <span class="dropdown-check" aria-hidden="true">✓</span>
-        </button>`;
+        const bNum = Number(item.book) || 1;
+        if (!byBook.has(bNum)) byBook.set(bNum, []);
+        byBook.get(bNum).push(item);
     });
+
+    const sortedBookNums = Array.from(byBook.keys()).sort((a, b) => a - b);
+
+    sortedBookNums.forEach(bNum => {
+        const items = byBook.get(bNum) || [];
+        const bookLessonIds = items.map(it => String(it.id));
+        const allBookSelected = !activeList.includes(allKey)
+            && bookLessonIds.length > 0
+            && bookLessonIds.every(id => activeList.includes(id));
+
+        const bookLabel = (typeof I18N !== 'undefined' && typeof I18N.getBookLabel === 'function')
+            ? I18N.getBookLabel(bNum)
+            : (isEn ? `Book ${bNum}` : `Libro ${bNum}`);
+
+        html += `
+            <button type="button" class="dropdown-group-header ${allBookSelected ? 'active' : ''}" data-book-toggle="${bNum}" title="${isEn ? `Toggle all of ${bookLabel}` : `Seleccionar todo ${bookLabel}`}">
+                <span class="dropdown-group-title">${bookLabel}</span>
+                <span class="dropdown-group-toggle-hint">${allBookSelected ? '✓' : (isEn ? 'All' : 'Todo')}</span>
+            </button>
+        `;
+
+        items.forEach(item => {
+            const isActive = activeList.includes(String(item.id));
+            const codeTag = item.shortLabel || `B${bNum}L${item.number}`;
+            const lessonName = isEn ? `Lesson ${item.number}` : `Lección ${item.number}`;
+            html += `<button type="button" class="dropdown-option dropdown-lesson-option ${isActive ? 'active' : ''}" data-lesson-filter="${item.id}" data-lesson-book="${bNum}">
+                <span class="dropdown-option-label-wrap">
+                    <span class="lesson-code-tag">${codeTag}</span>
+                    <span class="dropdown-option-text">${lessonName}</span>
+                </span>
+                <span class="dropdown-check" aria-hidden="true">✓</span>
+            </button>`;
+        });
+    });
+
     if (lessonsCfg.allowUnassigned) {
         const unKey = lessonsCfg.unassignedFilterId || 'ninguna';
         const isActive = activeList.includes(unKey);
-        html += `<button type="button" class="dropdown-option ${isActive ? 'active' : ''}" data-lesson-filter="${unKey}">
+        html += `<div class="dropdown-divider"></div>
+        <button type="button" class="dropdown-option ${isActive ? 'active' : ''}" data-lesson-filter="${unKey}">
             <span class="dropdown-option-text" data-i18n="unassignedLessonTitle">${tFn('unassignedLessonTitle')}</span>
             <span class="dropdown-check" aria-hidden="true">✓</span>
         </button>`;
     }
     return html;
 };
+window.buildLessonDropdownHtml = buildLessonDropdownHtml;
+
+/**
+ * Shared handler for clicking either a Book group header or an individual Lesson option.
+ * Returns the updated active lessons array, or null if click wasn't on a valid option.
+ */
+const toggleLessonOrBookFilter = (currentList, targetEl, allKey = 'todas') => {
+    const groupHeader = targetEl.closest('.dropdown-group-header[data-book-toggle]');
+    if (groupHeader) {
+        const bookNum = Number(groupHeader.dataset.bookToggle) || 1;
+        const lessonItems = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.items) || [];
+        const bookLessonIds = lessonItems
+            .filter(it => (Number(it.book) || 1) === bookNum)
+            .map(it => String(it.id));
+        if (bookLessonIds.length === 0) return null;
+
+        let next = (currentList || []).filter(v => v !== allKey);
+        const allAlreadySelected = bookLessonIds.every(id => next.includes(id));
+        if (allAlreadySelected) {
+            next = next.filter(id => !bookLessonIds.includes(id));
+        } else {
+            bookLessonIds.forEach(id => {
+                if (!next.includes(id)) next.push(id);
+            });
+        }
+        return next.length === 0 ? [allKey] : next;
+    }
+
+    const opt = targetEl.closest('.dropdown-option[data-lesson-filter]');
+    if (!opt) return null;
+    const lessonVal = opt.dataset.lessonFilter || allKey;
+    if (lessonVal === allKey) return [allKey];
+
+    let next = (currentList || []).filter(v => v !== allKey);
+    if (next.includes(lessonVal)) {
+        next = next.filter(v => v !== lessonVal);
+    } else {
+        next.push(lessonVal);
+    }
+    return next.length === 0 ? [allKey] : next;
+};
+window.toggleLessonOrBookFilter = toggleLessonOrBookFilter;
+
+/**
+ * Updates `.active` classes on both lesson options and book group headers inside a menu.
+ */
+const syncLessonDropdownActiveStates = (menuEl, activeList, allKey = 'todas') => {
+    if (!menuEl) return;
+    const isEn = (typeof I18N !== 'undefined' && I18N.getLanguage && I18N.getLanguage() === 'en');
+    const list = activeList || [allKey];
+
+    menuEl.querySelectorAll('.dropdown-option[data-lesson-filter]').forEach(o => {
+        o.classList.toggle('active', list.includes(o.dataset.lessonFilter));
+    });
+
+    menuEl.querySelectorAll('.dropdown-group-header[data-book-toggle]').forEach(hdr => {
+        const bNum = Number(hdr.dataset.bookToggle) || 1;
+        const bookOpts = Array.from(menuEl.querySelectorAll(`.dropdown-option[data-lesson-book="${bNum}"]`));
+        const allSelected = !list.includes(allKey)
+            && bookOpts.length > 0
+            && bookOpts.every(o => list.includes(o.dataset.lessonFilter));
+        hdr.classList.toggle('active', allSelected);
+        const hint = hdr.querySelector('.dropdown-group-toggle-hint');
+        if (hint) hint.textContent = allSelected ? '✓' : (isEn ? 'All' : 'Todo');
+    });
+};
+window.syncLessonDropdownActiveStates = syncLessonDropdownActiveStates;
 
 const buildCategoryDropdownHtml = (activeList, categories, tFn, getCatLbl) => {
     let html = `<button type="button" class="dropdown-option ${activeList.includes('todos') ? 'active' : ''}" data-filter="todos">
@@ -219,10 +357,24 @@ const renderConfigurableFiltersAndInputs = () => {
     if (typeof APP_CONFIG === 'undefined') return;
 
     const categories = APP_CONFIG.categories || [];
+    const booksCfg = APP_CONFIG.books || { allFilterId: 'todos', items: [{ id: '1', number: 1, labels: { es: 'Libro 1', en: 'Book 1' } }] };
     const lessonsCfg = APP_CONFIG.lessons || { items: [], allowUnassigned: true, unassignedFilterId: 'ninguna', unassignedSymbol: '/', allFilterId: 'todas' };
 
     const tFn = (key) => (typeof I18N !== 'undefined' ? I18N.t(key) : key);
     const getCatLbl = (id, plural) => (typeof I18N !== 'undefined' ? I18N.getCategoryLabel(id, plural) : id);
+
+    // Book dropdown menus (Library, Study, Bank, Print)
+    const libBookEl = document.getElementById('library-book-chips');
+    if (libBookEl) libBookEl.innerHTML = buildBookDropdownHtml(currentBookFilter, booksCfg, tFn);
+
+    const studyBookEl = document.getElementById('study-book-filters');
+    if (studyBookEl) studyBookEl.innerHTML = buildBookDropdownHtml(['todos'], booksCfg, tFn);
+
+    const bankBookEl = document.getElementById('bank-book-chips');
+    if (bankBookEl) bankBookEl.innerHTML = buildBookDropdownHtml(currentBankBooks, booksCfg, tFn);
+
+    const printBookEl = document.getElementById('print-book-chips');
+    if (printBookEl) printBookEl.innerHTML = buildBookDropdownHtml(currentPrintBooks, booksCfg, tFn);
 
     // Lesson dropdown menus
     const libLessonEl = document.getElementById('library-lesson-chips');
@@ -470,7 +622,10 @@ const renderGrid = () => {
         words = words.filter(w => currentCategoriesFilter.includes(w.categoria));
     }
 
-    // 2. Filter by lesson via APP_CONFIG (stackable)
+    // 2. Filter by book & lesson via APP_CONFIG (stackable)
+    if (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.matchesBookFilter === 'function') {
+        words = words.filter(w => APP_CONFIG.matchesBookFilter(w, currentBookFilter));
+    }
     if (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.matchesLessonFilter === 'function') {
         words = words.filter(w => APP_CONFIG.matchesLessonFilter(w, currentLessonFilter));
     }
@@ -489,6 +644,7 @@ const renderGrid = () => {
     const clearLibBtn = document.getElementById('btn-clear-library-filters');
     if (clearLibBtn) {
         const hasFilters = Boolean(currentSearch.trim())
+            || !currentBookFilter.includes('todos')
             || !currentLessonFilter.includes('todas')
             || !currentCategoriesFilter.includes('todos');
         clearLibBtn.style.display = hasFilters ? 'inline-flex' : 'none';
@@ -611,6 +767,9 @@ const renderStructures = () => {
  */
 const getFilteredExportWords = () => {
     let words = getAllWords();
+    if (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.matchesBookFilter === 'function') {
+        words = words.filter(w => APP_CONFIG.matchesBookFilter(w, currentPrintBooks));
+    }
     if (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.matchesLessonFilter === 'function') {
         words = words.filter(w => APP_CONFIG.matchesLessonFilter(w, currentPrintLessons));
     }
@@ -911,6 +1070,7 @@ const SECTION_TITLE_KEYS = {
     constructor: 'navBuilder',
     estructuras: 'navStructures',
     exam: 'navExam',
+    'pregunta-rapida': 'navQuickOral',
     exportar: 'navExport'
 };
 
@@ -942,6 +1102,9 @@ const navigateTo = (sectionName) => {
     if (window.AppTTS && typeof window.AppTTS.stop === 'function') {
         window.AppTTS.stop();
     }
+    if (window.stopQuickOralTimersAndAudio && sectionName !== 'pregunta-rapida') {
+        window.stopQuickOralTimersAndAudio();
+    }
 
     // Close any open filter dropdowns when switching views
     document.querySelectorAll('.filter-dropdown.is-open').forEach(d => {
@@ -950,7 +1113,9 @@ const navigateTo = (sectionName) => {
     });
 
     if (sectionName === 'constructor') {
-        renderWordBank(currentBankCategories, currentBankLessons);
+        renderWordBank(currentBankCategories, currentBankLessons, currentBankBooks);
+    } else if (sectionName === 'pregunta-rapida') {
+        if (typeof renderQuickOralPanel === 'function') renderQuickOralPanel();
     } else if (sectionName === 'estudio') {
         initStudyMode();
     } else if (sectionName === 'exam') {
@@ -970,26 +1135,59 @@ const navigateTo = (sectionName) => {
 // ==========================================================
 
 const handleExportJSON = () => {
-    const data = getExportData();
-    const db = loadDB();
+    const today = new Date().toISOString().split('T')[0];
+    const data = (typeof window !== 'undefined' && window.AppSRS && typeof window.AppSRS.exportFullBackup === 'function')
+        ? window.AppSRS.exportFullBackup()
+        : getExportData();
     const blob = new Blob([data], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `appchino-datos-${db.meta.ultimaEdicion}.json`;
+    a.download = `formosa-notes-backup-${today}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast(typeof I18N !== 'undefined' ? I18N.t('toastDataExported') : 'Datos exportados correctamente', 'success');
+    showToast(typeof I18N !== 'undefined' ? I18N.t('toastBackupExported') : 'Respaldo exportado correctamente', 'success');
 };
 
 const handleImportJSON = (file) => {
     const reader = new FileReader();
     reader.onload = (e) => {
-        if (importData(e.target.result)) {
+        const rawText = e.target.result;
+        if (typeof window !== 'undefined' && window.AppSRS && typeof window.AppSRS.importFullBackup === 'function') {
+            const result = window.AppSRS.importFullBackup(rawText);
+            if (result.ok) {
+                showToast(typeof I18N !== 'undefined' ? I18N.t('toastBackupImported') : 'Respaldo importado correctamente. Recargando...', 'success');
+                setTimeout(() => location.reload(), 900);
+                return;
+            }
+        }
+        if (importData(rawText)) {
             showToast(typeof I18N !== 'undefined' ? I18N.t('toastDataImported') : 'Datos importados correctamente. Recargando...', 'success');
             setTimeout(() => location.reload(), 1000);
         } else {
             showToast(typeof I18N !== 'undefined' ? I18N.t('toastDataImportInvalid') : 'Archivo JSON inválido: falta la estructura esperada.', 'error');
+        }
+    };
+    reader.onerror = () => showToast(typeof I18N !== 'undefined' ? I18N.t('toastDataImportError') : 'Error al leer el archivo.', 'error');
+    reader.readAsText(file);
+};
+
+const handleImportLessonPack = (file) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        if (typeof importLessonPack !== 'function') return;
+        const result = importLessonPack(e.target.result);
+        if (result.ok) {
+            renderConfigurableFiltersAndInputs();
+            refreshAll();
+            if (typeof renderWordBank === 'function') renderWordBank(currentBankCategories, currentBankLessons);
+            if (typeof renderExam === 'function') renderExam();
+            const msg = typeof I18N !== 'undefined'
+                ? I18N.t('toastLessonPackImported', { lesson: result.lessonId, words: result.wordsAdded, structs: result.structuresAdded })
+                : `Lección ${result.lessonId} importada (${result.wordsAdded} palabras, ${result.structuresAdded} estructuras)`;
+            showToast(msg, 'success');
+        } else {
+            showToast(typeof I18N !== 'undefined' ? I18N.t('toastLessonPackInvalid') : 'Archivo de lección inválido. Verifica que incluya "lesson" y "words" o "structures".', 'error');
         }
     };
     reader.onerror = () => showToast(typeof I18N !== 'undefined' ? I18N.t('toastDataImportError') : 'Error al leer el archivo.', 'error');
@@ -1091,37 +1289,29 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderGrid();
     });
 
-    // 9. Library lesson filter dropdown (multi-select)
+    // 9. Library unified Book -> Lesson filter dropdown (multi-select)
     const libraryLessonChips = document.getElementById('library-lesson-chips');
     if (libraryLessonChips) {
         libraryLessonChips.addEventListener('click', (e) => {
-            const opt = e.target.closest('.dropdown-option');
-            if (!opt) return;
             const allKey = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.allFilterId) || 'todas';
-            const lessonVal = opt.dataset.lessonFilter || allKey;
-            currentLessonFilter = toggleMultiFilter(currentLessonFilter, lessonVal, allKey);
-
-            libraryLessonChips.querySelectorAll('.dropdown-option').forEach(o => {
-                o.classList.toggle('active', currentLessonFilter.includes(o.dataset.lessonFilter));
-            });
+            const next = toggleLessonOrBookFilter(currentLessonFilter, e.target, allKey);
+            if (!next) return;
+            currentLessonFilter = next;
+            syncLessonDropdownActiveStates(libraryLessonChips, currentLessonFilter, allKey);
             updateDropdownTriggerState('library-lessons', currentLessonFilter, allKey);
             renderGrid();
         });
     }
 
-    // 9b. Structures lesson filter dropdown (multi-select)
+    // 9b. Structures unified Book -> Lesson filter dropdown (multi-select)
     const structLessonChips = document.getElementById('structures-lesson-chips');
     if (structLessonChips) {
         structLessonChips.addEventListener('click', (e) => {
-            const opt = e.target.closest('.dropdown-option');
-            if (!opt) return;
             const allKey = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.allFilterId) || 'todas';
-            const lessonVal = opt.dataset.lessonFilter || allKey;
-            currentStructLessonFilter = toggleMultiFilter(currentStructLessonFilter, lessonVal, allKey);
-
-            structLessonChips.querySelectorAll('.dropdown-option').forEach(o => {
-                o.classList.toggle('active', currentStructLessonFilter.includes(o.dataset.lessonFilter));
-            });
+            const next = toggleLessonOrBookFilter(currentStructLessonFilter, e.target, allKey);
+            if (!next) return;
+            currentStructLessonFilter = next;
+            syncLessonDropdownActiveStates(structLessonChips, currentStructLessonFilter, allKey);
             updateDropdownTriggerState('structures-lessons', currentStructLessonFilter, allKey);
             renderStructures();
         });
@@ -1157,14 +1347,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('btn-clear-library-filters')?.addEventListener('click', () => {
         const allKey = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.allFilterId) || 'todas';
         currentSearch = '';
+        currentBookFilter = ['todos'];
         currentLessonFilter = [allKey];
         currentCategoriesFilter = ['todos'];
 
         const searchEl = document.getElementById('search-input');
         if (searchEl) searchEl.value = '';
-        document.querySelectorAll('#library-lesson-chips .dropdown-option').forEach(o => {
-            o.classList.toggle('active', o.dataset.lessonFilter === allKey);
-        });
+        syncLessonDropdownActiveStates(libraryLessonChips, currentLessonFilter, allKey);
         document.querySelectorAll('#filter-chips .dropdown-option').forEach(o => {
             o.classList.toggle('active', o.dataset.filter === 'todos');
         });
@@ -1173,20 +1362,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderGrid();
     });
 
-    // 11. Builder bank lesson & category filter dropdowns (multi-select)
+    // 11. Builder bank unified Book -> Lesson & category filter dropdowns (multi-select)
     const bankLessonChips = document.getElementById('bank-lesson-chips');
     if (bankLessonChips) {
         bankLessonChips.addEventListener('click', (e) => {
-            const opt = e.target.closest('.dropdown-option');
-            if (!opt) return;
             const allKey = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.allFilterId) || 'todas';
-            const lessonVal = opt.dataset.lessonFilter || allKey;
-            currentBankLessons = toggleMultiFilter(currentBankLessons, lessonVal, allKey);
+            const next = toggleLessonOrBookFilter(currentBankLessons, e.target, allKey);
+            if (!next) return;
+            currentBankLessons = next;
             window.currentBankLessons = currentBankLessons;
-
-            bankLessonChips.querySelectorAll('.dropdown-option').forEach(o => {
-                o.classList.toggle('active', currentBankLessons.includes(o.dataset.lessonFilter));
-            });
+            syncLessonDropdownActiveStates(bankLessonChips, currentBankLessons, allKey);
             updateDropdownTriggerState('bank-lessons', currentBankLessons, allKey);
             renderWordBank(currentBankCategories, currentBankLessons);
         });
@@ -1209,19 +1394,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // 11b. Print / Export lesson filter dropdown (multi-select)
+    // 11b. Print / Export unified Book -> Lesson filter dropdown (multi-select)
     const printLessonChips = document.getElementById('print-lesson-chips');
     if (printLessonChips) {
         printLessonChips.addEventListener('click', (e) => {
-            const opt = e.target.closest('.dropdown-option');
-            if (!opt) return;
             const allKey = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.allFilterId) || 'todas';
-            const lessonVal = opt.dataset.lessonFilter || allKey;
-            currentPrintLessons = toggleMultiFilter(currentPrintLessons, lessonVal, allKey);
-
-            printLessonChips.querySelectorAll('.dropdown-option').forEach(o => {
-                o.classList.toggle('active', currentPrintLessons.includes(o.dataset.lessonFilter));
-            });
+            const next = toggleLessonOrBookFilter(currentPrintLessons, e.target, allKey);
+            if (!next) return;
+            currentPrintLessons = next;
+            syncLessonDropdownActiveStates(printLessonChips, currentPrintLessons, allKey);
             updateDropdownTriggerState('print-lessons', currentPrintLessons, allKey);
             renderExportGrid();
         });
@@ -1385,13 +1566,33 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     document.getElementById('btn-export-pdf').addEventListener('click', exportPDF);
 
-    // --- JSON import/export ---
+    // --- JSON import/export & Lesson Pack import ---
     document.getElementById('btn-export-json')?.addEventListener('click', handleExportJSON);
     document.getElementById('btn-import-json')?.addEventListener('click', () => {
         document.getElementById('json-file-input')?.click();
     });
     document.getElementById('json-file-input')?.addEventListener('change', (e) => {
         if (e.target.files.length > 0) handleImportJSON(e.target.files[0]);
+    });
+
+    document.getElementById('btn-export-backup')?.addEventListener('click', handleExportJSON);
+    document.getElementById('btn-import-backup')?.addEventListener('click', () => {
+        document.getElementById('backup-file-input')?.click();
+    });
+    document.getElementById('backup-file-input')?.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleImportJSON(e.target.files[0]);
+            e.target.value = '';
+        }
+    });
+    document.getElementById('btn-import-lesson-pack')?.addEventListener('click', () => {
+        document.getElementById('lesson-pack-file-input')?.click();
+    });
+    document.getElementById('lesson-pack-file-input')?.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleImportLessonPack(e.target.files[0]);
+            e.target.value = '';
+        }
     });
 
     // --- Settings initialization ---
@@ -1418,6 +1619,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (typeof invalidateStorageCache === 'function') {
         invalidateStorageCache();
     }
+
+    // Hydrate DB & sync any custom L10+ lessons into APP_CONFIG before rendering dropdowns
+    loadDB();
+    renderConfigurableFiltersAndInputs();
 
     // --- Initialize views after language pack is hydrated ---
     refreshAll();

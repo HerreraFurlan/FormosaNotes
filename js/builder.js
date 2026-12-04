@@ -835,7 +835,7 @@ const initBuilder = () => {
  * soporte de clic rápido para insertar y proyección en vivo de Ghost Slots en el DOM.
  * @param {string} filter - Filtro de categoría ('todos' o una de las categorías: N, V, Adv, Conj, Prep, M, Ptc, Det, Num, Phr)
  */
-const renderWordBank = (catFilter = null, lessonFilter = null) => {
+const renderWordBank = (catFilter = null, lessonFilter = null, bookFilter = null) => {
     const bankEl = document.getElementById('word-bank-grid');
     if (!bankEl) return;
 
@@ -857,6 +857,9 @@ const renderWordBank = (catFilter = null, lessonFilter = null) => {
     const activeCats = catFilter
         ? (Array.isArray(catFilter) ? catFilter : [catFilter])
         : (Array.isArray(window.currentBankCategories) ? window.currentBankCategories : ['todos']);
+    const activeBooks = bookFilter
+        ? (Array.isArray(bookFilter) ? bookFilter : [bookFilter])
+        : (Array.isArray(window.currentBankBooks) ? window.currentBankBooks : ['todos']);
     const activeLessons = lessonFilter
         ? (Array.isArray(lessonFilter) ? lessonFilter : [lessonFilter])
         : (Array.isArray(window.currentBankLessons) ? window.currentBankLessons : ['todas']);
@@ -864,6 +867,9 @@ const renderWordBank = (catFilter = null, lessonFilter = null) => {
     let words = getAllWords();
     if (!activeCats.includes('todos') && activeCats.length > 0) {
         words = words.filter(w => activeCats.includes(w.categoria));
+    }
+    if (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.matchesBookFilter === 'function') {
+        words = words.filter(w => APP_CONFIG.matchesBookFilter(w, activeBooks));
     }
     if (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.matchesLessonFilter === 'function') {
         words = words.filter(w => APP_CONFIG.matchesLessonFilter(w, activeLessons));

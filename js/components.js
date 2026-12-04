@@ -166,7 +166,9 @@ const createFlashcard = (word, options = {}) => {
         ? APP_CONFIG.getWordPOSBadgeInfo(word, lang)
         : { code: word.posSymbol || word.categoria, label: word.categoria, tooltip: '', color };
     const lessonShort = word.leccion
-        ? ((window.I18N && window.I18N.getLessonLabel) ? window.I18N.getLessonLabel(word.leccion, true) : `L${word.leccion}`)
+        ? ((typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.getLessonShortLabel === 'function')
+            ? APP_CONFIG.getLessonShortLabel(word.leccion, word.libro || word.book)
+            : `B${word.libro || word.book || 1}L${word.leccion}`)
         : '';
 
     const ttsTitle = (typeof window !== 'undefined' && window.I18N) ? window.I18N.t('ttsListenTitle') : 'Escuchar pronunciación';
@@ -612,8 +614,8 @@ const createStructureCard = (struct) => {
     const hasMultipleExamples = examples.length > 1;
 
     const lessonBadgeText = typeof APP_CONFIG !== 'undefined' && APP_CONFIG.getLessonShortLabel
-        ? APP_CONFIG.getLessonShortLabel(struct.leccion)
-        : (struct.leccion ? 'L' + struct.leccion : '/');
+        ? APP_CONFIG.getLessonShortLabel(struct.leccion, struct.libro || struct.book)
+        : (struct.leccion ? `B${struct.libro || struct.book || 1}L${struct.leccion}` : '/');
 
     const lessonBadgeTitle = struct.leccion
         ? (typeof I18N !== 'undefined' ? I18N.getLessonLabel(struct.leccion, false) : 'Lección ' + struct.leccion)

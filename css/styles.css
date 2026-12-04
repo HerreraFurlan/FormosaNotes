@@ -6802,6 +6802,76 @@ input:checked+.slider:before {
     opacity: 1;
 }
 
+/* Unified Book -> Lessons Grouped Dropdown Elements */
+.dropdown-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.34rem 0.6rem;
+    border: none;
+    border-top: 1px solid rgba(229, 217, 204, 0.7);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-family: var(--font-main);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+}
+
+.dropdown-group-header:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+.dropdown-group-header.active {
+    color: var(--accent);
+    background: rgba(179, 58, 58, 0.06);
+}
+
+.dropdown-group-toggle-hint {
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    opacity: 0.85;
+}
+
+.dropdown-lesson-option {
+    padding-left: 0.75rem;
+}
+
+.lesson-code-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+}
+
+.dropdown-option.active .lesson-code-tag {
+    background: rgba(179, 58, 58, 0.14);
+    color: var(--accent);
+}
+
+.dropdown-divider {
+    height: 1px;
+    background: rgba(229, 217, 204, 0.75);
+    margin: 0.3rem 0.25rem;
+}
+
 /* --- TTS Buttons (UI-only placeholders ready for upcoming TTS) --- */
 .tts-btn,
 .tts-slow-btn {
@@ -7553,5 +7623,1198 @@ input:checked+.slider:before {
     .study-card-tts-group,
     .filter-dropdown {
         display: none !important;
+    }
+}
+
+/* =============================================
+   FORMOSA NOTES v2.0 — PHASE 1 & PHASE 2 STYLES
+   SRS 3-Button Bar, 3-Icon Counter, Solo Oído & TOCFL Listening
+   ============================================= */
+
+/* Center tab text reliably inside study-mode-segmented (desktop + mobile) */
+.study-mode-segmented .study-mode-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* 3-Icon SRS Tracker Counter (Red ✕ · Yellow ⚡ · Green ✓) — 12px */
+.study-tracker-3 {
+    display: inline-flex;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.study-tracker-3 .tracker-unknown {
+    color: var(--danger);
+}
+
+.study-tracker-3 .tracker-review {
+    color: #D97706;
+}
+
+.study-tracker-3 .tracker-known {
+    color: var(--success);
+}
+
+/* 3-Button Minimalist SRS Rating Row (semantic resting tints + kbd pill) */
+.study-srs-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+    width: 100%;
+    max-width: 560px;
+    margin: 0.75rem auto 0;
+}
+
+.study-srs-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.62rem 0.7rem;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--border-color);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.14s ease;
+}
+
+.study-srs-btn:active {
+    transform: scale(0.97);
+}
+
+.study-srs-btn .srs-btn-label {
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.study-srs-btn .study-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 5px;
+    background: rgba(44, 24, 16, 0.06);
+    border: 1px solid rgba(44, 24, 16, 0.08);
+    color: inherit;
+    opacity: 0.72;
+    font-family: var(--font-main);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+/* Soft semantic resting colors for peripheral recognition */
+.srs-btn-again {
+    border-color: rgba(192, 57, 43, 0.32);
+    background-color: rgba(192, 57, 43, 0.045);
+    color: #B4322B;
+}
+
+.srs-btn-again:hover {
+    border-color: #C83E3B;
+    background-color: #FDECEC;
+    color: #C83E3B;
+    box-shadow: 0 2px 8px rgba(192, 57, 43, 0.14);
+}
+
+.srs-btn-again.is-just-rated {
+    border-color: #C83E3B;
+    background-color: #C83E3B;
+    color: #FFFFFF;
+    box-shadow: 0 3px 10px rgba(192, 57, 43, 0.28);
+}
+
+.srs-btn-hesitated {
+    border-color: rgba(217, 119, 6, 0.34);
+    background-color: rgba(217, 119, 6, 0.055);
+    color: #A15C07;
+}
+
+.srs-btn-hesitated:hover {
+    border-color: #D97706;
+    background-color: #FEF3C7;
+    color: #92400E;
+    box-shadow: 0 2px 8px rgba(217, 119, 6, 0.14);
+}
+
+.srs-btn-hesitated.is-just-rated {
+    border-color: #D97706;
+    background-color: #D97706;
+    color: #FFFFFF;
+    box-shadow: 0 3px 10px rgba(217, 119, 6, 0.28);
+}
+
+.srs-btn-mastered {
+    border-color: rgba(30, 140, 94, 0.34);
+    background-color: rgba(30, 140, 94, 0.05);
+    color: #16754D;
+}
+
+.srs-btn-mastered:hover {
+    border-color: #1E8C5E;
+    background-color: #E6F6EF;
+    color: #047857;
+    box-shadow: 0 2px 8px rgba(30, 140, 94, 0.14);
+}
+
+.srs-btn-mastered.is-just-rated {
+    border-color: #1E8C5E;
+    background-color: #1E8C5E;
+    color: #FFFFFF;
+    box-shadow: 0 3px 10px rgba(30, 140, 94, 0.28);
+}
+
+.study-srs-btn.is-just-rated .study-kbd {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: transparent;
+    color: #FFFFFF;
+    opacity: 1;
+}
+
+/* Mode: Solo Oído (Audio-Only Study Card) */
+.study-oido-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+}
+
+.study-oido-play-btn {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--bg-primary);
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(179, 58, 58, 0.12);
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.study-oido-play-btn:hover {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(179, 58, 58, 0.22);
+}
+
+.study-oido-play-btn.is-speaking {
+    background: var(--accent);
+    color: #fff;
+    animation: oidoPulse 1.3s ease-in-out infinite;
+}
+
+@keyframes oidoPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(179, 58, 58, 0.35); }
+    50% { box-shadow: 0 0 0 12px rgba(179, 58, 58, 0); }
+}
+
+.study-oido-speed-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem;
+    border-radius: 999px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+}
+
+.study-speed-pill {
+    padding: 0.26rem 0.65rem;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.study-speed-pill:hover {
+    color: var(--text-primary);
+}
+
+.study-speed-pill.active {
+    background: var(--bg-secondary);
+    color: var(--accent);
+    box-shadow: var(--shadow-xs);
+}
+
+/* TOCFL Listening Phase (Exam Mode Phase 0) */
+.listening-player-box {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    margin-bottom: 1rem;
+}
+
+.listening-play-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.listening-play-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.listening-plays-badge {
+    margin-left: auto;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.listening-plays-badge.is-exhausted {
+    background: var(--danger-light);
+    color: var(--danger);
+    border-color: rgba(192, 57, 43, 0.3);
+}
+
+.listening-q-prompt {
+    margin-bottom: 0.85rem;
+}
+
+.review-listening-transcript {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 0.9rem;
+    margin: 0.65rem 0;
+}
+
+.review-transcript-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+}
+
+.review-transcript-line {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    padding: 0.2rem 0;
+    line-height: 1.5;
+}
+
+.transcript-speaker {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.transcript-chinese {
+    font-family: var(--font-chinese);
+    font-size: 1.12rem;
+    color: var(--text-primary);
+}
+
+/* Settings Backup & Content Section */
+.settings-backup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 0.6rem;
+}
+
+.settings-backup-actions .btn {
+    flex: 1 1 140px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 38px;
+}
+
+/* Mobile adjustments: centered scrollable 4-tab bar + hide Flip button on phones */
+@media (max-width: 768px) {
+    .study-mode-segmented {
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    .study-mode-segmented::-webkit-scrollbar {
+        display: none;
+    }
+    .study-mode-segmented .study-mode-tab {
+        flex: 1 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0.44rem 0.55rem;
+        font-size: 0.8rem;
+    }
+    #study-flip,
+    .study-flip-btn {
+        display: none !important;
+    }
+}
+
+@media (max-width: 540px) {
+    .study-srs-row-3 {
+        gap: 0.45rem;
+    }
+    .study-srs-btn {
+        padding: 0.62rem 0.35rem;
+    }
+    .study-srs-btn .srs-btn-label {
+        font-size: 0.82rem;
+    }
+    .study-srs-btn .study-kbd {
+        display: none;
+    }
+}
+
+/* =============================================
+   FORMOSA NOTES v2.0 — PHASE 3 STYLES (POLISHED)
+   Quick Oral Time-Attack Page, Study Responsive & Exam Grid
+   ============================================= */
+
+/* Prevent orphaned 5th area card in Exam Welcome */
+.exam-area-card-featured {
+    grid-column: 1 / -1;
+}
+
+/* Balanced Study Focus Bar on medium laptops (1024px–1220px) */
+@media (max-width: 1220px) {
+    .study-focus-bar {
+        row-gap: 0.55rem;
+    }
+    .study-focus-bar .study-mode-segmented {
+        order: -1;
+        flex: 1 0 100%;
+        justify-content: center;
+    }
+    .study-focus-bar .study-mode-segmented .study-mode-tab {
+        flex: 1;
+    }
+}
+
+/* Compact Settings Dialog spacing */
+#settings-dialog .dialog-body {
+    padding: 1.15rem 1.4rem;
+}
+
+#settings-dialog .settings-section {
+    margin-top: 0.95rem !important;
+    margin-bottom: 0 !important;
+    padding-top: 0.95rem !important;
+    padding-bottom: 0 !important;
+}
+
+#settings-dialog .settings-section:first-child {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    border-bottom: none !important;
+}
+
+/* Quick Response (Time-Attack Oral) */
+.qo-toolbar {
+    max-width: 640px;
+    margin: 0 auto 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    padding: 0.6rem 0.85rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+}
+
+.qo-toolbar-left,
+.qo-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.qo-timer-pills {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem;
+    border-radius: 999px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    gap: 0.15rem;
+}
+
+.qo-timer-pill {
+    padding: 0.26rem 0.62rem;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.qo-timer-pill.active {
+    background: var(--bg-secondary);
+    color: var(--accent);
+    box-shadow: var(--shadow-xs);
+}
+
+.qo-stage-card {
+    max-width: 640px;
+    margin: 0 auto;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 1.55rem 1.65rem;
+    box-shadow: 0 2px 6px rgba(44, 24, 16, 0.05), 0 1px 2px rgba(44, 24, 16, 0.04);
+}
+
+.qo-idle-card,
+.qo-loading-card {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 2.3rem 1.6rem;
+}
+
+.qo-idle-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(179, 58, 58, 0.08);
+    border: 1px solid rgba(179, 58, 58, 0.18);
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.15rem;
+}
+
+.qo-idle-card h3 {
+    font-size: 1.18rem;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+}
+
+.qo-idle-card p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    max-width: 440px;
+    line-height: 1.55;
+}
+
+.qo-prompt-audio-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+.qo-replay-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.qo-teacher-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.qo-wave-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--text-muted);
+}
+
+.qo-teacher-status.is-speaking {
+    color: var(--accent);
+}
+
+.qo-teacher-status.is-speaking .qo-wave-dot {
+    background: var(--accent);
+    animation: oidoPulse 1.1s ease-in-out infinite;
+}
+
+.qo-timer-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.35rem;
+}
+
+.qo-timer-track {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-tertiary);
+    overflow: hidden;
+}
+
+.qo-timer-fill {
+    height: 100%;
+    background: var(--success);
+    border-radius: 999px;
+    transition: width 0.08s linear, background-color 0.25s ease;
+}
+
+.qo-timer-fill.is-urgent {
+    background: var(--danger);
+}
+
+.qo-timer-sec {
+    min-width: 42px;
+    text-align: right;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.qo-response-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.qo-mic-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    width: 100%;
+    padding: 0.95rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1.5px solid rgba(179, 58, 58, 0.42);
+    background: rgba(179, 58, 58, 0.045);
+    color: var(--accent);
+    font-size: 0.94rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.qo-mic-btn:hover:not(:disabled) {
+    background: var(--accent-light);
+    border-color: var(--accent);
+}
+
+.qo-mic-btn.is-recording {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    animation: oidoPulse 1.2s ease-in-out infinite;
+}
+
+.qo-mic-btn.is-unsupported,
+.qo-mic-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    border-color: var(--border-color);
+    background: var(--bg-tertiary);
+    color: var(--text-muted);
+}
+
+.qo-text-fallback-row {
+    display: flex;
+    gap: 0.55rem;
+}
+
+.qo-text-input {
+    flex: 1;
+    font-family: var(--font-chinese);
+    font-size: 1.05rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    transition: var(--transition);
+}
+
+.qo-text-input:focus {
+    outline: none;
+    border-color: var(--border-focus);
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(179, 58, 58, 0.12);
+}
+
+/* Editorial Result Card (no heavy nested boxes) */
+.qo-result-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+}
+
+.qo-result-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(229, 217, 204, 0.75);
+}
+
+.qo-verdict-badge {
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.qo-verdict-badge.verdict-natural {
+    background: #E6F6EF;
+    color: #047857;
+}
+
+.qo-verdict-badge.verdict-clear {
+    background: #EBF3FA;
+    color: #1E5A8A;
+}
+
+.qo-verdict-badge.verdict-adjust {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.qo-reaction-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-tertiary);
+    padding: 0.24rem 0.6rem;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+}
+
+.qo-reveal-section {
+    padding: 0.15rem 0;
+}
+
+.qo-reveal-section + .qo-reveal-section {
+    padding-top: 0.8rem;
+    border-top: 1px dashed rgba(229, 217, 204, 0.75);
+}
+
+.qo-suggested-section {
+    background: rgba(30, 140, 94, 0.055);
+    border: 1px solid rgba(30, 140, 94, 0.22);
+    border-radius: var(--radius-md);
+    padding: 0.8rem 0.95rem !important;
+    border-top: 1px solid rgba(30, 140, 94, 0.22) !important;
+}
+
+.qo-block-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 0.3rem;
+}
+
+.qo-reveal-line {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.qo-hanzi {
+    font-family: var(--font-chinese);
+    font-size: 1.24rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.qo-pinyin {
+    font-size: 0.85rem;
+    color: var(--accent);
+    margin-top: 0.15rem;
+    padding-left: 2.25rem;
+}
+
+.qo-trans {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    margin-top: 0.1rem;
+    padding-left: 2.25rem;
+}
+
+.qo-feedback-box {
+    background: var(--bg-tertiary);
+    padding: 0.75rem 0.95rem;
+    border-radius: var(--radius-md);
+    font-size: 0.89rem;
+    color: var(--text-primary);
+    line-height: 1.55;
+}
+
+.qo-feedback-box p {
+    margin: 0;
+}
+
+.qo-result-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 0.25rem;
+}
+
+@media (max-width: 640px) {
+    .qo-toolbar {
+        justify-content: center;
+    }
+    .qo-text-fallback-row {
+        flex-direction: column;
+    }
+}
+
+
+/* ==========================================================
+   EXAM STUDIO CONFIGURATOR REDESIGN (v4.6.2)
+   ========================================================== */
+.exam-studio-card {
+    max-width: 780px;
+    margin: 0 auto;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: 1.65rem 1.85rem;
+    box-shadow: 0 2px 8px rgba(44, 24, 16, 0.05), 0 1px 2px rgba(44, 24, 16, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+}
+
+.exam-studio-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(229, 217, 204, 0.75);
+}
+
+.exam-studio-title {
+    font-size: 1.38rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    margin: 0 0 0.2rem;
+}
+
+.exam-studio-subtitle {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.exam-pool-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.36rem 0.8rem;
+    border-radius: 999px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.exam-pool-pill strong {
+    color: var(--text-primary);
+}
+
+.exam-pool-sep {
+    color: var(--text-muted);
+}
+
+.exam-studio-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.exam-block-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.exam-block-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+}
+
+.exam-block-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.exam-inline-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.exam-select-all-btn {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.exam-select-all-btn:hover {
+    background: var(--accent-light);
+    color: var(--accent);
+}
+
+/* Book-grouped tactile lesson pills (zero native checkboxes) */
+.exam-books-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.exam-book-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.exam-book-tag {
+    padding: 0.34rem 0.7rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    font-weight: 700;
+    font-family: var(--font-main);
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+}
+
+.exam-book-tag:hover {
+    border-color: rgba(179, 58, 58, 0.45);
+    color: var(--accent);
+}
+
+.exam-book-tag.active {
+    background: rgba(179, 58, 58, 0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.exam-lesson-pill-list {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    flex: 1;
+}
+
+.exam-lesson-pill {
+    min-width: 44px;
+    height: 34px;
+    padding: 0 0.7rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--border-color);
+    background: var(--bg-primary);
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 700;
+    font-family: var(--font-main);
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.exam-lesson-pill:hover {
+    border-color: rgba(179, 58, 58, 0.5);
+    color: var(--accent);
+    background: #FFFFFF;
+}
+
+.exam-lesson-pill:active {
+    transform: scale(0.95);
+}
+
+.exam-lesson-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+}
+
+/* Skill Toggle Cards (SVG icon + visual check) */
+.exam-studio-areas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+}
+
+.exam-skill-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 0.95rem;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--border-color);
+    background: var(--bg-primary);
+    text-align: left;
+    font-family: var(--font-main);
+    cursor: pointer;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.exam-skill-card:hover {
+    border-color: rgba(179, 58, 58, 0.45);
+    background: #FFFFFF;
+}
+
+.exam-skill-card.active {
+    border-color: var(--accent);
+    background: rgba(179, 58, 58, 0.045);
+}
+
+.exam-skill-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.exam-skill-card.active .exam-skill-icon {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+}
+
+.exam-skill-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.exam-skill-head {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.exam-skill-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.exam-skill-count {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--bg-tertiary);
+    padding: 0.08rem 0.45rem;
+    border-radius: 999px;
+}
+
+.exam-skill-card.active .exam-skill-count {
+    background: rgba(179, 58, 58, 0.12);
+    color: var(--accent);
+}
+
+.exam-skill-desc {
+    font-size: 0.77rem;
+    color: var(--text-secondary);
+    line-height: 1.3;
+}
+
+.exam-skill-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-color);
+    background: var(--bg-secondary);
+    color: transparent;
+    font-size: 0.72rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.16s ease;
+}
+
+.exam-skill-card.active .exam-skill-check {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+}
+
+/* Segmented Controls matching Study Mode */
+.exam-studio-row-2col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.exam-pill-segmented {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+    padding: 3px;
+    border-radius: var(--radius-md);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+}
+
+.exam-pill-seg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.08rem;
+    padding: 0.48rem 0.35rem;
+    border: none;
+    border-radius: calc(var(--radius-md) - 3px);
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-main);
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.exam-pill-seg strong {
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.exam-pill-seg span {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+.exam-pill-seg:hover {
+    color: var(--text-primary);
+}
+
+.exam-pill-seg.active {
+    background: var(--bg-secondary);
+    color: var(--accent);
+    box-shadow: var(--shadow-xs);
+}
+
+.exam-pill-seg.active span {
+    color: var(--text-secondary);
+}
+
+/* Launch Bar */
+.exam-launch-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(229, 217, 204, 0.75);
+}
+
+.exam-launch-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+}
+
+.exam-launch-summary strong {
+    color: var(--text-primary);
+}
+
+@media (max-width: 680px) {
+    .exam-studio-card {
+        padding: 1.25rem 1.1rem;
+    }
+    .exam-studio-areas,
+    .exam-studio-row-2col {
+        grid-template-columns: 1fr;
+    }
+    .exam-launch-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .exam-launch-summary {
+        justify-content: center;
+    }
+    .exam-launch-bar .btn {
+        justify-content: center;
     }
 }

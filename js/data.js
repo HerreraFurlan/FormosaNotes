@@ -31,6 +31,7 @@ const SEED_DATA = {
                 "他是我的爸爸 — Él es mi papá",
                 "我爸爸愛喝烏龍茶 — A mi papá le encanta tomar té Oolong"
             ],
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "N",
             "semanticTags": [
@@ -61,6 +62,7 @@ const SEED_DATA = {
                 "她是我的媽媽 — Ella es mi mamá",
                 "我媽媽很漂亮 — Mi mamá es muy hermosa"
             ],
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "N",
             "semanticTags": [
@@ -146,6 +148,7 @@ const SEED_DATA = {
                 "他是美國人 — Él es estadounidense",
                 "陳小姐是不是美國人？ — ¿La señorita Chen es estadounidense?"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "N",
             "semanticTags": [
@@ -171,6 +174,7 @@ const SEED_DATA = {
                 "李先生是臺灣人 — el señor Li es taiwanés",
                 "他是哪國人？ — ¿De qué país es él?"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "N",
             "semanticTags": [
@@ -256,6 +260,7 @@ const SEED_DATA = {
                 "我是王先生 — Yo soy el señor Wang",
                 "我不喝茶 — Yo no tomo té"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "N",
             "semanticTags": [
@@ -286,6 +291,7 @@ const SEED_DATA = {
                 "你好 — Hola",
                 "你喝什麼？ — ¿Qué tomas?"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "N",
             "semanticTags": [
@@ -316,6 +322,7 @@ const SEED_DATA = {
                 "他喜歡不喜歡喝咖啡？ — 他不喜歡喝 — ¿A él le gusta o no tomar café? — No le gusta",
                 "他是美國人 — Él es estadounidense"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "N",
             "semanticTags": [
@@ -348,6 +355,7 @@ const SEED_DATA = {
             ],
             "id": "id_msik39qn_a7u9l",
             "fechaCreacion": "2026-08-07",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "N",
             "semanticTags": [
@@ -408,6 +416,7 @@ const SEED_DATA = {
             ],
             "id": "id_msik8oqu_qbhis",
             "fechaCreacion": "2026-08-07",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "N",
             "semanticTags": [
@@ -439,6 +448,7 @@ const SEED_DATA = {
             ],
             "id": "id_msikblio_cwfgf",
             "fechaCreacion": "2026-08-07",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "N",
             "semanticTags": [
@@ -708,6 +718,7 @@ const SEED_DATA = {
                 "pronoun",
                 "person"
             ],
+            "libro": 1,
             "leccion": 9
         },
         {
@@ -816,6 +827,7 @@ const SEED_DATA = {
                 "王先生要不要喝咖啡？ — ¿el señor Wang quiere tomar café?",
                 "他喜歡不喜歡喝咖啡？ — ¿A él le gusta tomar café?"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "N",
             "semanticTags": [
@@ -933,6 +945,7 @@ const SEED_DATA = {
             "semanticTags": [
                 "person"
             ],
+            "libro": 1,
             "leccion": 9
         },
         {
@@ -984,6 +997,7 @@ const SEED_DATA = {
                 "你叫什麼名字？ — ¿Cómo te llamas?",
                 "我的名字是陳小姐 — Mi nombre es la señorita Chen"
             ],
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "N",
             "semanticTags": [
@@ -1019,6 +1033,7 @@ const SEED_DATA = {
             "semanticTags": [
                 "person"
             ],
+            "libro": 1,
             "leccion": 6
         },
         {
@@ -1071,6 +1086,7 @@ const SEED_DATA = {
                 "老師好！ — ¡Buenos días, profesor!",
                 "他是我們的老師 — Él es nuestro profesor"
             ],
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "N",
             "semanticTags": [
@@ -1101,6 +1117,7 @@ const SEED_DATA = {
                 "陳小姐，你好 — Señorita Chen, hola",
                 "這是陳小姐 — Esta es la señorita Chen"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "N",
             "semanticTags": [
@@ -1131,6 +1148,7 @@ const SEED_DATA = {
                 "你是王先生嗎？ — ¿Es usted el señor Wang?",
                 "李先生，請喝茶 — Señor Li, por favor tome té"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "N",
             "semanticTags": [
@@ -1231,6 +1249,7 @@ const SEED_DATA = {
                 "王先生喜歡喝茶 — A el señor Wang le gusta tomar té",
                 "請問這是什麼茶？ — Disculpe, ¿qué té es este?"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "N",
             "semanticTags": [
@@ -1265,6 +1284,7 @@ const SEED_DATA = {
                 "這是烏龍茶，很好喝 — Este es té Oolong, es muy rico"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "N",
             "semanticTags": [
@@ -1295,6 +1315,7 @@ const SEED_DATA = {
                 "謝謝你來接我們 — Gracias por venir a recogernos"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "N",
             "semanticTags": [
@@ -1326,6 +1347,7 @@ const SEED_DATA = {
                 "你們來臺灣嗎？ — ¿Ustedes vienen a Taiwán?"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "N",
             "semanticTags": [
@@ -1357,6 +1379,7 @@ const SEED_DATA = {
                 "王小姐，歡迎你來臺灣 — Señorita Wang, bienvenida a Taiwán"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "N",
             "semanticTags": [
@@ -1387,6 +1410,7 @@ const SEED_DATA = {
                 "他是日本人嗎？ — ¿Él es japonés?"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "N",
             "semanticTags": [
@@ -1418,6 +1442,7 @@ const SEED_DATA = {
                 "我家在臺灣 — Mi hogar está en Taiwán"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "N",
             "semanticTags": [
@@ -1449,6 +1474,7 @@ const SEED_DATA = {
                 "你有幾個家人？ — ¿Cuántos miembros son en tu familia?"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "N",
             "semanticTags": [
@@ -1484,6 +1510,7 @@ const SEED_DATA = {
                 "你的照片很漂亮 — Tu foto es muy linda"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "N",
             "semanticTags": [
@@ -1519,6 +1546,7 @@ const SEED_DATA = {
                 "她是王先生的伯母 — Ella es la tía/madre de amigo de el señor Wang"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "N",
             "semanticTags": [
@@ -1550,6 +1578,7 @@ const SEED_DATA = {
                 "伯母，您好嗎？ — Señora, ¿cómo está usted?"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "N",
             "semanticTags": [
@@ -1586,6 +1615,7 @@ const SEED_DATA = {
                 "我有很多中文書 — Tengo muchos libros en chino"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "N",
             "semanticTags": [
@@ -1617,6 +1647,7 @@ const SEED_DATA = {
                 "我有兩個兄弟 — Tengo dos hermanos varones"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "N",
             "semanticTags": [
@@ -1648,6 +1679,7 @@ const SEED_DATA = {
                 "我沒有姐妹 — No tengo hermanas"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "N",
             "semanticTags": [
@@ -1679,6 +1711,7 @@ const SEED_DATA = {
                 "那是他的房子 — Esa es su casa"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "N",
             "semanticTags": [
@@ -1751,6 +1784,7 @@ const SEED_DATA = {
             "semanticTags": [
                 "place"
             ],
+            "libro": 1,
             "leccion": 6
         },
         {
@@ -2125,6 +2159,7 @@ const SEED_DATA = {
                 "早上空氣真好 — El aire de la mañana temprano es verdaderamente agradable"
             ],
             "fechaCreacion": "2026-09-27",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "N",
             "semanticTags": [
@@ -2185,6 +2220,7 @@ const SEED_DATA = {
                 "晚上請早點休息 — Por favor descansa temprano en la noche"
             ],
             "fechaCreacion": "2026-09-27",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "N",
             "semanticTags": [
@@ -2451,6 +2487,7 @@ const SEED_DATA = {
             "semanticTags": [
                 "time"
             ],
+            "libro": 1,
             "leccion": 9
         },
         {
@@ -2626,6 +2663,7 @@ const SEED_DATA = {
             "semanticTags": [
                 "time"
             ],
+            "libro": 1,
             "leccion": 9
         },
         {
@@ -2831,6 +2869,7 @@ const SEED_DATA = {
                 "昨天的漢字課很有意思 — La clase de caracteres de ayer fue muy interesante"
             ],
             "fechaCreacion": "2026-09-27",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "N",
             "semanticTags": [
@@ -2862,6 +2901,7 @@ const SEED_DATA = {
                 "今天天氣真好 — Hoy el clima está verdaderamente bueno"
             ],
             "fechaCreacion": "2026-09-27",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "N",
             "semanticTags": [
@@ -2893,6 +2933,7 @@ const SEED_DATA = {
                 "明天上午我有選修課 — Mañana por la mañana tengo materia electiva"
             ],
             "fechaCreacion": "2026-09-27",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "N",
             "semanticTags": [
@@ -3048,6 +3089,7 @@ const SEED_DATA = {
             "semanticTags": [
                 "place"
             ],
+            "libro": 1,
             "leccion": 6
         },
         {
@@ -3079,6 +3121,7 @@ const SEED_DATA = {
                 "place",
                 "question"
             ],
+            "libro": 1,
             "leccion": 6
         },
         {
@@ -3106,6 +3149,7 @@ const SEED_DATA = {
                 "明天是週末，你要不要來我家？ — Mañana es fin de semana, ¿quieres venir a mi casa?"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "N",
             "semanticTags": [
@@ -3137,6 +3181,7 @@ const SEED_DATA = {
                 "你喜歡聽音樂嗎？ — ¿Te gusta escuchar música?"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "N",
             "semanticTags": [
@@ -3168,6 +3213,7 @@ const SEED_DATA = {
                 "我不喜歡打網球 — No me gusta jugar al tenis"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "N",
             "semanticTags": [
@@ -3199,6 +3245,7 @@ const SEED_DATA = {
                 "林先生喜歡打棒球 — A el señor Lin le gusta jugar al béisbol"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "N",
             "semanticTags": [
@@ -3230,6 +3277,7 @@ const SEED_DATA = {
                 "我們週末去打籃球，怎麼樣？ — ¿Qué te parece si vamos a jugar al baloncesto el fin de semana?"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "N",
             "semanticTags": [
@@ -3261,6 +3309,7 @@ const SEED_DATA = {
                 "我們早上去踢足球，怎麼樣？ — ¿Qué tal si vamos a jugar al fútbol por la mañana?"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "N",
             "semanticTags": [
@@ -3292,6 +3341,7 @@ const SEED_DATA = {
                 "臺灣電影和美國電影都很好看 — Tanto las películas taiwanesas como las estadounidenses son muy buenas"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "N",
             "semanticTags": [
@@ -3322,6 +3372,7 @@ const SEED_DATA = {
                 "妳想看美國電影還是臺灣電影？ — ¿Quieres ver una película estadounidense o una taiwanesa?"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "N",
             "semanticTags": [
@@ -3354,6 +3405,7 @@ const SEED_DATA = {
                 "看電影可以學中文 — Ver películas sirve para aprender chino"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "N",
             "semanticTags": [
@@ -3384,6 +3436,7 @@ const SEED_DATA = {
                 "晚上要不要一起吃晚飯？ — ¿Cenamos juntos esta noche?"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "N",
             "semanticTags": [
@@ -3414,6 +3467,7 @@ const SEED_DATA = {
                 "今天晚上我們吃越南菜吧！ — ¡Cenemos comida vietnamita esta noche!"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "N",
             "semanticTags": [
@@ -3445,6 +3499,7 @@ const SEED_DATA = {
                 "我很喜歡吃越南菜 — Me gusta mucho comer comida vietnamita"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "N",
             "semanticTags": [
@@ -3475,6 +3530,7 @@ const SEED_DATA = {
                 "我沒有很多錢。 — No tengo mucho dinero.",
                 "這支手機要多少錢？ — ¿Cuánto dinero cuesta este teléfono celular?"
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "N",
             "semanticTags": [
@@ -3509,6 +3565,7 @@ const SEED_DATA = {
                 "老闆，我要一杯烏龍茶！ — ¡Jefe, quiero un té Oolong!",
                 "那個老闆人很好，常請我們吃東西。 — Ese dueño es muy amable, a menudo nos invita a comer algo."
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "N",
             "semanticTags": [
@@ -3543,6 +3600,7 @@ const SEED_DATA = {
                 "我的手機很舊，我想買新的。 — Mi teléfono móvil es muy viejo, quiero comprar uno nuevo.",
                 "這支手機能不能上網？ — ¿Puede este teléfono conectarse a internet?"
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "N",
             "semanticTags": [
@@ -3577,6 +3635,7 @@ const SEED_DATA = {
                 "老闆，我要買三個熱包子。 — Jefe, quiero comprar tres baozis calientes.",
                 "這家店的包子非常好吃。 — Los baozis de este local son riquísimos."
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "N",
             "semanticTags": [
@@ -3608,6 +3667,7 @@ const SEED_DATA = {
                 "你不吃牛肉嗎？ — ¿No comes carne de res?"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "N",
             "semanticTags": [
@@ -3639,6 +3699,7 @@ const SEED_DATA = {
                 "這家店的麵很有名 — Los fideos de este restaurante son muy famosos"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "N",
             "semanticTags": [
@@ -3670,6 +3731,7 @@ const SEED_DATA = {
                 "你想吃什麼小吃？ — ¿Qué aperitivo quieres comer?"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "N",
             "semanticTags": [
@@ -3701,6 +3763,7 @@ const SEED_DATA = {
                 "你想喝什麼湯？ — ¿Qué sopa quieres tomar?"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "N",
             "semanticTags": [
@@ -3732,6 +3795,7 @@ const SEED_DATA = {
                 "我們去那家店點菜吧 — Vayamos a esa tienda a pedir platos"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "N",
             "semanticTags": [
@@ -3763,6 +3827,7 @@ const SEED_DATA = {
                 "這家餐廳的菜非常辣 — La comida de este restaurante es sumamente picante"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "N",
             "semanticTags": [
@@ -3794,6 +3859,7 @@ const SEED_DATA = {
                 "他自己一個人去臺灣旅行 — Él fue solo de viaje a Taiwán por su cuenta"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "N",
             "semanticTags": [
@@ -3826,6 +3892,7 @@ const SEED_DATA = {
                 "這家餐廳的甜點很有名 — Los postres de este restaurante son muy famosos"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "N",
             "semanticTags": [
@@ -3860,6 +3927,7 @@ const SEED_DATA = {
             "semanticTags": [
                 "time"
             ],
+            "libro": 1,
             "leccion": 6
         },
         {
@@ -3887,6 +3955,7 @@ const SEED_DATA = {
                 "他們學校在花蓮的山上 — Su escuela está en las montañas de Hualien"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -3919,6 +3988,7 @@ const SEED_DATA = {
                 "他們學校在花蓮的山上 — Su escuela está en las montañas de Hualien"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -3950,6 +4020,7 @@ const SEED_DATA = {
                 "那裡的風景一定很美 — El paisaje allí definitivamente es muy hermoso"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -3981,6 +4052,7 @@ const SEED_DATA = {
                 "山上的風景一定很美 — El paisaje en la montaña sin duda es muy hermoso"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4012,6 +4084,7 @@ const SEED_DATA = {
                 "他們學校前面有海，後面有山 — Delante de su escuela está el mar y detrás hay montañas"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4043,6 +4116,7 @@ const SEED_DATA = {
                 "他們學校前面有海，後面有山 — Enfrente de su escuela está el mar y detrás hay montañas"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4074,6 +4148,7 @@ const SEED_DATA = {
                 "圖書館後面有游泳池 — Detrás de la biblioteca hay una piscina"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4100,6 +4175,7 @@ const SEED_DATA = {
                 "他們學校前面有海，後面有山 — Delante de su escuela está el mar y detrás hay montañas"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4131,6 +4207,7 @@ const SEED_DATA = {
                 "那裡真的是一個很漂亮的地方 — Allí es realmente un lugar muy bonito"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4162,6 +4239,7 @@ const SEED_DATA = {
                 "我現在要去學校附近的咖啡店買咖啡 — Ahora voy a la cafetería cerca de la escuela a comprar café"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4192,6 +4270,7 @@ const SEED_DATA = {
                 "我去樓下找朋友，我們要一起去上課 — Voy abajo a buscar a un amigo, vamos a ir a clase juntos"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4223,6 +4302,7 @@ const SEED_DATA = {
                 "我去樓下找朋友 — Voy al piso de abajo a buscar a un amigo"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4254,6 +4334,7 @@ const SEED_DATA = {
                 "他們學校在花蓮的山上 — Su escuela está en las montañas de Hualien"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4285,6 +4366,7 @@ const SEED_DATA = {
                 "這裡的學生在哪裡買東西？ — ¿Dónde compran cosas los estudiantes de aquí?"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4316,6 +4398,7 @@ const SEED_DATA = {
                 "這裡的學生在哪裡買東西？ — ¿Dónde compran cosas los estudiantes de aquí?"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4346,6 +4429,7 @@ const SEED_DATA = {
                 "這裡的學生在學校外面買東西 — Los estudiantes de aquí compran cosas afuera de la escuela"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4377,6 +4461,7 @@ const SEED_DATA = {
                 "學校裡面沒有商店 — Adentro de la escuela no hay tiendas"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4408,6 +4493,7 @@ const SEED_DATA = {
                 "學校裡面沒有商店 — Dentro de la escuela no hay tiendas"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4439,6 +4525,7 @@ const SEED_DATA = {
                 "餐廳在學生宿舍的一樓 — El restaurante está en el primer piso del dormitorio estudiantil"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4470,6 +4557,7 @@ const SEED_DATA = {
                 "餐廳在學生宿舍的一樓 — El restaurante está en el primer piso del dormitorio estudiantil"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4501,6 +4589,7 @@ const SEED_DATA = {
                 "前面這棟大樓很漂亮 — Este edificio de enfrente es muy bonito"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4536,6 +4625,7 @@ const SEED_DATA = {
                 "圖書館後面有游泳池 — Detrás de la biblioteca hay una piscina"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4566,6 +4656,7 @@ const SEED_DATA = {
                 "旁邊的那棟大樓是教室 — El edificio de al lado son las aulas"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4601,6 +4692,7 @@ const SEED_DATA = {
                 "圖書館後面有游泳池 — Detrás de la biblioteca hay una piscina"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "N",
             "semanticTags": [
@@ -4635,6 +4727,7 @@ const SEED_DATA = {
                 "請問這是什麼茶？ — Disculpe, ¿qué té es este?",
                 "請問你要喝什麼？ — Disculpe, ¿qué quiere tomar?"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "N",
             "semanticTags": [
@@ -4668,6 +4761,7 @@ const SEED_DATA = {
                 "他是誰？ — ¿Quién es él?",
                 "那是誰的書？ — ¿De quién es ese libro?"
             ],
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "N",
             "semanticTags": [
@@ -4684,6 +4778,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "id_clf_jia_shop",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Karaoke (KTV)",
             "radicales": [
@@ -4730,6 +4825,7 @@ const SEED_DATA = {
             "semanticTags": [
                 "time"
             ],
+            "libro": 1,
             "leccion": 7
         },
         {
@@ -4740,6 +4836,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "id_clf_jia_shop",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Banco",
             "radicales": [
@@ -4789,6 +4886,7 @@ const SEED_DATA = {
             "semanticTags": [
                 "time"
             ],
+            "libro": 1,
             "leccion": 7
         },
         {
@@ -4819,6 +4917,7 @@ const SEED_DATA = {
             "semanticTags": [
                 "time"
             ],
+            "libro": 1,
             "leccion": 7
         },
         {
@@ -4829,6 +4928,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Da-an (nombre de un KTV y de un distrito en Taipéi donde también se ubica Shida)",
             "radicales": [
@@ -4858,6 +4958,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Almuerzo",
             "radicales": [
@@ -4906,6 +5007,7 @@ const SEED_DATA = {
             "semanticTags": [
                 "time"
             ],
+            "libro": 1,
             "leccion": 7
         },
         {
@@ -4916,6 +5018,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Partido, competencia, competición",
             "radicales": [
@@ -4945,6 +5048,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Últimamente, recientemente",
             "radicales": [
@@ -4974,6 +5078,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Caligrafía",
             "radicales": [
@@ -5022,6 +5127,7 @@ const SEED_DATA = {
             "semanticTags": [
                 "object"
             ],
+            "libro": 1,
             "leccion": 7
         },
         {
@@ -5032,6 +5138,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "id_mtfhewfx_gtw3b",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Carácter, letra",
             "radicales": [
@@ -5150,6 +5257,7 @@ const SEED_DATA = {
                 "你敢吃臭豆腐嗎？ — ¿Te atreves a comer tofu apestoso?"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "N",
             "semanticTags": [
@@ -5185,6 +5293,7 @@ const SEED_DATA = {
                 "我們點兩籠小籠包吧 — Pidamos dos canastas de xiaolongbao"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "N",
             "semanticTags": [
@@ -5199,6 +5308,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "La próxima vez",
             "radicales": [
@@ -5228,6 +5338,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Tren",
             "radicales": [
@@ -5257,6 +5368,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "id_mtfhewfx_gtw3b",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Hora (duración)",
             "radicales": [
@@ -5287,6 +5399,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "id_mty004_zhang",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Boleto, billete (de tren o autobús)",
             "radicales": [
@@ -5316,6 +5429,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Estación, parada",
             "radicales": [
@@ -5346,6 +5460,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Tainan (ciudad en el suroeste de Taiwán)",
             "radicales": [
@@ -5375,6 +5490,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Tren de Alta Velocidad (HSR)",
             "radicales": [
@@ -5404,6 +5520,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "id_mtfhewfx_gtw3b",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Compañero de clase",
             "radicales": [
@@ -5433,6 +5550,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Antigüedad, tiempos antiguos",
             "radicales": [
@@ -5462,6 +5580,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Motocicleta, motoneta (scooter)",
             "radicales": [
@@ -5491,6 +5610,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Metro, tren metropolitano (MRT)",
             "radicales": [
@@ -5520,6 +5640,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Museo Nacional del Palacio",
             "radicales": [
@@ -5567,6 +5688,7 @@ const SEED_DATA = {
             "semanticTags": [
                 "place"
             ],
+            "libro": 1,
             "leccion": 8
         },
         {
@@ -5577,6 +5699,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Televisión, televisor (TV)",
             "radicales": [
@@ -5606,6 +5729,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Película, video, film",
             "radicales": [
@@ -5635,6 +5759,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Tarea, deberes escolares",
             "radicales": [
@@ -5664,6 +5789,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Taitung (ciudad importante en la costa sureste de Taiwán)",
             "radicales": [
@@ -5693,6 +5819,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Fecha, día del mes (número + 號)",
             "radicales": [
@@ -5723,6 +5850,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "id_mtfhewfx_gtw3b",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Sugerencia, recomendación",
             "radicales": [
@@ -5752,6 +5880,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "id_mtfhewfx_gtw3b",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Mercado nocturno",
             "radicales": [
@@ -5782,6 +5911,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "id_clf_jia_shop",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Casa de té, salón de té",
             "radicales": [
@@ -5812,6 +5942,7 @@ const SEED_DATA = {
             "categoria": "N",
             "posSymbol": "N",
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Maokong (zona montañosa en Taipéi famosa por su té y paisajes)",
             "radicales": [
@@ -5858,6 +5989,7 @@ const SEED_DATA = {
                 "我是李先生 — Yo soy el señor Li",
                 "他是美國人 — Él es estadounidense"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Vst",
             "verbSubtype": "Vst",
@@ -5930,6 +6062,7 @@ const SEED_DATA = {
             ],
             "id": "id_msikgc9s_g7seh",
             "fechaCreacion": "2026-08-07",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "Vst",
             "verbSubtype": "Vst",
@@ -5996,6 +6129,7 @@ const SEED_DATA = {
                 "你吃牛肉嗎？ — ¿Comes carne de res?",
                 "我不吃肉 — No como carne"
             ],
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "V",
             "verbSubtype": "V",
@@ -6027,6 +6161,7 @@ const SEED_DATA = {
                 "你喝什麼？ — ¿Qué bebes?",
                 "我不喝茶 — Yo no tomo té"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "V",
             "verbSubtype": "V",
@@ -6058,6 +6193,7 @@ const SEED_DATA = {
                 "陳小姐很喜歡臺灣 — A la señorita Chen le gusta mucho Taiwán",
                 "臺灣人喜歡喝烏龍茶 — A los taiwaneses les gusta tomar té Oolong"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Vst",
             "verbSubtype": "Vst",
@@ -6087,6 +6223,7 @@ const SEED_DATA = {
             "notas": "Pictograma arcaico de una espiga de trigo que llegó de tierras lejanas. Verbo de desplazamiento hacia donde está el hablante.",
             "id": "id_mtvfh8aa_8aaax",
             "fechaCreacion": "2026-09-10",
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "V",
             "verbSubtype": "V",
@@ -6122,6 +6259,7 @@ const SEED_DATA = {
                 "我姓王，叫王先生 — Me apellido Wang y me llamo el señor Wang",
                 "他不叫王先生 — Él no se llama el señor Wang"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Vst",
             "verbSubtype": "Vst",
@@ -6153,6 +6291,7 @@ const SEED_DATA = {
             "ejemplos": [
                 "李先生，請喝茶 — Señor Li, por favor tome té"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "V",
             "verbSubtype": "V",
@@ -6180,6 +6319,7 @@ const SEED_DATA = {
             "notas": "Pictograma de una mujer con las manos en la cintura señalando lo esencial. Expresa voluntad o futuro inmediato; negación: 不要.",
             "id": "id_mtvifgj8_j51mk",
             "fechaCreacion": "2026-09-10",
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Vaux",
             "verbSubtype": "Vaux",
@@ -6217,6 +6357,7 @@ const SEED_DATA = {
                 "我看書法展覽 — Miro la exposición de caligrafía"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "V",
             "verbSubtype": "V",
@@ -6253,6 +6394,7 @@ const SEED_DATA = {
                 "請進，請坐 — Por favor pase, tome asiento"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "Vi",
             "verbSubtype": "Vi",
@@ -6287,6 +6429,7 @@ const SEED_DATA = {
                 "照一張相 — Tomar una foto"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "V-sep",
             "verbSubtype": "V-sep",
@@ -6324,6 +6467,7 @@ const SEED_DATA = {
                 "他在家看書 — Él lee libros en casa"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "V-sep",
             "verbSubtype": "V-sep",
@@ -6360,6 +6504,7 @@ const SEED_DATA = {
                 "李先生來接我 — el señor Li viene a recogerme",
                 "你來接我們嗎？ — ¿Vienes a recogernos?"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "V",
             "verbSubtype": "V",
@@ -6427,6 +6572,7 @@ const SEED_DATA = {
                 "他說得很清楚 — Él lo dice muy claramente"
             ],
             "fechaCreacion": "2026-09-27",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "V",
             "verbSubtype": "V",
@@ -6459,6 +6605,7 @@ const SEED_DATA = {
                 "我在書店買了一本漢字書 — Compré un libro de caracteres chinos en la librería"
             ],
             "fechaCreacion": "2026-09-27",
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "V",
             "verbSubtype": "V",
@@ -6582,6 +6729,7 @@ const SEED_DATA = {
                 "我明天去臺灣 — Mañana voy a Taiwán"
             ],
             "fechaCreacion": "2026-09-28",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "V",
             "verbSubtype": "V",
@@ -6655,6 +6803,7 @@ const SEED_DATA = {
                 "separable",
                 "action"
             ],
+            "libro": 1,
             "leccion": 6
         },
         {
@@ -6735,6 +6884,7 @@ const SEED_DATA = {
                 "我覺得今天很冷 — Siento / pienso que hoy hace mucho frío"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "Vst",
             "verbSubtype": "Vst",
@@ -6768,6 +6918,7 @@ const SEED_DATA = {
                 "我喜歡聽音樂和打網球 — Me gusta escuchar música y jugar al tenis"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "V",
             "verbSubtype": "V",
@@ -6800,6 +6951,7 @@ const SEED_DATA = {
                 "我今天要去運動，不去你家 — Hoy voy a hacer ejercicio, no iré a tu casa"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "Vi",
             "verbSubtype": "Vi",
@@ -6832,6 +6984,7 @@ const SEED_DATA = {
                 "你喜歡打網球嗎？ — ¿Te gusta jugar al tenis?"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "V",
             "verbSubtype": "V",
@@ -6864,6 +7017,7 @@ const SEED_DATA = {
                 "你喜歡不喜歡游泳？ — ¿Te gusta nadar?"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "V-sep",
             "verbSubtype": "V-sep",
@@ -6901,6 +7055,7 @@ const SEED_DATA = {
                 "李先生不常踢足球 — el señor Li no juega al fútbol muy seguido"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "V",
             "verbSubtype": "V",
@@ -6933,6 +7088,7 @@ const SEED_DATA = {
                 "美國電影、臺灣電影，我都想看 — Quiero ver tanto películas estadounidenses como taiwanesas"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "Vaux",
             "verbSubtype": "Vaux",
@@ -6965,6 +7121,7 @@ const SEED_DATA = {
                 "陳小姐覺得看臺灣電影可以學中文 — la señorita Chen piensa que viendo películas taiwanesas se puede aprender chino"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "Vaux",
             "verbSubtype": "Vaux",
@@ -6997,6 +7154,7 @@ const SEED_DATA = {
                 "看電影可以學中文 — Ver películas ayuda a aprender chino"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "V",
             "verbSubtype": "V",
@@ -7028,6 +7186,7 @@ const SEED_DATA = {
                 "這支舊手機不能上網。 — Este celular viejo no puede navegar por internet.",
                 "你能幫我買一杯熱咖啡嗎？ — ¿Puedes ayudarme comprándome una taza de café caliente?"
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Vaux",
             "verbSubtype": "Vaux",
@@ -7059,6 +7218,7 @@ const SEED_DATA = {
                 "我想上網買東西。 — Quiero conectarme a internet para comprar cosas.",
                 "他的手機可以在這裡上網。 — Su celular puede conectarse a internet aquí."
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "V-sep",
             "verbSubtype": "V-sep",
@@ -7095,6 +7255,7 @@ const SEED_DATA = {
                 "請問你們賣熱咖啡嗎？ — Disculpe, ¿ustedes venden café caliente?",
                 "這家店賣的手機很便宜。 — Los teléfonos que vende esta tienda son muy económicos."
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "V",
             "verbSubtype": "V",
@@ -7130,6 +7291,7 @@ const SEED_DATA = {
                 "老闆，請幫我微波一下。 — Jefe, por favor caliéntemelo un momento en el microondas.",
                 "這個便當需要微波。 — Este bento necesita calentarse en microondas."
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "V",
             "verbSubtype": "V",
@@ -7160,6 +7322,7 @@ const SEED_DATA = {
                 "我們點菜吧 — Vamos a pedir platos",
                 "你想點什麼？ — ¿Qué quieres pedir?"
             ],
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "V",
             "verbSubtype": "V",
@@ -7192,6 +7355,7 @@ const SEED_DATA = {
                 "我不知道他明天來不來 — No sé si él vendrá mañana"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Vst",
             "verbSubtype": "Vst",
@@ -7225,6 +7389,7 @@ const SEED_DATA = {
                 "你怕冷還是怕熱？ — ¿Le temes al frío o al calor?"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Vst",
             "verbSubtype": "Vst",
@@ -7258,6 +7423,7 @@ const SEED_DATA = {
                 "他做飯做得很不錯 — Él cocina bastante bien"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "V-sep",
             "verbSubtype": "V-sep",
@@ -7295,6 +7461,7 @@ const SEED_DATA = {
                 "我會說一點中文 — Sé hablar un poco de chino"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Vaux",
             "verbSubtype": "Vaux",
@@ -7327,6 +7494,7 @@ const SEED_DATA = {
                 "有空的話我們可以去夜市 — Si tienes tiempo libre podemos ir al mercado nocturno"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Vaux",
             "verbSubtype": "Vaux",
@@ -7359,6 +7527,7 @@ const SEED_DATA = {
                 "李老師在大學教中文 — El profesor Li enseña chino en la universidad"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "V",
             "verbSubtype": "V",
@@ -7462,6 +7631,7 @@ const SEED_DATA = {
                 "你覺得這張照片怎麼樣？ — ¿Qué te parece esta foto?"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -7493,6 +7663,7 @@ const SEED_DATA = {
                 "小心！ — ¡Cuidado!",
                 "那間教室很小 — Aquella aula es muy pequeña"
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -7522,6 +7693,7 @@ const SEED_DATA = {
                 "大人 — Adulto",
                 "這間教室很大 — Esta aula es muy grande"
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -7550,6 +7722,7 @@ const SEED_DATA = {
                 "中國 — China",
                 "中午 — Mediodía"
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Vs-attr",
             "verbSubtype": "Vs-attr",
@@ -7613,6 +7786,7 @@ const SEED_DATA = {
                 "你好嗎？ — ¿Cómo estás?",
                 "我很好 — Estoy muy bien"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -7645,6 +7819,7 @@ const SEED_DATA = {
                 "烏龍茶很好喝 — El té Oolong sabe muy bien"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -7682,6 +7857,7 @@ const SEED_DATA = {
                 "這張照片很漂亮 — Esta foto es muy hermosa"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -7714,6 +7890,7 @@ const SEED_DATA = {
                 "這裡人很多 — Aquí hay mucha gente"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "Vs-pred",
             "verbSubtype": "Vs-pred",
@@ -7747,6 +7924,7 @@ const SEED_DATA = {
                 "這本書很好看 — Este libro es muy bueno/interesante"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -7809,6 +7987,7 @@ const SEED_DATA = {
                 "這棟房子太貴了 — Esta casa es demasiado costosa"
             ],
             "fechaCreacion": "2026-09-27",
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -7845,6 +8024,7 @@ const SEED_DATA = {
                 "臺灣的水果又好吃又便宜 — Las frutas de Taiwán son ricas y además económicas"
             ],
             "fechaCreacion": "2026-09-27",
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -7933,6 +8113,7 @@ const SEED_DATA = {
                 "我們學校的教室都很新 — Las aulas de nuestra escuela son todas muy nuevas"
             ],
             "fechaCreacion": "2026-09-27",
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -7965,6 +8146,7 @@ const SEED_DATA = {
                 "那棟舊房子在學校後面 — Aquella casa vieja está detrás de la escuela"
             ],
             "fechaCreacion": "2026-09-27",
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -8027,6 +8209,7 @@ const SEED_DATA = {
                 "你喝很少茶 — Bebes muy poco té"
             ],
             "fechaCreacion": "2026-09-28",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Vs-pred",
             "verbSubtype": "Vs-pred",
@@ -8060,6 +8243,7 @@ const SEED_DATA = {
                 "我覺得中文很好玩 — Pienso que el idioma chino es muy divertido y entretenido"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -8091,6 +8275,7 @@ const SEED_DATA = {
                 "我喜歡喝熱茶，不喜歡喝冰咖啡。 — Me gusta tomar té caliente, no me gusta tomar café helado.",
                 "今天的熱包子真好吃！ — ¡Los baozis calientes de hoy están verdaderamente ricos!"
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -8123,6 +8308,7 @@ const SEED_DATA = {
                 "小籠包好吃嗎？ — ¿Están deliciosos los xiaolongbao?"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -8155,6 +8341,7 @@ const SEED_DATA = {
                 "臺灣什麼小吃最有名？ — ¿Qué bocadillo de Taiwán es el más famoso?"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -8192,6 +8379,7 @@ const SEED_DATA = {
                 "你怕辣嗎？我不怕辣 — ¿Le temes al picante? No le temo al picante"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -8224,6 +8412,7 @@ const SEED_DATA = {
                 "這家店的麵真不錯 — Los fideos de esta tienda están muy buenos"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -8256,6 +8445,7 @@ const SEED_DATA = {
                 "他們學校在花蓮的山上 — Su escuela está en las montañas de Hualien"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "Vst",
             "verbSubtype": "Vst",
@@ -8290,6 +8480,7 @@ const SEED_DATA = {
                 "他們學校在哪裡？遠不遠？ — ¿Dónde está su escuela? ¿Está lejos?"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -8323,6 +8514,7 @@ const SEED_DATA = {
                 "山上的風景一定很美 — El paisaje en la montaña definitivamente es muy hermoso"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -8356,6 +8548,7 @@ const SEED_DATA = {
                 "我去樓下找朋友，我們要一起去上課 — Voy abajo a buscar a un amigo, vamos a ir a clase juntos"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "V",
             "verbSubtype": "V",
@@ -8388,6 +8581,7 @@ const SEED_DATA = {
                 "你們學校不是很近，有一點不方便 — Su escuela no está muy cerca, es un poco inconveniente"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -8421,6 +8615,7 @@ const SEED_DATA = {
                 "我家附近很多餐廳，吃飯很方便 — Cerca de mi casa hay muchos restaurantes, comer es muy práctico"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
@@ -8454,6 +8649,7 @@ const SEED_DATA = {
                 "我和朋友想在那家餐廳吃飯 — Mi amigo y yo queremos comer en ese restaurante"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "V-sep",
             "verbSubtype": "V-sep",
@@ -8482,6 +8678,7 @@ const SEED_DATA = {
             "notas": "Verbo estativo transitivo (Vst): \"apellidarse\". En respuestas negativas requiere mantener el apellido (ej. 不姓陳, nunca *不姓 aislado).",
             "id": "id_mtvgdcy9_754wt",
             "fechaCreacion": "2026-09-10",
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Vst",
             "semanticTags": [
@@ -8516,6 +8713,7 @@ const SEED_DATA = {
             "ejemplos": [
                 "他要兩個包子。 — Él quiere dos panecillos al vapor."
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "V",
             "semanticTags": [
@@ -8545,6 +8743,7 @@ const SEED_DATA = {
             "ejemplos": [
                 "那種咖啡很好喝，一杯要六百塊錢。 — Ese tipo de café es muy rico; una taza cuesta seiscientos dólares taiwaneses."
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Vst",
             "semanticTags": [
@@ -8581,6 +8780,7 @@ const SEED_DATA = {
                 }
             ],
             "notas": "Verbo separable (V-sep): 唱 (cantar) + 歌 (canción). Los especificadores de la canción se intercalan en medio (ej. 唱中文歌).",
+            "libro": 1,
             "leccion": 7,
             "ejemplos": [
                 "我媽媽很喜歡唱歌。 — A mi mamá le gusta mucho cantar.",
@@ -8600,6 +8800,7 @@ const SEED_DATA = {
                 "面"
             ],
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Verse, reunirse, encontrarse",
             "radicales": [
@@ -8631,6 +8832,7 @@ const SEED_DATA = {
             "posSymbol": "Vaux",
             "verbSubtype": "Vaux",
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Tener que, deber",
             "radicales": [
@@ -8665,6 +8867,7 @@ const SEED_DATA = {
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Estar [haciendo algo] (verbo de aspecto progresivo)",
             "radicales": [
@@ -8721,6 +8924,7 @@ const SEED_DATA = {
                 "separable",
                 "action"
             ],
+            "libro": 1,
             "leccion": 7
         },
         {
@@ -8732,6 +8936,7 @@ const SEED_DATA = {
             "posSymbol": "Vp",
             "verbSubtype": "Vp",
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Terminar, finalizar, concluir",
             "radicales": [
@@ -8763,6 +8968,7 @@ const SEED_DATA = {
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Ocupado",
             "radicales": [
@@ -8794,6 +9000,7 @@ const SEED_DATA = {
             "posSymbol": "Vp",
             "verbSubtype": "Vp",
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Empezar, comenzar",
             "radicales": [
@@ -8825,6 +9032,7 @@ const SEED_DATA = {
             "posSymbol": "V",
             "verbSubtype": "V",
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Escribir",
             "radicales": [
@@ -8855,6 +9063,7 @@ const SEED_DATA = {
             "posSymbol": "Vaux",
             "verbSubtype": "Vaux",
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Poder (permiso)",
             "radicales": [
@@ -8904,6 +9113,7 @@ const SEED_DATA = {
             "semanticTags": [
                 "action"
             ],
+            "libro": 1,
             "leccion": 7
         },
         {
@@ -8926,6 +9136,7 @@ const SEED_DATA = {
             "notas": "Salir al encuentro con alegría. Fórmula de acogida: 歡迎 + Sujeto + 來 + Lugar (ej. 歡迎你來臺灣！).",
             "id": "id_mtvgtotw_2spn1",
             "fechaCreacion": "2026-09-10",
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Vst",
             "semanticTags": [
@@ -8962,6 +9173,7 @@ const SEED_DATA = {
                 "我們兩個人要內用。 — Nosotros dos vamos a comer aquí en el local.",
                 "請問您要內用還是外帶？ — ¿Desea consumir en el local o para llevar?"
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Vi",
             "verbSubtype": "Vi",
@@ -8994,6 +9206,7 @@ const SEED_DATA = {
                 "我要外帶兩杯大杯熱咖啡。 — Quiero dos tazas grandes de café caliente para llevar.",
                 "老闆，這三個包子外帶，謝謝！ — ¡Jefe, estos tres baozis para llevar, gracias!"
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Vi",
             "verbSubtype": "Vi",
@@ -9026,6 +9239,7 @@ const SEED_DATA = {
                 "聽說張小姐的學校很漂亮 — Oí decir que la escuela de la señorita Zhang es muy bonita"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "V",
             "verbSubtype": "V",
@@ -9046,6 +9260,7 @@ const SEED_DATA = {
                 "空"
             ],
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Tener tiempo libre, estar libre",
             "radicales": [
@@ -9081,6 +9296,7 @@ const SEED_DATA = {
                 "事"
             ],
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Tener cosas que hacer, estar ocupado, tener un compromiso",
             "radicales": [
@@ -9112,6 +9328,7 @@ const SEED_DATA = {
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Ser interesante, ser entretenido",
             "radicales": [
@@ -9147,6 +9364,7 @@ const SEED_DATA = {
             "posSymbol": "V",
             "verbSubtype": "V",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Tomar, viajar en (medio de transporte)",
             "radicales": [
@@ -9177,6 +9395,7 @@ const SEED_DATA = {
             "posSymbol": "Vi",
             "verbSubtype": "Vi",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Divertirse, pasear, jugar",
             "radicales": [
@@ -9208,6 +9427,7 @@ const SEED_DATA = {
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Lento",
             "radicales": [
@@ -9239,6 +9459,7 @@ const SEED_DATA = {
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Rápido",
             "radicales": [
@@ -9270,6 +9491,7 @@ const SEED_DATA = {
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Cómodo, confortable",
             "radicales": [
@@ -9301,6 +9523,7 @@ const SEED_DATA = {
             "posSymbol": "V",
             "verbSubtype": "V",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Visitar (una institución, museo o escuela)",
             "radicales": [
@@ -9331,6 +9554,7 @@ const SEED_DATA = {
             "posSymbol": "V",
             "verbSubtype": "V",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Montar, andar en (motocicleta, bicicleta)",
             "radicales": [
@@ -9361,6 +9585,7 @@ const SEED_DATA = {
             "posSymbol": "V",
             "verbSubtype": "V",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Llevar a alguien (en un vehículo, ej. moto, bici o auto)",
             "radicales": [
@@ -9395,6 +9620,7 @@ const SEED_DATA = {
                 "國"
             ],
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Regresar a su país",
             "radicales": [
@@ -9427,6 +9653,7 @@ const SEED_DATA = {
             "posSymbol": "Vaux",
             "verbSubtype": "Vaux",
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Planear, tener planeado",
             "radicales": [
@@ -9457,6 +9684,7 @@ const SEED_DATA = {
             "posSymbol": "Vi",
             "verbSubtype": "Vi",
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Viajar",
             "radicales": [
@@ -9488,6 +9716,7 @@ const SEED_DATA = {
             "posSymbol": "Vi",
             "verbSubtype": "Vi",
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Salir",
             "radicales": [
@@ -9519,6 +9748,7 @@ const SEED_DATA = {
             "posSymbol": "V",
             "verbSubtype": "V",
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Llevar (a alguien a un lugar o algo consigo)",
             "radicales": [
@@ -9549,6 +9779,7 @@ const SEED_DATA = {
             "posSymbol": "Vaux",
             "verbSubtype": "Vaux",
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Debería, deber (recomendación o deber)",
             "radicales": [
@@ -9579,6 +9810,7 @@ const SEED_DATA = {
             "posSymbol": "V",
             "verbSubtype": "V",
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Pasear por, recorrer, mirar tiendas",
             "radicales": [
@@ -9609,6 +9841,7 @@ const SEED_DATA = {
             "posSymbol": "Vs",
             "verbSubtype": "Vs",
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Especial, particular",
             "radicales": [
@@ -9640,6 +9873,7 @@ const SEED_DATA = {
             "posSymbol": "Vp",
             "verbSubtype": "Vp",
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Decidir",
             "radicales": [
@@ -9683,6 +9917,7 @@ const SEED_DATA = {
                 "我不喝茶 — Yo no tomo té",
                 "王先生不是日本人 — el señor Wang no es japonés"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Adv",
             "semanticTags": [
@@ -9713,6 +9948,7 @@ const SEED_DATA = {
                 "我們都愛臺灣 — Todos nosotros amamos Taiwán",
                 "他們都不喝咖啡 — Ninguno de ellos toma café"
             ],
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "Adv",
             "semanticTags": [
@@ -9741,6 +9977,7 @@ const SEED_DATA = {
             ],
             "id": "id_msk0pp4g_bdeqd",
             "fechaCreacion": "2026-08-08",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "Adv",
             "semanticTags": [
@@ -9772,6 +10009,7 @@ const SEED_DATA = {
                 "我很喜歡喝茶 — Me gusta mucho tomar té",
                 "烏龍茶很好喝 — El té Oolong es muy rico"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Adv",
             "semanticTags": [
@@ -9803,6 +10041,7 @@ const SEED_DATA = {
                 "他沒有照片 — Él no tiene fotos"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "Adv",
             "semanticTags": [
@@ -9861,6 +10100,7 @@ const SEED_DATA = {
                 "王先生常喝茶 — el señor Wang bebe té a menudo"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "Adv",
             "semanticTags": [
@@ -9891,6 +10131,7 @@ const SEED_DATA = {
                 "晚上要不要一起吃晚飯？ — ¿Quieres que cenemos juntos esta noche?"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "Adv",
             "semanticTags": [
@@ -9922,6 +10163,7 @@ const SEED_DATA = {
                 "三杯熱茶一共一百五十塊。 — Tres tazas de té caliente son en total ciento cincuenta dólares.",
                 "我們一共五個人去看電影。 — En total fuimos cinco personas a ver la película."
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Adv",
             "semanticTags": [
@@ -9954,6 +10196,7 @@ const SEED_DATA = {
                 "你做飯做得真好 — Cocinas realmente bien"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Adv",
             "semanticTags": [
@@ -9985,6 +10228,7 @@ const SEED_DATA = {
                 "我最喜歡吃小籠包 — Lo que más me gusta comer son los xiaolongbao"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Adv",
             "semanticTags": [
@@ -10017,6 +10261,7 @@ const SEED_DATA = {
                 "牛肉麵這麼貴嗎？ — ¿Los fideos con carne de res son así de caros?"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Adv",
             "semanticTags": [
@@ -10048,6 +10293,7 @@ const SEED_DATA = {
                 "明天他不一定會來 — No necesariamente vendrá mañana"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Adv",
             "semanticTags": [
@@ -10081,6 +10327,7 @@ const SEED_DATA = {
             "ejemplos": [
                 "我不喜歡喝太熱的茶。 — No me gusta tomar té demasiado caliente."
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Adv",
             "semanticTags": [
@@ -10113,6 +10360,7 @@ const SEED_DATA = {
                 "那裡真的是一個很漂亮的地方 — Allí realmente es un lugar muy bonito"
             ],
             "fechaCreacion": "2026-10-24",
+            "libro": 1,
             "leccion": 6,
             "posSymbol": "Adv",
             "semanticTags": [
@@ -10128,6 +10376,7 @@ const SEED_DATA = {
             "categoria": "Adv",
             "posSymbol": "Adv",
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Acabar de, recién",
             "radicales": [
@@ -10178,6 +10427,7 @@ const SEED_DATA = {
                 "你為什麼想買那支新手機？ — ¿Por qué quieres comprar ese teléfono nuevo?",
                 "你為什麼不喜歡喝烏龍茶？ — ¿Por qué no te gusta tomar té Oolong?"
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Adv",
             "semanticTags": [
@@ -10214,6 +10464,7 @@ const SEED_DATA = {
                 "我今天有一點累 — Hoy estoy un poco cansado"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Adv",
             "semanticTags": [
@@ -10253,6 +10504,7 @@ const SEED_DATA = {
                 "questionAdv",
                 "question"
             ],
+            "libro": 1,
             "leccion": 8
         },
         {
@@ -10263,6 +10515,7 @@ const SEED_DATA = {
             "categoria": "Adv",
             "posSymbol": "Adv",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "(Comparativamente) más",
             "radicales": [
@@ -10311,6 +10564,7 @@ const SEED_DATA = {
             "semanticTags": [
                 "degree"
             ],
+            "libro": 1,
             "leccion": 8
         },
         {
@@ -10321,6 +10575,7 @@ const SEED_DATA = {
             "categoria": "Adv",
             "posSymbol": "Adv",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Tanto... como..., a la vez... y...",
             "radicales": [
@@ -10347,6 +10602,7 @@ const SEED_DATA = {
             "categoria": "Adv",
             "posSymbol": "Adv",
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Aproximadamente, más o menos, probablemente",
             "radicales": [
@@ -10376,6 +10632,7 @@ const SEED_DATA = {
             "categoria": "Adv",
             "posSymbol": "Adv",
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Además, también, todavía, aún",
             "radicales": [
@@ -10406,6 +10663,7 @@ const SEED_DATA = {
             "categoria": "Adv",
             "posSymbol": "Adv",
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Entonces (consecuencia)",
             "radicales": [
@@ -10455,6 +10713,7 @@ const SEED_DATA = {
                 "我和你 — Tú y yo",
                 "我有貓和狗 — Tengo gato y perro"
             ],
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "Conj",
             "semanticTags": [
@@ -10487,6 +10746,7 @@ const SEED_DATA = {
                 "我想去，可是今天沒有時間 — Quiero ir, pero hoy no tengo tiempo"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Conj",
             "semanticTags": [
@@ -10518,6 +10778,7 @@ const SEED_DATA = {
                 "他喜歡臺灣，所以來學中文 — Le gusta Taiwán, por lo tanto vino a aprender chino"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Conj",
             "semanticTags": [
@@ -10549,6 +10810,7 @@ const SEED_DATA = {
                 "今天晚上我們吃越南菜還是臺灣菜？ — ¿Esta noche comemos comida vietnamita o comida taiwanesa?"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "Conj",
             "semanticTags": [
@@ -10565,6 +10827,7 @@ const SEED_DATA = {
             "categoria": "Conj",
             "posSymbol": "Conj",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Pero, sin embargo",
             "radicales": [
@@ -10594,6 +10857,7 @@ const SEED_DATA = {
             "categoria": "Conj",
             "posSymbol": "Conj",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "O (en afirmaciones)",
             "radicales": [
@@ -10623,6 +10887,7 @@ const SEED_DATA = {
             "categoria": "Conj",
             "posSymbol": "Conj",
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Si (condicional)",
             "radicales": [
@@ -10676,6 +10941,7 @@ const SEED_DATA = {
             "semanticTags": [
                 "prepPlace"
             ],
+            "libro": 1,
             "leccion": 6
         },
         {
@@ -10702,6 +10968,7 @@ const SEED_DATA = {
                 "請幫我微波這個包子。 — Por favor ayúdame calentando este baozi en el microondas.",
                 "他常幫朋友買好喝的茶。 — Él suele ayudar a sus amigos comprándoles té delicioso."
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Prep",
             "semanticTags": [
@@ -10789,6 +11056,7 @@ const SEED_DATA = {
                 "坐捷運可以到那家餐廳 — Tomando el metro se puede llegar a ese restaurante"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Prep",
             "verbSubtype": "Vpt",
@@ -10821,6 +11089,7 @@ const SEED_DATA = {
                 }
             ],
             "notas": "Preposición que indica el punto de partida en el tiempo o en el espacio; suele combinarse con 到 (從 A 到 B = desde A hasta B).",
+            "libro": 1,
             "leccion": 7,
             "ejemplos": [
                 "林先生從他們宿舍到圖書館去看書。 — el señor Lin va desde su dormitorio hasta la biblioteca a leer."
@@ -10850,6 +11119,7 @@ const SEED_DATA = {
                 }
             ],
             "notas": "Preposición que introduce a la persona con quien se realiza una acción (S + 跟 + Persona + [一起] + VP). La negación 不 se coloca antes de 跟.",
+            "libro": 1,
             "leccion": 8,
             "ejemplos": [
                 "我等一下要跟朋友見面。 — Más tarde voy a reunirme con un amigo."
@@ -10863,6 +11133,7 @@ const SEED_DATA = {
             "categoria": "Prep",
             "posSymbol": "Prep",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "(Más...) que (preposición de comparación)",
             "radicales": [
@@ -10908,6 +11179,7 @@ const SEED_DATA = {
                 "一個學生 — Un estudiante"
             ],
             "fechaCreacion": "2026-08-30",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "M",
             "semanticTags": [
@@ -10940,6 +11212,7 @@ const SEED_DATA = {
                 "請給我一張紙 — Por favor dame una hoja de papel"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "M",
             "semanticTags": [
@@ -11032,6 +11305,7 @@ const SEED_DATA = {
                 "你要喝幾杯咖啡？ — ¿Cuántas tazas de café quieres tomar?"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "M",
             "semanticTags": [
@@ -11127,6 +11401,7 @@ const SEED_DATA = {
             "semanticTags": [
                 "measure"
             ],
+            "libro": 1,
             "leccion": 6
         },
         {
@@ -11419,6 +11694,7 @@ const SEED_DATA = {
                 "我想買一支新手機。 — Quiero comprar un teléfono celular nuevo.",
                 "這支手機要多少錢？ — ¿Cuánto cuesta este teléfono móvil?"
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "M",
             "semanticTags": [
@@ -11449,6 +11725,7 @@ const SEED_DATA = {
                 "一杯熱茶三十五塊。 — Una taza de té caliente cuesta treinta y cinco dólares.",
                 "這本書兩百塊錢。 — Este libro cuesta doscientos dólares."
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "M",
             "semanticTags": [
@@ -11479,6 +11756,7 @@ const SEED_DATA = {
                 "這家咖啡店有五種茶。 — Esta cafetería tiene cinco tipos de té.",
                 "那種手機賣得非常好。 — Ese tipo de teléfono se vende muy bien."
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "M",
             "semanticTags": [
@@ -11510,6 +11788,7 @@ const SEED_DATA = {
                 "我想去那家店買茶 — Quiero ir a esa tienda a comprar té"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "M",
             "semanticTags": [
@@ -11541,6 +11820,7 @@ const SEED_DATA = {
                 "請給他一碗熱湯 — Por favor dale un tazón de sopa caliente"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "M",
             "semanticTags": [
@@ -11577,6 +11857,7 @@ const SEED_DATA = {
                 "timeMeasure",
                 "time"
             ],
+            "libro": 1,
             "leccion": 7
         },
         {
@@ -11609,6 +11890,7 @@ const SEED_DATA = {
                 "timeMeasure",
                 "time"
             ],
+            "libro": 1,
             "leccion": 7
         },
         {
@@ -11640,6 +11922,7 @@ const SEED_DATA = {
                 "timeMeasure",
                 "time"
             ],
+            "libro": 1,
             "leccion": 7
         }
     ],
@@ -11697,6 +11980,7 @@ const SEED_DATA = {
             ],
             "id": "id_msk1glsh_kfv6m",
             "fechaCreacion": "2026-08-08",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "Ptc",
             "semanticTags": [
@@ -11728,6 +12012,7 @@ const SEED_DATA = {
                 "你是陳小姐嗎？ — ¿Eres la señorita Chen?",
                 "你好嗎？ — ¿Cómo estás?"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Ptc",
             "semanticTags": [
@@ -11759,6 +12044,7 @@ const SEED_DATA = {
                 "你喜歡喝茶，咖啡呢？ — Te gusta tomar té, ¿y el café?"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Ptc",
             "semanticTags": [
@@ -11791,6 +12077,7 @@ const SEED_DATA = {
                 "這是什麼茶？烏龍茶啊！ — ¿Qué té es este? ¡Pues té Oolong!"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "Ptc",
             "semanticTags": [
@@ -11823,6 +12110,7 @@ const SEED_DATA = {
                 "今天晚上我們吃越南菜吧！ — ¡Cenemos comida vietnamita esta noche!"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "Ptc",
             "semanticTags": [
@@ -11859,6 +12147,7 @@ const SEED_DATA = {
                 "這道菜做得很不錯 — Este plato está preparado bastante bien"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Ptc",
             "semanticTags": [
@@ -11886,6 +12175,7 @@ const SEED_DATA = {
                 }
             ],
             "notas": "Partícula modal final de frase (語氣助詞) que denota la certeza, constatación o juicio directo del hablante (ej. 這支手機太大了，我不喜歡).",
+            "libro": 1,
             "leccion": 4,
             "ejemplos": [
                 "這支手機太大了，我不喜歡。 — Este teléfono celular es demasiado grande, no me gusta."
@@ -11938,6 +12228,7 @@ const SEED_DATA = {
             "ejemplos": [
                 "A：你要喝咖啡嗎？ B：好，謝謝。 — A: ¿Quieres tomar café? B: Bueno (OK), gracias."
             ],
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "Ptc",
             "semanticTags": [
@@ -12029,6 +12320,7 @@ const SEED_DATA = {
             "ejemplos": [
                 "他是哪國人？ — ¿De qué país es él?"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Det",
             "semanticTags": [
@@ -12060,6 +12352,7 @@ const SEED_DATA = {
             ],
             "id": "id_msk0jitk_kr6cx",
             "fechaCreacion": "2026-08-08",
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Det",
             "semanticTags": [
@@ -12091,6 +12384,7 @@ const SEED_DATA = {
             ],
             "id": "id_msk0mdne_r4neq",
             "fechaCreacion": "2026-08-08",
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Det",
             "semanticTags": [
@@ -12105,6 +12399,7 @@ const SEED_DATA = {
             "categoria": "Det",
             "posSymbol": "Det",
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Cada, todos",
             "radicales": [
@@ -12153,6 +12448,7 @@ const SEED_DATA = {
                 "你有幾張照片？ — ¿Cuántas fotos tienes?",
                 "你有幾個兄弟？ — ¿Cuántos hermanos varones tienes?"
             ],
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "Num",
             "semanticTags": [
@@ -12185,6 +12481,7 @@ const SEED_DATA = {
                 "五本書 — Cinco libros",
                 "我有五個家人 — En mi familia somos cinco personas"
             ],
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "Num",
             "semanticTags": [
@@ -12216,6 +12513,7 @@ const SEED_DATA = {
                 "我有兩個兄弟 — Tengo dos hermanos varones",
                 "請給我兩杯茶 — Por favor deme dos tazas de té"
             ],
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "Num",
             "semanticTags": [
@@ -12246,6 +12544,7 @@ const SEED_DATA = {
                 "老闆，這支手機多少錢？ — Jefe, ¿cuánto cuesta este celular?",
                 "請問一共多少錢？ — Disculpe, ¿cuánto es en total?"
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Num",
             "semanticTags": [
@@ -12277,6 +12576,7 @@ const SEED_DATA = {
                 "這支新手機要一萬塊。 — Este celular nuevo cuesta diez mil dólares.",
                 "那間房子要兩千萬。 — Esa casa cuesta veinte millones."
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Num",
             "semanticTags": [
@@ -12308,6 +12608,7 @@ const SEED_DATA = {
                 "一千 — Mil",
                 "兩千 — Dos mil"
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Num",
             "semanticTags": [
@@ -12339,6 +12640,7 @@ const SEED_DATA = {
                 "一百 — Cien",
                 "一百塊 — Cien dólares / monedas"
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Num",
             "semanticTags": [
@@ -12373,6 +12675,7 @@ const SEED_DATA = {
                 "numeral",
                 "time"
             ],
+            "libro": 1,
             "leccion": 7
         },
         {
@@ -12880,6 +13183,7 @@ const SEED_DATA = {
             "ejemplos": [
                 "這是王先生。 — 你好。我是李先生 — Este es el señor Wang. — Hola, soy el señor Li"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Phr",
             "semanticTags": [
@@ -12911,6 +13215,7 @@ const SEED_DATA = {
                 "李先生，謝謝你來接我 — el señor Li, gracias por venir a recogerme",
                 "謝謝你來接我們 — Gracias por venir a recogernos"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Phr",
             "semanticTags": [
@@ -12945,6 +13250,7 @@ const SEED_DATA = {
             "ejemplos": [
                 "謝謝你來接我們。 — 不客氣 — Gracias por venir a recogernos. — De nada"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Phr",
             "sepParts": [
@@ -12981,6 +13287,7 @@ const SEED_DATA = {
                 "請問你是王先生嗎？ — Disculpe, ¿es usted el señor Wang?",
                 "請問你是哪國人？ — Disculpe, ¿de qué país es usted?"
             ],
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Phr",
             "semanticTags": [
@@ -13014,6 +13321,7 @@ const SEED_DATA = {
                 "這是烏龍茶，很好喝。 — 對不起，我不喝茶 — Este es té Oolong, es muy rico. — Lo siento, no tomo té"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Phr",
             "semanticTags": [
@@ -13044,6 +13352,7 @@ const SEED_DATA = {
                 "請問你是陳小姐嗎？ — 是的 — Disculpe, ¿es usted la señorita Chen? — Sí"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Phr",
             "semanticTags": [
@@ -13075,6 +13384,7 @@ const SEED_DATA = {
                 "他是哪國人？ — ¿De qué país es él?"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 1,
             "posSymbol": "Phr",
             "semanticTags": [
@@ -13106,6 +13416,7 @@ const SEED_DATA = {
                 "請進，請坐 — Por favor pase, tome asiento"
             ],
             "fechaCreacion": "2026-09-26",
+            "libro": 1,
             "leccion": 2,
             "posSymbol": "Phr",
             "verbSubtype": "V",
@@ -13135,6 +13446,7 @@ const SEED_DATA = {
                 "我們週末晚上去看電影，好不好？ — ¿Vamos al cine el fin de semana por la noche, qué tal?"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "Phr",
             "verbSubtype": "Vs",
@@ -13165,6 +13477,7 @@ const SEED_DATA = {
                 "晚上要不要一起吃晚飯？好啊！ — ¿Cenamos juntos esta noche? ¡De acuerdo!"
             ],
             "fechaCreacion": "2026-09-30",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "Phr",
             "verbSubtype": "Vs",
@@ -13202,6 +13515,7 @@ const SEED_DATA = {
                 "你在做什麼？ — ¿Qué estás haciendo?"
             ],
             "fechaCreacion": "2026-09-28",
+            "libro": 1,
             "leccion": 3,
             "posSymbol": "Phr",
             "verbSubtype": "V",
@@ -13233,6 +13547,7 @@ const SEED_DATA = {
                 "好的，馬上為您準備。 — De acuerdo, enseguida se lo preparo.",
                 "好的，我們明天早上見。 — Muy bien, nos vemos mañana por la mañana."
             ],
+            "libro": 1,
             "leccion": 4,
             "posSymbol": "Phr",
             "verbSubtype": "Vs",
@@ -13266,6 +13581,7 @@ const SEED_DATA = {
                 "這個味道不太好 — Este sabor no está muy bueno"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Phr",
             "verbSubtype": "Vs",
@@ -13303,6 +13619,7 @@ const SEED_DATA = {
                 "你可以教我做飯嗎？太好了 — ¿Puedes enseñarme a cocinar? ¡Excelente!"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Phr",
             "verbSubtype": "V",
@@ -13336,6 +13653,7 @@ const SEED_DATA = {
                 "小籠包真好吃！是啊，我很喜歡 — ¡Los xiaolongbao son riquísimos! Así es, me encantan"
             ],
             "fechaCreacion": "2026-10-19",
+            "libro": 1,
             "leccion": 5,
             "posSymbol": "Phr",
             "verbSubtype": "V",
@@ -13352,6 +13670,7 @@ const SEED_DATA = {
             "categoria": "Phr",
             "posSymbol": "Phr",
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "No hay problema, sin problema",
             "radicales": [
@@ -13385,6 +13704,7 @@ const SEED_DATA = {
             "categoria": "Phr",
             "posSymbol": "Phr",
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Por cierto, a propósito",
             "radicales": [
@@ -13433,6 +13753,7 @@ const SEED_DATA = {
                 "action",
                 "conversationalExpression"
             ],
+            "libro": 1,
             "leccion": 7
         },
         {
@@ -13443,6 +13764,7 @@ const SEED_DATA = {
             "categoria": "Phr",
             "posSymbol": "Phr",
             "clasificador": "",
+            "libro": 1,
             "leccion": 7,
             "espanol": "Más tarde, en un momento",
             "radicales": [
@@ -13477,6 +13799,7 @@ const SEED_DATA = {
             "categoria": "Phr",
             "posSymbol": "Phr",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "En internet",
             "radicales": [
@@ -13510,6 +13833,7 @@ const SEED_DATA = {
             "categoria": "Phr",
             "posSymbol": "Phr",
             "clasificador": "id_clf_jia_shop",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Tienda de conveniencia",
             "radicales": [
@@ -13540,6 +13864,7 @@ const SEED_DATA = {
             "categoria": "Phr",
             "posSymbol": "Phr",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Autobús, camión",
             "radicales": [
@@ -13570,6 +13895,7 @@ const SEED_DATA = {
             "posSymbol": "Phr",
             "verbSubtype": null,
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "No se puede, no está permitido, no vale",
             "radicales": [
@@ -13600,6 +13926,7 @@ const SEED_DATA = {
             "categoria": "Phr",
             "posSymbol": "Phr",
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Taxi",
             "radicales": [
@@ -13634,6 +13961,7 @@ const SEED_DATA = {
             "posSymbol": "Phr",
             "verbSubtype": null,
             "clasificador": "",
+            "libro": 1,
             "leccion": 8,
             "espanol": "Casi igual, más o menos lo mismo",
             "radicales": [
@@ -13672,6 +14000,7 @@ const SEED_DATA = {
                 "假"
             ],
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "Tener vacaciones, salir de vacaciones",
             "radicales": [
@@ -13703,6 +14032,7 @@ const SEED_DATA = {
             "posSymbol": "Phr",
             "verbSubtype": null,
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "La próxima semana",
             "radicales": [
@@ -13737,6 +14067,7 @@ const SEED_DATA = {
             "posSymbol": "Phr",
             "verbSubtype": null,
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "A veces, en ocasiones",
             "radicales": [
@@ -13768,6 +14099,7 @@ const SEED_DATA = {
             "posSymbol": "Phr",
             "verbSubtype": null,
             "clasificador": "",
+            "libro": 1,
             "leccion": 9,
             "espanol": "¿Cuánto tiempo?",
             "radicales": [
@@ -13795,6 +14127,7 @@ const SEED_DATA = {
     "estructuras": [
         {
             "id": "struct_l1_a_not_a",
+            "libro": 1,
             "leccion": 1,
             "nombre": "I.A · Preguntas afirmativo-negativas «A-not-A» y abreviación disilábica (XY)",
             "formula": "S + V + 不 + V (+ O)？ / S + X(Y) + 不 + XY (+ O)？",
@@ -13805,6 +14138,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l1_ma_question",
+            "libro": 1,
             "leccion": 1,
             "nombre": "I.B · Preguntas con la partícula final 嗎 (ma) y contraste con A-not-A",
             "formula": "Oración declarativa (afirmativa o negativa) + 嗎？",
@@ -13815,6 +14149,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l1_affirmative_reply",
+            "libro": 1,
             "leccion": 1,
             "nombre": "II.A · Respuestas afirmativas (completas y breves)",
             "formula": "Completa: V，S + V (+ O) / Breve: V",
@@ -13825,6 +14160,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l1_negative_reply",
+            "libro": 1,
             "leccion": 1,
             "nombre": "II.B · Respuestas negativas con 不 (bù) y excepción de 姓 / 叫",
             "formula": "Completa: 不 + V，S + 不 + V (+ O) / Breve: 不 + V (Excepción: 不姓 + Apellido / 不叫 + Nombre)",
@@ -13835,6 +14171,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l1_hen_state",
+            "libro": 1,
             "leccion": 1,
             "nombre": "III · Marcador de modificación 很 (hěn) con verbos de estado (Vs / Vst)",
             "formula": "S + 很 + Vs / Vst (+ O)",
@@ -13845,6 +14182,7 @@ const SEED_DATA = {
         },
         {
             "id": "s_l1_ne",
+            "libro": 1,
             "leccion": 1,
             "nombre": "IV · Preguntas de seguimiento y contraste con 呢 (ne)",
             "formula": "1) S1 + Predicado，S2 + 呢？ / 2) S + V + O1，O2 + 呢？",
@@ -13855,6 +14193,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l2_de_posesivo",
+            "libro": 1,
             "leccion": 2,
             "nombre": "I · 的 (de) posesivo y reglas de omisión",
             "formula": "Poseedor + (的) + Objeto poseído",
@@ -13865,6 +14204,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l2_de_modificador",
+            "libro": 1,
             "leccion": 2,
             "nombre": "II · Marcador modificador 的 (de) con frases descriptivas",
             "formula": "Modificador (Vs / Adv + Vs) + 的 + Sustantivo núcleo",
@@ -13875,6 +14215,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l2_you_posesion",
+            "libro": 1,
             "leccion": 2,
             "nombre": "III · Verbo 有 (yǒu) posesivo, negación con 沒 (méi) y pregunta 有沒有",
             "formula": "Afirm.: S + 有 + O | Neg.: S + 沒有 + O | Preg.: S + 有沒有 + O？",
@@ -13885,6 +14226,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l2_dou_afirm_preg",
+            "libro": 1,
             "leccion": 2,
             "nombre": "IV.A · Adverbio de totalidad 都 (dōu): estructura, preguntas y restricciones",
             "formula": "S (plural) + 都 + Frase Verbal / Vs (+ 嗎？)",
@@ -13895,6 +14237,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l2_dou_negacion",
+            "libro": 1,
             "leccion": 2,
             "nombre": "IV.B · Negación con 都: total (都不 / 都沒) vs. parcial (不都)",
             "formula": "Total: S + 都 + 不/沒 + V (ninguno) | Parcial: S + 不都 + V (no todos)",
@@ -13905,6 +14248,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l2_clasificadores",
+            "libro": 1,
             "leccion": 2,
             "nombre": "V · Clasificadores nominales 個 (ge) y 張 (zhāng) y uso de 兩 (liǎng)",
             "formula": "(Det: 這 / 哪 +) Número / 幾 + Clasificador (個 / 張) + Sustantivo",
@@ -13915,6 +14259,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l3_time_placement",
+            "libro": 1,
             "leccion": 3,
             "nombre": "I · Posición de las palabras de tiempo y orden temporal (Mayor → Menor)",
             "formula": "S + [Tiempo] + VP / [Tiempo] + S + VP (Unidad mayor + Unidad menor)",
@@ -13925,6 +14270,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l3_qu_vp",
+            "libro": 1,
             "leccion": 3,
             "nombre": "II · Expresar ir a hacer algo con 去 (qù + Frase Verbal)",
             "formula": "S (+ Tiempo) (+ Neg: 不 / Vaux: 要, 想 / Adv: 都, 常) + 去 + VP",
@@ -13935,6 +14281,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l3_topic_sentences",
+            "libro": 1,
             "leccion": 3,
             "nombre": "III · Oraciones con tópico (Tópico-Comentario) y uso obligatorio de 都",
             "formula": "Tópico (Objeto / Frase Verbal)，S (+ 都) + Comentario (VP)",
@@ -13945,6 +14292,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l3_adverbs_ye_dou_chang",
+            "libro": 1,
             "leccion": 3,
             "nombre": "IV · Orden y negación de los adverbios 也 (yě), 都 (dōu) y 常 (cháng)",
             "formula": "Afirm.: S + 也 + 都 + (很 / 常) + VP | Neg.: 也 + 不/沒 | 不常 | 都不 vs. 不都",
@@ -13955,6 +14303,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l3_ba_suggestion",
+            "libro": 1,
             "leccion": 3,
             "nombre": "V · Hacer sugerencias y suavizar imperativos con la partícula final 吧 (ba)",
             "formula": "Oración de propuesta / Imperativo + 吧！",
@@ -13965,6 +14314,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l4_clasificadores",
+            "libro": 1,
             "leccion": 4,
             "nombre": "I · Clasificadores 塊 (kuài), 杯 (bēi), 支 (zhī) y 種 (zhǒng)",
             "formula": "(Det: 這 / 那 / 哪 +) Número + Clasificador (塊 / 杯 / 支 / 種) + Sustantivo",
@@ -13975,6 +14325,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l4_prep_bang",
+            "libro": 1,
             "leccion": 4,
             "nombre": "II · Preposición 幫 (bāng, «por / a favor de / ayudar a»)",
             "formula": "Afirm.: (S +) 幫 + Beneficiario + VP | Neg.: S + 不 + 幫 + Beneficiario + VP",
@@ -13985,6 +14336,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l4_de_omision_sustantivo",
+            "libro": 1,
             "leccion": 4,
             "nombre": "III · Frases con 的 (de) con omisión del sustantivo núcleo",
             "formula": "Modificador (Vs) + 的 (+ [Sustantivo núcleo omitido por contexto])",
@@ -13995,6 +14347,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l4_tai_vs_le",
+            "libro": 1,
             "leccion": 4,
             "nombre": "IV · Exceso con 太 (tài) ... 了 (le) («demasiado...»)",
             "formula": "(S +) 太 + Vs + 了 (subjetivo/queja) vs. 太 + Vs (descriptivo)",
@@ -14005,6 +14358,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l4_aux_neng",
+            "libro": 1,
             "leccion": 4,
             "nombre": "V · Capacidad o aptitud con el verbo auxiliar 能 (néng)",
             "formula": "Afirm.: S + 能 + VP | Neg.: S + 不能 + VP | Preg.: S + 能不能 + VP？",
@@ -14015,6 +14369,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l4_aproximado_duo",
+            "libro": 1,
             "leccion": 4,
             "nombre": "VI · Cantidades aproximadas con 多 (duō, «más de... / y pico»)",
             "formula": "1) Decenas/centenas cerradas (≥10): Num + 多 + M + N | 2) Unidades (<10): Num + M + 多 (+ N)",
@@ -14025,6 +14380,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l5_youyidian_grado",
+            "libro": 1,
             "leccion": 5,
             "nombre": "I · Expresar un matiz leve desfavorable con 有一點 (yǒu yìdiǎn + Vs)",
             "formula": "S + 有一點 + Verbo de estado (Vs con connotación negativa)",
@@ -14035,6 +14391,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l5_de_evaluacion",
+            "libro": 1,
             "leccion": 5,
             "nombre": "II.A · Marcador de complemento de grado o manera 得 (de): repetición verbal y topicalización",
             "formula": "1) S + V + O + V + 得 + Adv + Vs | 2) O (Tópico)，S + V + 得 + Adv + Vs",
@@ -14045,6 +14402,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l5_de_zenmeyang",
+            "libro": 1,
             "leccion": 5,
             "nombre": "II.B · Negación e interrogación del complemento de grado con 得 (de)",
             "formula": "Neg.: ... V + 得 + 不 + Vs | Preg.: ... V + 得 + 怎麼樣 / Vs + 嗎 / Vs + 不 + Vs？",
@@ -14055,6 +14413,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l5_hui_habilidad",
+            "libro": 1,
             "leccion": 5,
             "nombre": "III · Habilidades aprendidas con el verbo auxiliar 會 (huì, «saber hacer»)",
             "formula": "Afirm.: S + 會 + VP | Neg.: S + 不會 + VP | Preg.: S + 會不會 + VP？ / S + 會 + VP + 嗎？",
@@ -14065,6 +14424,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l5_dao_lugar_laiqu",
+            "libro": 1,
             "leccion": 5,
             "nombre": "IV · Marcador de destino 到 (dào): estructura con 來/去 y uso verbal en Taiwán",
             "formula": "Estándar: S + (不)到 + Destino + 來/去 | Preg.: 到不到 + Destino + 來/去？ | Taiwán: S + 到 + Destino",
@@ -14075,6 +14435,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l6_zai_locativo",
+            "libro": 1,
             "leccion": 6,
             "nombre": "I · Marcador locativo 在 (zài, «estar en»): Tipos A, B, C y reglas de localizadores",
             "formula": "S + 在 (zài) + Ubicación (A: Lugar | B: Localizador | C: Referencia + (的) + Localizador)",
@@ -14085,6 +14446,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l6_you_existencia",
+            "libro": 1,
             "leccion": 6,
             "nombre": "II · Oraciones de existencia con 有 (yǒu, «haber») y contraste con 在 (zài)",
             "formula": "Afirm.: Ubicación + 有 + Sustantivo | Neg.: Ubicación + 沒有 + Sustantivo | Preg.: ... 有沒有 ...？",
@@ -14095,6 +14457,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l6_reduplicacion_v",
+            "libro": 1,
             "leccion": 6,
             "nombre": "III · Suavizar la acción o petición mediante reduplicación verbal: V (一) V y V-sep AAB",
             "formula": "Verbo simple: V + (一) + V | Verbo separable (V-O): V + V + O (AAB)",
@@ -14105,6 +14468,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l6_bushi_asuncion",
+            "libro": 1,
             "leccion": 6,
             "nombre": "IV · Negación de asunción o expectativa con 不是 (bú shì, «no es que...»)",
             "formula": "S + 不是 + (不 +) VP / Vs (refuta una presuposición previa)",
@@ -14115,6 +14479,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l6_ubicacion_actividad",
+            "libro": 1,
             "leccion": 6,
             "nombre": "V · Ubicación donde se desarrolla una actividad: S + (不) + [在 / 到 + Lugar] + VP",
             "formula": "Afirm.: S + [在 / 到 + Lugar] + V (+ O) | Neg.: S + 不 + [在 / 到 + Lugar] + V (+ O)",
@@ -14251,6 +14616,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l7_tiempo_lugar_evento",
+            "libro": 1,
             "leccion": 7,
             "nombre": "I · Tiempo y lugar de los eventos: Tiempo + Lugar + Evento (VP)",
             "formula": "Afirm.: S + Tiempo + Lugar + VP (o Tiempo + S + Lugar + VP) | Neg.: S + Tiempo + 不 + [在 / 到 / 去 / 來 + Lugar] + VP",
@@ -14261,6 +14627,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l7_cong_dao",
+            "libro": 1,
             "leccion": 7,
             "nombre": "II · 從 (cóng)... 到 (dào)... (de A a B: distancia espacial o duración temporal)",
             "formula": "Afirm.: S + 從 + A + 到 + B + VP | Neg.: S + 不是 + 從 A 到 B + VP (o 從 A 到 B + 都沒/不 + VP)",
@@ -14271,6 +14638,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l7_zai_progresivo",
+            "libro": 1,
             "leccion": 7,
             "nombre": "III · Verbo de aspecto progresivo 在 (zài, «estar haciendo»)",
             "formula": "Afirm.: S + 在 + V (+ O) | Neg.: S + 不是 + 在 + V (+ O) | Preg.: S + 在 + V (+ O) + 嗎？ / S + 在 + V + 什麼？",
@@ -14281,6 +14649,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l7_mei_dou",
+            "libro": 1,
             "leccion": 7,
             "nombre": "IV · Determinante 每 (měi, «cada / todos») con el adverbio 都 (dōu)",
             "formula": "Afirm.: 每 + (一 +) M + (N +) 都 + VP | Neg. total: 每 + M + N + 都 + 不/沒 + VP | Neg. parcial: 不是 + 每 + M + N + 都 + VP",
@@ -14291,6 +14660,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l7_keyi_permiso",
+            "libro": 1,
             "leccion": 7,
             "nombre": "V · Verbo auxiliar 可以 (kěyǐ) para expresar permiso",
             "formula": "Afirm.: S + 可以 + VP | Prohibición: S + 不可以 + VP | Preg.: S + 可以不可以 (o 可不可以) + VP？ / ...，可以嗎？",
@@ -14301,6 +14671,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l8_gen_compania",
+            "libro": 1,
             "leccion": 8,
             "nombre": "I · Compañía con la preposición 跟 (gēn, «con»)",
             "formula": "Afirm.: S + 跟 + Persona + (一起 +) VP | Neg.: S + 不 + 跟 + Persona + (一起 +) VP | Preg.: ... 跟誰 ...？ / ... 跟不跟 ...？",
@@ -14311,6 +14682,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l8_zenme_como",
+            "libro": 1,
             "leccion": 8,
             "nombre": "II · Preguntando «¿Cómo?» con el adverbio interrogativo 怎麼 (zěnme)",
             "formula": "S + 怎麼 + V (+ O)？ (Contraste: S + 怎麼樣？)",
@@ -14321,6 +14693,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l8_bijiao_comparacion",
+            "libro": 1,
             "leccion": 8,
             "nombre": "III · Comparación implícita con el adverbio 比較 (bǐjiào, «comparativamente más»)",
             "formula": "Afirm.: S + 比較 + Vs / Vaux + VP | Neg.: S + 比較 + 不 / 沒(有) + Vs / V | Preg.: S + 比較 + Vs / Vaux + VP + 嗎？",
@@ -14331,6 +14704,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l8_you_you",
+            "libro": 1,
             "leccion": 8,
             "nombre": "IV · Patrón correlativo 又 (yòu)... 又 (yòu)... («tanto A como B»)",
             "formula": "Afirm.: S + 又 + Vs₁ / VP₁ + 又 + Vs₂ / VP₂ | Neg.: S + 又不 + Vs₁ / VP₁ + 又不 + Vs₂ / VP₂",
@@ -14341,6 +14715,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l8_bi_comparacion",
+            "libro": 1,
             "leccion": 8,
             "nombre": "V · Comparación explícita con la preposición 比 (bǐ, «más... que»)",
             "formula": "Afirm.: A + 比 + B + Vs | Neg.: A + 不比 (o 不是比) + B + Vs | Preg.: A + 比 + B + Vs + 嗎？",
@@ -14351,6 +14726,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l9_time_when_vs_duration",
+            "libro": 1,
             "leccion": 9,
             "nombre": "I · Punto en el tiempo (Time-When) vs. Duración de tiempo (Time-Duration)",
             "formula": "Time-When (cuándo ocurre: antes del V) vs. Time-Duration (cuánto dura: después del V)",
@@ -14361,6 +14737,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l9_time_duration_period",
+            "libro": 1,
             "leccion": 9,
             "nombre": "II · Duración temporal («por un período de tiempo»): S + V + Duración",
             "formula": "1) S + V + Duración | 2) S + V + O + V + Duración | 3) S + Duración + 不/沒 + VP | 4) V-sep: V₁ + Duración + (的) + O₂",
@@ -14371,6 +14748,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l9_de_shihou",
+            "libro": 1,
             "leccion": 9,
             "nombre": "III · Cláusula temporal con …的時候 (de shíhòu, «cuando...»)",
             "formula": "[Evento / Situación] + 的時候，S + VP",
@@ -14381,6 +14759,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l9_youshihou_youshihou",
+            "libro": 1,
             "leccion": 9,
             "nombre": "IV · Alternancia con 有時候…，有時候… (yǒu shíhòu, «a veces..., y a veces...»)",
             "formula": "(Marco temporal / Lugar，) S + 有時候 + VP₁，有時候 + VP₂",
@@ -14391,6 +14770,7 @@ const SEED_DATA = {
         },
         {
             "id": "struct_l9_yaoshi_jiu",
+            "libro": 1,
             "leccion": 9,
             "nombre": "V · Condición y consecuencia con 要是 (yàoshi)… 就 (jiù)… («si..., entonces...»)",
             "formula": "要是 + S₁ + VP₁ (o S₁ + 要是 + VP₁)，S₂ + 就 + VP₂",

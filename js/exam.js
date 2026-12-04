@@ -27,6 +27,7 @@ const DEFAULT_EXAM_PREFS = {
     selectedLessons: [8],
     includeUnassigned: false,
     areas: {
+        escucha: true,
         vocabulario: true,
         gramatica: true,
         redaccion: true,
@@ -40,10 +41,11 @@ let examPrefs = JSON.parse(JSON.stringify(DEFAULT_EXAM_PREFS));
 
 let examSession = {
     status: 'idle', // 'idle' | 'loading' | 'active' | 'evaluating' | 'completed'
-    currentPhase: 1,
-    activePhases: [1, 2, 3, 4, 5, 6, 7],
+    currentPhase: 0,
+    activePhases: [0, 1, 2, 3, 4, 5, 6, 7],
     config: JSON.parse(JSON.stringify(DEFAULT_EXAM_PREFS)),
     data: {
+        phase0: [],
         phase1: [],
         phase2: [],
         phase3: [],
@@ -53,6 +55,8 @@ let examSession = {
         phase7: { historia: '', verdadero_falso: [], opcion_multiple: [] }
     },
     userAnswers: {
+        phase0: {},
+        phase0_plays: {},
         phase1: {},
         phase2: {},
         phase3: {},
@@ -75,15 +79,20 @@ const loadExamPrefs = () => {
         if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
-                const maxLesson = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.count) || 9;
+                const availableLessons = (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.getAvailableLessons === 'function')
+                    ? APP_CONFIG.getAvailableLessons()
+                    : ((typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.items) || []);
+                const validNums = new Set(availableLessons.map(l => Number(l.number)));
                 if (Array.isArray(parsed.selectedLessons) && parsed.selectedLessons.length > 0) {
-                    examPrefs.selectedLessons = parsed.selectedLessons.map(Number).filter(n => n >= 1 && n <= maxLesson);
+                    const filtered = parsed.selectedLessons.map(Number).filter(n => validNums.size === 0 ? n >= 1 : validNums.has(n));
+                    if (filtered.length > 0) examPrefs.selectedLessons = filtered;
                 }
                 if (typeof parsed.includeUnassigned === 'boolean') {
                     examPrefs.includeUnassigned = parsed.includeUnassigned;
                 }
                 if (parsed.areas && typeof parsed.areas === 'object') {
                     examPrefs.areas = {
+                        escucha: parsed.areas.escucha !== false,
                         vocabulario: parsed.areas.vocabulario !== false,
                         gramatica: parsed.areas.gramatica !== false,
                         redaccion: parsed.areas.redaccion !== false,
@@ -154,6 +163,7 @@ const saveExamState = () => {
  */
 const computeActivePhases = (areas = examPrefs.areas) => {
     const phases = [];
+    if (areas.escucha) phases.push(0);
     if (areas.vocabulario) phases.push(1, 2);
     if (areas.gramatica) phases.push(3, 4);
     if (areas.redaccion) phases.push(5, 6);
@@ -385,6 +395,8 @@ const startNewExam = async () => {
     examSession.activePhases = activePhases;
     examSession.currentPhase = activePhases[0];
     examSession.userAnswers = {
+        phase0: {},
+        phase0_plays: {},
         phase1: {},
         phase2: {},
         phase3: {},
@@ -396,7 +408,7 @@ const startNewExam = async () => {
     };
     examSession.results = null;
 
-    const needsAI = examPrefs.areas.gramatica || examPrefs.areas.redaccion || examPrefs.areas.lectura;
+    const needsAI = examPrefs.areas.escucha || examPrefs.areas.gramatica || examPrefs.areas.redaccion || examPrefs.areas.lectura;
 
     if (needsAI) {
         examSession.status = 'loading';
@@ -416,8 +428,8 @@ const startNewExam = async () => {
             ? generatePhase2Local(pools.focusWords, pools.supportWords, qCount)
             : [];
 
-        // 2. Fases con IA (solo si Gramática, Redacción o Lectura están activas)
-        let aiData = { fase3: [], fase4: [], fase5: [], fase6: { banco_caracteres: [], preguntas: [] }, fase7: { historia: '', verdadero_falso: [], opcion_multiple: [] } };
+        // 2. Fases con IA (solo si Escucha, Gramática, Redacción o Lectura están activas)
+        let aiData = { fase0: [], fase3: [], fase4: [], fase5: [], fase6: { banco_caracteres: [], preguntas: [] }, fase7: { historia: '', verdadero_falso: [], opcion_multiple: [] } };
         if (needsAI) {
             const directivesBank = examPrefs.areas.redaccion
                 ? buildLocalDirectivesBank(pools.focusWords, pools.focusStructures, qCount)
@@ -437,6 +449,7 @@ const startNewExam = async () => {
         }
 
         examSession.data = {
+            phase0: (aiData.fase0 || []).slice(0, qCount),
             phase1: p1,
             phase2: p2,
             phase3: (aiData.fase3 || []).slice(0, qCount),
@@ -501,6 +514,24 @@ const finishAndEvaluateExam = async () => {
     const noAnsLabel = isEn ? '(No answer)' : '(Sin respuesta)';
 
     try {
+        // 0. Fase 0 (Comprensión Auditiva - Listening)
+        let scoreP0 = 0;
+        const p0Details = (examSession.data.phase0 || []).map(q => {
+            const userAns = (examSession.userAnswers.phase0 || {})[q.id];
+            const expected = q.respuesta_correcta;
+            const isCorrect = userAns === expected;
+            if (isCorrect) scoreP0 += 1;
+            return {
+                id: q.id,
+                tipo: q.tipo || 'dialogo',
+                turnos: q.turnos || [],
+                pregunta: q.pregunta,
+                userAnswer: userAns || noAnsLabel,
+                correctAnswer: expected,
+                isCorrect
+            };
+        });
+
         // 1. Fase 1
         let scoreP1 = 0;
         const p1Details = (examSession.data.phase1 || []).map(q => {
@@ -692,6 +723,7 @@ const finishAndEvaluateExam = async () => {
         }
 
         const maxByPhase = {
+            0: (examSession.data.phase0 || []).length,
             1: (examSession.data.phase1 || []).length,
             2: (examSession.data.phase2 || []).length,
             3: (examSession.data.phase3 || []).length,
@@ -702,6 +734,7 @@ const finishAndEvaluateExam = async () => {
         };
 
         const scoreByPhase = {
+            0: scoreP0,
             1: scoreP1,
             2: scoreP2,
             3: scoreP3,
@@ -722,6 +755,7 @@ const finishAndEvaluateExam = async () => {
 
         examSession.results = {
             scores: {
+                phase0: scoreP0,
                 phase1: scoreP1,
                 phase2: scoreP2,
                 phase3: scoreP3,
@@ -735,6 +769,7 @@ const finishAndEvaluateExam = async () => {
                 percentage
             },
             details: {
+                phase0: p0Details,
                 phase1: p1Details,
                 phase2: p2Details,
                 phase3: p3Details,
@@ -787,6 +822,7 @@ const checkIncompletePhases = () => {
 const setExamPhase = (phaseNumber) => {
     const activePhases = examSession.activePhases || [1, 2, 3, 4, 5, 6, 7];
     if (!activePhases.includes(phaseNumber)) return;
+    if (window.AppTTS && typeof window.AppTTS.stop === 'function') window.AppTTS.stop();
     examSession.currentPhase = phaseNumber;
     saveExamState();
     renderExam();
@@ -833,6 +869,7 @@ const renderExam = () => {
 const getEstimatedTotalQuestions = (prefs = examPrefs) => {
     const n = prefs.questionCount || 5;
     let total = 0;
+    if (prefs.areas.escucha) total += n;         // Fase 0 (Listening)
     if (prefs.areas.vocabulario) total += n * 2; // Fases 1 y 2
     if (prefs.areas.gramatica) total += n * 2;   // Fases 3 y 4
     if (prefs.areas.redaccion) total += n * 2;   // Fases 5 y 6
@@ -848,159 +885,265 @@ const renderExamWelcome = (container) => {
     const isEn = isExamEnglish();
     const totalQuestions = getEstimatedTotalQuestions(examPrefs);
     const qCount = examPrefs.questionCount;
+    const pools = getExamPools(examPrefs);
 
-    const lessonNumbers = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons && APP_CONFIG.lessons.items)
-        ? APP_CONFIG.lessons.items.map(l => l.number)
-        : [1, 2, 3, 4, 5, 6, 7, 8];
-    const maxLessonNum = Math.max(...lessonNumbers);
+    const lessonItems = (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.getAvailableLessons === 'function')
+        ? APP_CONFIG.getAvailableLessons()
+        : ((typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons && APP_CONFIG.lessons.items) || []);
+    const normalizedItems = lessonItems.length > 0
+        ? lessonItems
+        : [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => ({ id: String(n), book: 1, number: n, shortLabel: `B1L${n}` }));
+    const allLessonNumbers = normalizedItems.map(l => Number(l.number));
+    const allSelected = allLessonNumbers.length > 0 && allLessonNumbers.every(n => examPrefs.selectedLessons.includes(n));
+
+    // Group lessons by book for clean visual hierarchy
+    const lessonsByBook = new Map();
+    normalizedItems.forEach(item => {
+        const b = Number(item.book) || 1;
+        if (!lessonsByBook.has(b)) lessonsByBook.set(b, []);
+        lessonsByBook.get(b).push(item);
+    });
+    const sortedBooks = Array.from(lessonsByBook.keys()).sort((a, b) => a - b);
+
+    const areaIcons = {
+        escucha: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="18" height="18"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
+        vocabulario: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="18" height="18"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+        gramatica: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="18" height="18"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`,
+        redaccion: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="18" height="18"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
+        lectura: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="18" height="18"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`
+    };
+
+    const activeAreasCount = Object.values(examPrefs.areas).filter(Boolean).length;
+    const diffLabelMap = isEn
+        ? { basico: 'Basic', estandar: 'Standard', avanzado: 'Advanced' }
+        : { basico: 'Básico', estandar: 'Estándar', avanzado: 'Avanzado' };
+
+    const areasDef = [
+        {
+            key: 'escucha',
+            featured: true,
+            title: isEn ? 'Listening (TOCFL)' : 'Comprensión Auditiva',
+            desc: isEn ? 'Mini-dialogues & statements · Max 2 replays' : 'Mini-diálogos y enunciados · Máx. 2 reproducciones',
+            items: qCount
+        },
+        {
+            key: 'vocabulario',
+            title: isEn ? 'Vocabulary' : 'Vocabulario',
+            desc: isEn ? 'Pinyin → Hanzi & Hanzi → Pinyin' : 'Pinyin → Hanzi y Hanzi → Pinyin',
+            items: qCount * 2
+        },
+        {
+            key: 'gramatica',
+            title: isEn ? 'Grammar' : 'Gramática',
+            desc: isEn ? 'Fill in blanks & multiple choice' : 'Completado y selección múltiple',
+            items: qCount * 2
+        },
+        {
+            key: 'redaccion',
+            title: isEn ? 'Writing' : 'Redacción',
+            desc: isEn ? 'Situational & guided writing' : 'Respuestas libres y con directrices',
+            items: qCount * 2
+        },
+        {
+            key: 'lectura',
+            title: isEn ? 'Reading' : 'Lectura',
+            desc: isEn ? 'Short story · T/F & MCQ' : 'Relato corto · V/F y opción múltiple',
+            items: qCount * 2
+        }
+    ];
 
     container.innerHTML = `
-        <div class="exam-welcome-card exam-welcome-compact">
-            <div class="exam-welcome-header">
-                <h1 class="exam-title">${isEn ? 'Exam Simulation' : 'Simulación de Examen'}</h1>
-                <p class="exam-subtitle">${isEn
-                    ? 'Choose target lessons, areas, length, and sentence complexity.'
-                    : 'Elige las lecciones foco, áreas a evaluar, extensión y complejidad.'}</p>
+        <div class="exam-studio-card">
+            <div class="exam-studio-header">
+                <div>
+                    <h1 class="exam-studio-title">${isEn ? 'Exam Simulation' : 'Simulación de Examen'}</h1>
+                    <p class="exam-studio-subtitle">${isEn
+                        ? 'Configure target lessons, skills, length, and sentence complexity.'
+                        : 'Configura las lecciones foco, habilidades, extensión y dificultad.'}</p>
+                </div>
+                <div class="exam-pool-pill" title="${isEn ? 'Content included from selected target lessons' : 'Contenido incluido en las lecciones foco seleccionadas'}">
+                    <span><strong>${pools.focusWords.length}</strong> ${isEn ? 'words' : 'palabras'}</span>
+                    <span class="exam-pool-sep">·</span>
+                    <span><strong>${pools.focusStructures.length}</strong> ${isEn ? 'structures' : 'estructuras'}</span>
+                </div>
             </div>
 
-            <!-- Selector compacto de Lecciones Foco -->
-            <div class="exam-lesson-selector-card">
-                <div class="exam-section-header-row">
-                    <div class="exam-lesson-selector-title">
-                        <span>${isEn ? 'Target lessons' : 'Lecciones foco'}</span>
-                    </div>
-                    <div class="exam-quick-lesson-btns">
-                        <label class="exam-unassigned-checkbox-label">
-                            <input type="checkbox" id="exam-toggle-unassigned" ${examPrefs.includeUnassigned ? 'checked' : ''}>
-                            <span>${isEn ? 'Include unassigned (/)' : 'Sin lección (/)'}</span>
+            <!-- SECCIÓN 1: Lecciones foco agrupadas por Libro (sin checkboxes viejos) -->
+            <div class="exam-studio-block">
+                <div class="exam-block-top">
+                    <span class="exam-block-label">${isEn ? '1. Target lessons' : '1. Lecciones foco'}</span>
+                    <div class="exam-block-tools">
+                        <label class="switch-label exam-inline-switch">
+                            <span>${isEn ? 'Unassigned (/)' : 'Sin lección (/)'}</span>
+                            <span class="switch">
+                                <input type="checkbox" id="exam-toggle-unassigned" ${examPrefs.includeUnassigned ? 'checked' : ''}>
+                                <span class="slider"></span>
+                            </span>
                         </label>
-                        <button type="button" class="btn btn-secondary btn-sm" id="btn-exam-all-lessons" title="${isEn ? 'Select all lessons' : 'Seleccionar todas las lecciones'}">
-                            ${isEn ? `All (L1–L${maxLessonNum})` : `Todas (L1–L${maxLessonNum})`}
+                        <button type="button" class="btn btn-ghost btn-sm exam-select-all-btn" id="btn-exam-all-lessons">
+                            ${allSelected ? (isEn ? 'Only latest' : 'Solo última') : (isEn ? 'Select all' : 'Todas')}
                         </button>
                     </div>
                 </div>
-                <div class="exam-lesson-checkboxes exam-lesson-pills-compact" id="exam-lesson-checkboxes">
-                    ${lessonNumbers.map(num => {
-                        const isChecked = examPrefs.selectedLessons.includes(num);
+
+                <div class="exam-books-container" id="exam-lesson-pills">
+                    ${sortedBooks.map(bookNum => {
+                        const items = lessonsByBook.get(bookNum) || [];
+                        const bookNums = items.map(i => Number(i.number));
+                        const allBookActive = bookNums.length > 0 && bookNums.every(n => examPrefs.selectedLessons.includes(n));
+                        const bookName = (typeof I18N !== 'undefined' && typeof I18N.getBookLabel === 'function')
+                            ? I18N.getBookLabel(bookNum)
+                            : (isEn ? `Book ${bookNum}` : `Libro ${bookNum}`);
                         return `
-                            <label class="exam-lesson-cb-card ${isChecked ? 'active' : ''}">
-                                <input type="checkbox" data-lesson="${num}" ${isChecked ? 'checked' : ''}>
-                                <span class="cb-label">L${num}</span>
-                            </label>
+                            <div class="exam-book-row">
+                                <button type="button" class="exam-book-tag ${allBookActive ? 'active' : ''}" data-exam-book="${bookNum}" title="${isEn ? `Toggle all of ${bookName}` : `Seleccionar todo ${bookName}`}">
+                                    ${bookName}
+                                </button>
+                                <div class="exam-lesson-pill-list">
+                                    ${items.map(it => {
+                                        const num = Number(it.number);
+                                        const isActive = examPrefs.selectedLessons.includes(num);
+                                        const lbl = bookNum > 1 ? `B${bookNum}L${num}` : `L${num}`;
+                                        return `
+                                            <button type="button" class="exam-lesson-pill ${isActive ? 'active' : ''}" data-lesson="${num}" aria-pressed="${isActive}">
+                                                ${lbl}
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
                         `;
                     }).join('')}
                 </div>
             </div>
 
-            <!-- NIVEL 1: Áreas a Evaluar -->
-            <div class="exam-custom-section">
-                <div class="exam-custom-title">${isEn ? '1. Areas to evaluate' : '1. Áreas a evaluar'}</div>
-                <div class="exam-areas-grid" id="exam-areas-grid">
-                    <label class="exam-area-card ${examPrefs.areas.vocabulario ? 'active' : ''}">
-                        <input type="checkbox" data-area="vocabulario" ${examPrefs.areas.vocabulario ? 'checked' : ''}>
-                        <div class="exam-area-body">
-                            <div class="exam-area-title">${isEn ? 'Vocabulary' : 'Vocabulario'} <span class="exam-area-tag">${qCount * 2} ${isEn ? 'items' : 'reactivos'}</span></div>
-                            <p class="exam-area-desc">${isEn ? 'Pinyin → Hanzi & Hanzi → Pinyin' : 'Pinyin → Hanzi y Hanzi → Pinyin'}</p>
-                        </div>
-                    </label>
-
-                    <label class="exam-area-card ${examPrefs.areas.gramatica ? 'active' : ''}">
-                        <input type="checkbox" data-area="gramatica" ${examPrefs.areas.gramatica ? 'checked' : ''}>
-                        <div class="exam-area-body">
-                            <div class="exam-area-title">${isEn ? 'Grammar' : 'Gramática'} <span class="exam-area-tag">${qCount * 2} ${isEn ? 'items' : 'reactivos'}</span></div>
-                            <p class="exam-area-desc">${isEn ? 'Fill in blanks & multiple choice' : 'Completado y selección múltiple'}</p>
-                        </div>
-                    </label>
-
-                    <label class="exam-area-card ${examPrefs.areas.redaccion ? 'active' : ''}">
-                        <input type="checkbox" data-area="redaccion" ${examPrefs.areas.redaccion ? 'checked' : ''}>
-                        <div class="exam-area-body">
-                            <div class="exam-area-title">${isEn ? 'Writing' : 'Redacción'} <span class="exam-area-tag">${qCount * 2} ${isEn ? 'items' : 'reactivos'}</span></div>
-                            <p class="exam-area-desc">${isEn ? 'Situational & guided writing' : 'Respuestas libres y con directrices'}</p>
-                        </div>
-                    </label>
-
-                    <label class="exam-area-card ${examPrefs.areas.lectura ? 'active' : ''}">
-                        <input type="checkbox" data-area="lectura" ${examPrefs.areas.lectura ? 'checked' : ''}>
-                        <div class="exam-area-body">
-                            <div class="exam-area-title">${isEn ? 'Reading' : 'Lectura'} <span class="exam-area-tag">${qCount * 2} ${isEn ? 'items' : 'reactivos'}</span></div>
-                            <p class="exam-area-desc">${isEn ? 'Short story · T/F & MCQ' : 'Relato corto · V/F y opción múltiple'}</p>
-                        </div>
-                    </label>
+            <!-- SECCIÓN 2: Áreas a evaluar (tarjetas limpias con icono SVG y check) -->
+            <div class="exam-studio-block">
+                <div class="exam-block-top">
+                    <span class="exam-block-label">${isEn ? '2. Skills to evaluate' : '2. Áreas a evaluar'}</span>
+                </div>
+                <div class="exam-areas-grid exam-studio-areas" id="exam-areas-grid">
+                    ${areasDef.map(area => {
+                        const isActive = Boolean(examPrefs.areas[area.key]);
+                        return `
+                            <button type="button" class="exam-skill-card ${area.featured ? 'exam-area-card-featured' : ''} ${isActive ? 'active' : ''}" data-area="${area.key}" aria-pressed="${isActive}">
+                                <span class="exam-skill-icon">${areaIcons[area.key]}</span>
+                                <span class="exam-skill-body">
+                                    <span class="exam-skill-head">
+                                        <strong class="exam-skill-title">${area.title}</strong>
+                                        <span class="exam-skill-count">${area.items} ${isEn ? 'items' : 'react.'}</span>
+                                    </span>
+                                    <span class="exam-skill-desc">${area.desc}</span>
+                                </span>
+                                <span class="exam-skill-check" aria-hidden="true">✓</span>
+                            </button>
+                        `;
+                    }).join('')}
                 </div>
             </div>
 
-            <!-- NIVEL 2 Y NIVEL 3 EN FILA -->
-            <div class="exam-custom-row-2col">
-                <div class="exam-custom-section">
-                    <div class="exam-custom-title">${isEn ? '2. Questions per topic' : '2. Preguntas por tema'}</div>
-                    <div class="exam-segmented-group" id="exam-count-group">
-                        <button type="button" class="exam-seg-btn ${examPrefs.questionCount === 3 ? 'active' : ''}" data-count="3">
+            <!-- SECCIÓN 3: Extensión y Dificultad (Segmented Controls) -->
+            <div class="exam-studio-row-2col">
+                <div class="exam-studio-block">
+                    <div class="exam-block-top">
+                        <span class="exam-block-label">${isEn ? '3. Length' : '3. Extensión'}</span>
+                    </div>
+                    <div class="exam-pill-segmented" id="exam-count-group">
+                        <button type="button" class="exam-pill-seg ${examPrefs.questionCount === 3 ? 'active' : ''}" data-count="3">
                             <strong>${isEn ? 'Short' : 'Corto'}</strong>
-                            <small>3 / ${isEn ? 'phase' : 'fase'}</small>
+                            <span>3 / ${isEn ? 'phase' : 'fase'}</span>
                         </button>
-                        <button type="button" class="exam-seg-btn ${examPrefs.questionCount === 5 ? 'active' : ''}" data-count="5">
+                        <button type="button" class="exam-pill-seg ${examPrefs.questionCount === 5 ? 'active' : ''}" data-count="5">
                             <strong>${isEn ? 'Medium' : 'Medio'}</strong>
-                            <small>5 / ${isEn ? 'phase' : 'fase'}</small>
+                            <span>5 / ${isEn ? 'phase' : 'fase'}</span>
                         </button>
-                        <button type="button" class="exam-seg-btn ${examPrefs.questionCount === 10 ? 'active' : ''}" data-count="10">
+                        <button type="button" class="exam-pill-seg ${examPrefs.questionCount === 10 ? 'active' : ''}" data-count="10">
                             <strong>${isEn ? 'Long' : 'Largo'}</strong>
-                            <small>10 / ${isEn ? 'phase' : 'fase'}</small>
+                            <span>10 / ${isEn ? 'phase' : 'fase'}</span>
                         </button>
                     </div>
                 </div>
 
-                <div class="exam-custom-section">
-                    <div class="exam-custom-title">${isEn ? '3. Difficulty' : '3. Dificultad'}</div>
-                    <div class="exam-segmented-group" id="exam-difficulty-group">
-                        <button type="button" class="exam-seg-btn ${examPrefs.difficulty === 'basico' ? 'active' : ''}" data-diff="basico">
+                <div class="exam-studio-block">
+                    <div class="exam-block-top">
+                        <span class="exam-block-label">${isEn ? '4. Difficulty' : '4. Dificultad'}</span>
+                    </div>
+                    <div class="exam-pill-segmented" id="exam-difficulty-group">
+                        <button type="button" class="exam-pill-seg ${examPrefs.difficulty === 'basico' ? 'active' : ''}" data-diff="basico">
                             <strong>${isEn ? 'Basic' : 'Básico'}</strong>
-                            <small>6–10 ${isEn ? 'chars' : 'caract.'}</small>
+                            <span>6–10 ${isEn ? 'chars' : 'car.'}</span>
                         </button>
-                        <button type="button" class="exam-seg-btn ${examPrefs.difficulty === 'estandar' ? 'active' : ''}" data-diff="estandar">
+                        <button type="button" class="exam-pill-seg ${examPrefs.difficulty === 'estandar' ? 'active' : ''}" data-diff="estandar">
                             <strong>${isEn ? 'Standard' : 'Estándar'}</strong>
-                            <small>10–16 ${isEn ? 'chars' : 'caract.'}</small>
+                            <span>10–16 ${isEn ? 'chars' : 'car.'}</span>
                         </button>
-                        <button type="button" class="exam-seg-btn ${examPrefs.difficulty === 'avanzado' ? 'active' : ''}" data-diff="avanzado">
+                        <button type="button" class="exam-pill-seg ${examPrefs.difficulty === 'avanzado' ? 'active' : ''}" data-diff="avanzado">
                             <strong>${isEn ? 'Advanced' : 'Avanzado'}</strong>
-                            <small>16–25 ${isEn ? 'chars' : 'caract.'}</small>
+                            <span>16–25 ${isEn ? 'chars' : 'car.'}</span>
                         </button>
                     </div>
                 </div>
             </div>
 
-            <div class="exam-welcome-actions">
+            <!-- Barra de lanzamiento -->
+            <div class="exam-launch-bar">
+                <div class="exam-launch-summary">
+                    <span>${activeAreasCount} ${isEn ? (activeAreasCount === 1 ? 'skill' : 'skills') : (activeAreasCount === 1 ? 'área' : 'áreas')}</span>
+                    <span class="exam-pool-sep">·</span>
+                    <span><strong>${totalQuestions}</strong> ${isEn ? 'questions' : 'preguntas'}</span>
+                    <span class="exam-pool-sep">·</span>
+                    <span>${diffLabelMap[examPrefs.difficulty] || ''}</span>
+                </div>
                 <button class="btn btn-primary btn-lg" id="btn-start-exam">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
                         <polygon points="5 3 19 12 5 21 5 3"></polygon>
                     </svg>
-                    ${isEn ? `Start Exam (${totalQuestions} questions)` : `Comenzar Examen (${totalQuestions} preguntas)`}
+                    <span>${isEn ? 'Start Exam' : 'Comenzar Examen'}</span>
                 </button>
             </div>
         </div>
     `;
 
-    // Eventos de Lecciones individuales
-    const cbContainer = container.querySelector('#exam-lesson-checkboxes');
-    if (cbContainer) {
-        cbContainer.addEventListener('change', (e) => {
-            const target = e.target;
-            if (!target.matches('input[type="checkbox"]')) return;
-            const num = parseInt(target.dataset.lesson, 10);
-            if (target.checked) {
-                if (!examPrefs.selectedLessons.includes(num)) {
-                    examPrefs.selectedLessons.push(num);
+    // Eventos de Lecciones (pills individuales y botón de Libro completo)
+    const pillsContainer = container.querySelector('#exam-lesson-pills');
+    if (pillsContainer) {
+        pillsContainer.addEventListener('click', (e) => {
+            const bookBtn = e.target.closest('.exam-book-tag[data-exam-book]');
+            if (bookBtn) {
+                const bNum = parseInt(bookBtn.dataset.examBook, 10);
+                const bookNums = (lessonsByBook.get(bNum) || []).map(i => Number(i.number));
+                if (bookNums.length === 0) return;
+                const allBookActive = bookNums.every(n => examPrefs.selectedLessons.includes(n));
+                if (allBookActive) {
+                    const remaining = examPrefs.selectedLessons.filter(n => !bookNums.includes(n));
+                    if (remaining.length === 0) {
+                        showToast(isEn ? 'At least 1 lesson must remain selected.' : 'Debe haber al menos 1 lección seleccionada.', 'warning');
+                        return;
+                    }
+                    examPrefs.selectedLessons = remaining;
+                } else {
+                    const merged = new Set([...examPrefs.selectedLessons, ...bookNums]);
+                    examPrefs.selectedLessons = Array.from(merged).sort((a, b) => a - b);
                 }
-            } else {
+                saveExamPrefs();
+                renderExamWelcome(container);
+                return;
+            }
+
+            const pill = e.target.closest('.exam-lesson-pill[data-lesson]');
+            if (!pill) return;
+            const num = parseInt(pill.dataset.lesson, 10);
+            if (examPrefs.selectedLessons.includes(num)) {
                 if (examPrefs.selectedLessons.length <= 1) {
-                    target.checked = true;
                     showToast(
-                        isEn ? "At least 1 lesson must remain selected." : "Debe haber al menos 1 lección seleccionada.",
-                        "warning"
+                        isEn ? 'At least 1 lesson must remain selected.' : 'Debe haber al menos 1 lección seleccionada.',
+                        'warning'
                     );
                     return;
                 }
                 examPrefs.selectedLessons = examPrefs.selectedLessons.filter(n => n !== num);
+            } else {
+                examPrefs.selectedLessons = [...examPrefs.selectedLessons, num].sort((a, b) => a - b);
             }
             saveExamPrefs();
             renderExamWelcome(container);
@@ -1008,7 +1151,12 @@ const renderExamWelcome = (container) => {
     }
 
     container.querySelector('#btn-exam-all-lessons')?.addEventListener('click', () => {
-        examPrefs.selectedLessons = [...lessonNumbers];
+        if (allSelected) {
+            const latest = allLessonNumbers[allLessonNumbers.length - 1] || 1;
+            examPrefs.selectedLessons = [latest];
+        } else {
+            examPrefs.selectedLessons = [...allLessonNumbers];
+        }
         saveExamPrefs();
         renderExamWelcome(container);
     });
@@ -1019,18 +1167,18 @@ const renderExamWelcome = (container) => {
         renderExamWelcome(container);
     });
 
-    // Eventos Nivel 1: Áreas
-    container.querySelector('#exam-areas-grid')?.addEventListener('change', (e) => {
-        const input = e.target;
-        if (!input.matches('input[data-area]')) return;
-        const areaKey = input.dataset.area;
-        examPrefs.areas[areaKey] = input.checked;
+    // Eventos Nivel 1: Áreas (tarjetas botón)
+    container.querySelector('#exam-areas-grid')?.addEventListener('click', (e) => {
+        const card = e.target.closest('.exam-skill-card[data-area]');
+        if (!card) return;
+        const areaKey = card.dataset.area;
+        const nextVal = !examPrefs.areas[areaKey];
+        examPrefs.areas[areaKey] = nextVal;
         if (!Object.values(examPrefs.areas).some(Boolean)) {
             examPrefs.areas[areaKey] = true;
-            input.checked = true;
             showToast(
-                isEn ? "Select at least one area to evaluate." : "Selecciona al menos un área a evaluar.",
-                "warning"
+                isEn ? 'Select at least one area to evaluate.' : 'Selecciona al menos un área a evaluar.',
+                'warning'
             );
             return;
         }
@@ -1039,7 +1187,7 @@ const renderExamWelcome = (container) => {
     });
 
     // Eventos Nivel 2: Cantidad de preguntas
-    container.querySelectorAll('#exam-count-group .exam-seg-btn').forEach(btn => {
+    container.querySelectorAll('#exam-count-group .exam-pill-seg').forEach(btn => {
         btn.addEventListener('click', () => {
             examPrefs.questionCount = parseInt(btn.dataset.count, 10);
             saveExamPrefs();
@@ -1048,7 +1196,7 @@ const renderExamWelcome = (container) => {
     });
 
     // Eventos Nivel 3: Dificultad
-    container.querySelectorAll('#exam-difficulty-group .exam-seg-btn').forEach(btn => {
+    container.querySelectorAll('#exam-difficulty-group .exam-pill-seg').forEach(btn => {
         btn.addEventListener('click', () => {
             examPrefs.difficulty = btn.dataset.diff;
             saveExamPrefs();
@@ -1089,6 +1237,7 @@ const renderExamLoading = (container) => {
 const getPhaseName = (phaseNum) => {
     const isEn = isExamEnglish();
     const mapEs = {
+        0: "0. Comprensión Auditiva",
         1: "1. Reconocer Caracteres",
         2: "2. Escribir Pinyin",
         3: "3. Completar Frases",
@@ -1098,6 +1247,7 @@ const getPhaseName = (phaseNum) => {
         7: "7. Comprensión Lectora"
     };
     const mapEn = {
+        0: "0. Listening Comprehension",
         1: "1. Recognize Characters",
         2: "2. Type Pinyin",
         3: "3. Fill in the Blanks",
@@ -1204,6 +1354,11 @@ const renderExamActive = (container) => {
  */
 const getPhaseAnsweredStatus = (phaseNum) => {
     switch (phaseNum) {
+        case 0: {
+            const total = (examSession.data.phase0 || []).length;
+            const count = Object.keys(examSession.userAnswers.phase0 || {}).length;
+            return { completed: total > 0 && count >= total, label: `${count}/${total}` };
+        }
         case 1: {
             const total = (examSession.data.phase1 || []).length;
             const count = Object.keys(examSession.userAnswers.phase1).length;
@@ -1254,6 +1409,7 @@ const getPhaseProgressSummary = (phaseNum) => {
 
 const renderPhaseBody = (phaseNum) => {
     switch (phaseNum) {
+        case 0: return renderPhase0();
         case 1: return renderPhase1();
         case 2: return renderPhase2();
         case 3: return renderPhase3();
@@ -1263,6 +1419,86 @@ const renderPhaseBody = (phaseNum) => {
         case 7: return renderPhase7();
         default: return '';
     }
+};
+
+// --------------------------------------------------------------------------
+// FASE 0: Comprensión Auditiva TOCFL (Listening · Máx. 2 reproducciones)
+// --------------------------------------------------------------------------
+const MAX_LISTENING_PLAYS = 2;
+
+const renderPhase0 = () => {
+    const isEn = isExamEnglish();
+    const questions = examSession.data.phase0 || [];
+    const playsMap = examSession.userAnswers.phase0_plays || {};
+    const answersMap = examSession.userAnswers.phase0 || {};
+
+    return `
+        <div class="phase-container phase-0-container">
+            <div class="phase-header-banner">
+                <h3>${isEn ? 'Phase 0: 聽力測驗 · Listening Comprehension (TOCFL)' : 'Fase 0: 聽力測驗 · Comprensión Auditiva (TOCFL)'}</h3>
+                <p>${isEn
+                    ? 'Listen carefully to each mini-dialogue or statement and select the correct answer. Each audio can only be played up to 2 times.'
+                    : 'Escucha atentamente cada mini-diálogo o enunciado y elige la respuesta correcta. Cada audio solo puede reproducirse un máximo de 2 veces.'}</p>
+            </div>
+            <div class="phase-questions-list">
+                ${questions.map((q, idx) => {
+                    const usedPlays = Number(playsMap[q.id] || 0);
+                    const remaining = Math.max(0, MAX_LISTENING_PLAYS - usedPlays);
+                    const isExhausted = remaining <= 0;
+                    const chosen = answersMap[q.id];
+                    const typeTag = q.tipo === 'enunciado'
+                        ? (isEn ? 'Statement' : 'Enunciado')
+                        : (isEn ? 'Dialogue' : 'Diálogo');
+                    return `
+                        <div class="exam-question-card listening-question-card" data-listening-id="${q.id}">
+                            <div class="q-header">
+                                <span class="q-number">${isEn ? `Audio ${idx + 1} of ${questions.length}` : `Audio ${idx + 1} de ${questions.length}`}</span>
+                                <span class="q-badge-cat">${typeTag}</span>
+                            </div>
+
+                            <div class="listening-player-box">
+                                <button type="button"
+                                        class="btn btn-primary listening-play-btn"
+                                        id="btn-listening-play-${q.id}"
+                                        data-listening-id="${q.id}"
+                                        disabled>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
+                                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                                    </svg>
+                                    <span class="listening-btn-text">${isExhausted
+                                        ? (isEn ? 'No replays left' : 'Sin repeticiones')
+                                        : (isEn ? 'Preloading audio...' : 'Cargando audio...')}</span>
+                                </button>
+                                <span class="listening-plays-badge ${isExhausted ? 'is-exhausted' : ''}" id="listening-plays-badge-${q.id}">
+                                    ${remaining}/${MAX_LISTENING_PLAYS}
+                                </span>
+                            </div>
+
+                            <div class="phase7-mcq-prompt listening-q-prompt">${q.pregunta}</div>
+
+                            <div class="phase4-options-list">
+                                ${(q.opciones || []).map((opt, optIdx) => {
+                                    const letter = String.fromCharCode(65 + optIdx);
+                                    const isChosen = chosen === opt;
+                                    return `
+                                        <button type="button"
+                                                class="phase4-opt-btn listening-opt-btn ${isChosen ? 'selected' : ''}"
+                                                data-listening-id="${q.id}"
+                                                data-option="${opt}">
+                                            <span class="opt-letter">${letter}</span>
+                                            <span class="opt-text">${opt}</span>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+        </div>
+    `;
 };
 
 // --------------------------------------------------------------------------
@@ -1646,7 +1882,82 @@ const renderPhase7 = () => {
 };
 
 const initPhaseSpecificListeners = (phaseNum, container) => {
-    if (phaseNum === 1) {
+    if (phaseNum === 0) {
+        const isEn = isExamEnglish();
+        const questions = examSession.data.phase0 || [];
+        if (!examSession.userAnswers.phase0) examSession.userAnswers.phase0 = {};
+        if (!examSession.userAnswers.phase0_plays) examSession.userAnswers.phase0_plays = {};
+
+        // Preload every dialogue's turns into IndexedDB before enabling its Play button (0ms turn latency)
+        questions.forEach((q) => {
+            const playBtn = container.querySelector(`#btn-listening-play-${q.id}`);
+            const badgeEl = container.querySelector(`#listening-plays-badge-${q.id}`);
+            const textEl = playBtn?.querySelector('.listening-btn-text');
+            const used = Number(examSession.userAnswers.phase0_plays[q.id] || 0);
+            const remaining = Math.max(0, MAX_LISTENING_PLAYS - used);
+
+            const enableIfReady = () => {
+                if (!playBtn) return;
+                if (remaining <= 0) {
+                    playBtn.disabled = true;
+                    if (textEl) textEl.textContent = isEn ? 'No replays left' : 'Sin repeticiones';
+                } else {
+                    playBtn.disabled = false;
+                    if (textEl) textEl.textContent = isEn ? 'Play Audio' : 'Escuchar Audio';
+                }
+            };
+
+            if (remaining > 0 && window.AppTTS && typeof window.AppTTS.preloadSequence === 'function') {
+                window.AppTTS.preloadSequence(q.turnos || [], { rate: 1.0 }).finally(enableIfReady);
+            } else {
+                enableIfReady();
+            }
+
+            playBtn?.addEventListener('click', async () => {
+                const curUsed = Number(examSession.userAnswers.phase0_plays[q.id] || 0);
+                if (curUsed >= MAX_LISTENING_PLAYS) return;
+
+                const nextUsed = curUsed + 1;
+                const nextRem = Math.max(0, MAX_LISTENING_PLAYS - nextUsed);
+                examSession.userAnswers.phase0_plays[q.id] = nextUsed;
+                saveExamState();
+
+                if (badgeEl) {
+                    badgeEl.textContent = `${nextRem}/${MAX_LISTENING_PLAYS}`;
+                    badgeEl.classList.toggle('is-exhausted', nextRem <= 0);
+                }
+
+                playBtn.disabled = true;
+                if (textEl) textEl.textContent = isEn ? 'Playing...' : 'Reproduciendo...';
+
+                if (window.AppTTS && typeof window.AppTTS.speakSequence === 'function') {
+                    await window.AppTTS.speakSequence(q.turnos || [], { rate: 1.0, buttonEl: playBtn });
+                }
+
+                if (nextRem <= 0) {
+                    playBtn.disabled = true;
+                    if (textEl) textEl.textContent = isEn ? 'No replays left' : 'Sin repeticiones';
+                } else {
+                    playBtn.disabled = false;
+                    if (textEl) textEl.textContent = isEn ? 'Replay Audio' : 'Volver a escuchar';
+                }
+            });
+        });
+
+        container.querySelectorAll('.listening-opt-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const qId = parseInt(btn.dataset.listeningId, 10);
+                const opt = btn.dataset.option;
+                examSession.userAnswers.phase0[qId] = opt;
+                saveExamState();
+
+                const card = btn.closest('.exam-question-card');
+                card.querySelectorAll('.listening-opt-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                updateStepperIndicators();
+            });
+        });
+    } else if (phaseNum === 1) {
         container.querySelectorAll('.option-btn-10').forEach(btn => {
             btn.addEventListener('click', () => {
                 const qId = parseInt(btn.dataset.qId, 10);
@@ -1837,6 +2148,19 @@ const renderExamResults = (container) => {
         navigateTo('biblioteca');
     });
 
+    const attachReviewListeningHandlers = () => {
+        container.querySelectorAll('.review-listening-play-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const qId = parseInt(btn.dataset.reviewListeningId, 10);
+                const item = (details.phase0 || []).find(i => i.id === qId);
+                if (item && window.AppTTS && typeof window.AppTTS.speakSequence === 'function') {
+                    window.AppTTS.speakSequence(item.turnos || [], { rate: 1.0, buttonEl: btn });
+                }
+            });
+        });
+    };
+    attachReviewListeningHandlers();
+
     container.querySelectorAll('.review-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             container.querySelectorAll('.review-tab-btn').forEach(b => b.classList.remove('active'));
@@ -1845,6 +2169,7 @@ const renderExamResults = (container) => {
             const reviewContainer = document.getElementById('review-phase-details');
             if (reviewContainer) {
                 reviewContainer.innerHTML = renderReviewPhaseContent(phase, details);
+                attachReviewListeningHandlers();
             }
         });
     });
@@ -1853,6 +2178,37 @@ const renderExamResults = (container) => {
 const renderReviewPhaseContent = (phaseNum, details) => {
     const isEn = isExamEnglish();
     switch (phaseNum) {
+        case 0:
+            return (details.phase0 || []).map((item, idx) => `
+                <div class="review-item ${item.isCorrect ? 'correct' : 'incorrect'}">
+                    <div class="review-item-header">
+                        <span>${isEn ? `Listening ${idx + 1}` : `Audio ${idx + 1}`} · ${item.pregunta}</span>
+                        <span class="review-status">${item.isCorrect
+                            ? (isEn ? "✓ Correct (+1 pt)" : "✓ Correcto (+1 pt)")
+                            : (isEn ? "✗ Incorrect (0 pts)" : "✗ Incorrecto (0 pts)")}</span>
+                    </div>
+                    <div class="review-listening-transcript">
+                        <div class="review-transcript-header">
+                            <strong>${isEn ? 'Transcript:' : 'Transcripción:'}</strong>
+                            <button type="button" class="btn btn-secondary btn-sm review-listening-play-btn" data-review-listening-id="${item.id}">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                                <span>${isEn ? 'Listen again' : 'Escuchar de nuevo'}</span>
+                            </button>
+                        </div>
+                        ${(item.turnos || []).map(t => `
+                            <div class="review-transcript-line">
+                                <span class="transcript-speaker">${t.genero === 'male' ? '👨' : '👩'} ${t.hablante || 'A'}:</span>
+                                <span class="transcript-chinese">${t.texto}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="review-content-row">
+                        <div>${isEn ? 'Your answer:' : 'Tu respuesta:'} <strong>${item.userAnswer}</strong></div>
+                        <div>${isEn ? 'Correct answer:' : 'Respuesta correcta:'} <strong style="color:var(--accent);">${item.correctAnswer}</strong></div>
+                    </div>
+                </div>
+            `).join('');
+
         case 1:
             return (details.phase1 || []).map((item, idx) => `
                 <div class="review-item ${item.isCorrect ? 'correct' : 'incorrect'}">

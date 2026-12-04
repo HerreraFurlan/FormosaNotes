@@ -16,8 +16,8 @@ const LESSON_COUNT = 9;
 const APP_CONFIG = {
     app: {
         name: 'Formosa Notes',
-        version: '4.2.5',
-        dataVersion: '4.2.4',
+        version: '4.4.1',
+        dataVersion: '4.4.1',
         // IDs de tarjetas semilla eliminadas: se purgan del localStorage al migrar
         removedSeedIds: [
             'id_n_yundong_sport',
@@ -61,8 +61,23 @@ const APP_CONFIG = {
     },
 
     // =====================================================
-    // 2. LECCIONES (Modifica LESSON_COUNT arriba o personaliza items)
+    // 2. LIBROS Y LECCIONES (B#L# — Escalable a Libro 2+)
     // =====================================================
+    books: {
+        allFilterId: 'todos',
+        items: [
+            {
+                id: '1',
+                number: 1,
+                shortLabel: 'B1',
+                labels: {
+                    es: 'Libro 1',
+                    en: 'Book 1'
+                }
+            }
+        ]
+    },
+
     lessons: {
         count: LESSON_COUNT,
         allFilterId: 'todas',
@@ -73,8 +88,9 @@ const APP_CONFIG = {
             const num = idx + 1;
             return {
                 id: String(num),
+                book: 1,
                 number: num,
-                shortLabel: `L${num}`,
+                shortLabel: `B1L${num}`,
                 labels: {
                     es: `Lección ${num}`,
                     en: `Lesson ${num}`
@@ -762,18 +778,145 @@ APP_CONFIG.getLessonItem = (lessonIdOrNum) => {
     const str = String(lessonIdOrNum).trim();
     const num = Number(str);
     return (APP_CONFIG.lessons?.items || []).find(
-        item => String(item.id) === str || (!Number.isNaN(num) && Number(item.number) === num)
+        item => String(item.id) === str || (!Number.isNaN(num) && Number(item.number) === num && (!item.book || item.book === 1))
     ) || null;
 };
 
 /**
- * Devuelve la etiqueta corta de la lección (ej. "L1") o el símbolo de sin asignar ("/").
+ * Registra dinámicamente una nueva lección (ej. L10–L15 o Libro 2) si aún no existe.
  * @param {string|number} lessonIdOrNum
+ * @param {object} [meta] - { book?: number, number?: number, shortLabel?: string, labels?: { es, en } }
+ * @returns {object|null}
+ */
+APP_CONFIG.registerLesson = (lessonIdOrNum, meta = {}) => {
+    if (lessonIdOrNum === undefined || lessonIdOrNum === null || lessonIdOrNum === '') return null;
+    const book = Number(meta.book) || 1;
+    const parsedNum = Number(meta.number !== undefined ? meta.number : lessonIdOrNum);
+    const id = book > 1 && !String(lessonIdOrNum).startsWith('B')
+        ? `B${book}L${parsedNum}`
+        : String(lessonIdOrNum).trim();
+
+    const existing = APP_CONFIG.getLessonItem(id);
+    if (existing) return existing;
+
+    const num = Number.isFinite(parsedNum) ? parsedNum : (APP_CONFIG.lessons.items.length + 1);
+    const shortLabel = meta.shortLabel || `B${book}L${num}`;
+    const labels = meta.labels || (book > 1
+        ? { es: `Libro ${book} · Lección ${num}`, en: `Book ${book} · Lesson ${num}` }
+        : { es: `Lección ${num}`, en: `Lesson ${num}` });
+
+    // Ensure book exists in APP_CONFIG.books.items
+    if (APP_CONFIG.books && Array.isArray(APP_CONFIG.books.items)) {
+        if (!APP_CONFIG.books.items.some(b => Number(b.number) === book)) {
+            APP_CONFIG.books.items.push({
+                id: String(book),
+                number: book,
+                shortLabel: `B${book}`,
+                labels: { es: `Libro ${book}`, en: `Book ${book}` }
+            });
+            APP_CONFIG.books.items.sort((a, b) => a.number - b.number);
+        }
+    }
+
+    const newItem = { id, book, number: num, shortLabel, labels };
+    APP_CONFIG.lessons.items.push(newItem);
+    APP_CONFIG.lessons.items.sort((a, b) => {
+        const bookDiff = (a.book || 1) - (b.book || 1);
+        if (bookDiff !== 0) return bookDiff;
+        return (Number(a.number) || 0) - (Number(b.number) || 0);
+    });
+    APP_CONFIG.lessons.count = APP_CONFIG.lessons.items.length;
+    return newItem;
+};
+
+/**
+ * Devuelve la lista ordenada de libros disponibles.
+ * @returns {Array<object>}
+ */
+APP_CONFIG.getAvailableBooks = () => {
+    return (APP_CONFIG.books?.items || []).slice();
+};
+
+/**
+ * Evalúa si un elemento (palabra o estructura) coincide con el filtro de libros activo.
+ * @param {object} item
+ * @param {Array<string>} activeBookIds
+ * @returns {boolean}
+ */
+APP_CONFIG.matchesBookFilter = (item, activeBookIds) => {
+    const allKey = APP_CONFIG.books?.allFilterId || 'todos';
+    if (!Array.isArray(activeBookIds) || activeBookIds.length === 0 || activeBookIds.includes(allKey)) {
+        return true;
+    }
+    const itemBook = item?.libro || item?.book || (item?.leccion ? (APP_CONFIG.getLessonItem(item.leccion)?.book || 1) : null);
+    if (!itemBook) return false;
+    return activeBookIds.includes(String(itemBook));
+};
+
+/**
+ * Devuelve la lista ordenada de lecciones disponibles (semilla + L10+ / Libro 2).
+ * @returns {Array<object>}
+ */
+APP_CONFIG.getAvailableLessons = () => {
+    return (APP_CONFIG.lessons?.items || []).slice();
+};
+
+/**
+ * Sincroniza dinámicamente `APP_CONFIG.lessons.items` a partir de palabras, estructuras y paquetes personalizados.
+ */
+APP_CONFIG.syncLessonsFromData = (words = [], structures = [], customPacks = []) => {
+    let added = false;
+    const registerIfNew = (val, meta = {}) => {
+        if (val === undefined || val === null || val === '') return;
+        if (!APP_CONFIG.getLessonItem(val)) {
+            APP_CONFIG.registerLesson(val, meta);
+            added = true;
+        }
+    };
+
+    (words || []).forEach(w => {
+        if (w && w.leccion !== undefined && w.leccion !== null && w.leccion !== '') {
+            registerIfNew(w.leccion, { book: w.libro || w.book || 1 });
+        }
+    });
+    (structures || []).forEach(s => {
+        if (s && s.leccion !== undefined && s.leccion !== null && s.leccion !== '') {
+            registerIfNew(s.leccion, { book: s.libro || s.book || 1 });
+        }
+    });
+    (customPacks || []).forEach(pack => {
+        if (pack && pack.lesson !== undefined && pack.lesson !== null) {
+            const book = Number(pack.book) || 1;
+            const id = book > 1 ? `B${book}L${pack.lesson}` : String(pack.lesson);
+            registerIfNew(id, {
+                book,
+                number: Number(pack.lesson),
+                labels: pack.label || pack.labels
+            });
+        }
+    });
+
+    return added;
+};
+
+/**
+ * Devuelve la etiqueta corta de la lección en formato B#L# (ej. "B1L9") o "/" si no tiene lección.
+ * @param {string|number} lessonIdOrNum
+ * @param {number} [bookNum]
  * @returns {string}
  */
-APP_CONFIG.getLessonShortLabel = (lessonIdOrNum) => {
+APP_CONFIG.getLessonShortLabel = (lessonIdOrNum, bookNum = null) => {
     const found = APP_CONFIG.getLessonItem(lessonIdOrNum);
-    if (found) return found.shortLabel || `L${found.number}`;
+    if (found) {
+        const b = Number(bookNum) || found.book || 1;
+        return found.shortLabel || `B${b}L${found.number}`;
+    }
+    if (lessonIdOrNum !== undefined && lessonIdOrNum !== null && lessonIdOrNum !== '') {
+        const str = String(lessonIdOrNum).trim();
+        if (/^B\d+L\d+$/i.test(str)) return str.toUpperCase();
+        const b = Number(bookNum) || 1;
+        return `B${b}L${str}`;
+    }
     return APP_CONFIG.lessons?.unassignedSymbol || '/';
 };
 
@@ -790,11 +933,33 @@ APP_CONFIG.matchesLessonFilter = (item, activeFilterIds) => {
     if (!Array.isArray(activeFilterIds) || activeFilterIds.length === 0 || activeFilterIds.includes(allKey)) {
         return true;
     }
-    const foundLesson = APP_CONFIG.getLessonItem(item?.leccion);
+
+    const rawLesson = item?.leccion;
+    if (rawLesson === undefined || rawLesson === null || rawLesson === '') {
+        return activeFilterIds.includes(unassignedKey);
+    }
+
+    const itemBook = Number(item?.libro || item?.book) || 1;
+    let foundLesson = null;
+    if (itemBook > 1 && !String(rawLesson).toUpperCase().startsWith('B')) {
+        foundLesson = APP_CONFIG.getLessonItem(`B${itemBook}L${rawLesson}`);
+    }
+    if (!foundLesson) {
+        foundLesson = APP_CONFIG.getLessonItem(rawLesson);
+    }
     if (!foundLesson) {
         return activeFilterIds.includes(unassignedKey);
     }
-    return activeFilterIds.includes(String(foundLesson.id)) || activeFilterIds.includes(String(foundLesson.number));
+
+    const lessonBook = Number(foundLesson.book) || 1;
+    if (activeFilterIds.includes(String(foundLesson.id))) {
+        return true;
+    }
+    // Only match bare numeric lesson filter for Book 1 to prevent B1L1 colliding with B2L1
+    if (lessonBook === 1 && activeFilterIds.includes(String(foundLesson.number))) {
+        return true;
+    }
+    return false;
 };
 
 /**

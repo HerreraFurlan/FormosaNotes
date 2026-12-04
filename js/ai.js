@@ -560,13 +560,14 @@ const generateExamAIData = async (configPayload) => {
     } = configPayload || {};
 
     const isEn = isAILangEnglish();
+    const needListening = !!areas.escucha;
     const needGrammar = !!areas.gramatica;
     const needWriting = !!areas.redaccion;
     const needReading = !!areas.lectura;
 
     // Si ninguna fase de IA está activa (ej. solo Vocabulario), retornamos vacío sin gastar API
-    if (!needGrammar && !needWriting && !needReading) {
-        return { fase3: [], fase4: [], fase5: [], fase6: { banco_caracteres: [], preguntas: [] }, fase7: { historia: '', verdadero_falso: [], opcion_multiple: [] } };
+    if (!needListening && !needGrammar && !needWriting && !needReading) {
+        return { fase0: [], fase3: [], fase4: [], fase5: [], fase6: { banco_caracteres: [], preguntas: [] }, fase7: { historia: '', verdadero_falso: [], opcion_multiple: [] } };
     }
 
     const { focusVocabLine, supportVocabLine } = buildCompactVocabularyContext(focusWords, supportWords);
@@ -614,6 +615,48 @@ const generateExamAIData = async (configPayload) => {
     const phaseInstructions = [];
     const schemaProperties = {};
     const schemaRequired = [];
+
+    if (needListening) {
+        phaseInstructions.push(isEn ? `
+0. LISTENING COMPREHENSION AREA ("fase0" — TOCFL Band A style, exactly ${questionCount} items, id: 1..${questionCount}):
+   - Mix natural Taiwanese mini-dialogues ("tipo": "dialogo", 2 to 3 turns alternating "female" and "male") and short everyday statements ("tipo": "enunciado", 1 turn).
+   - Each turn in "turnos" has: "hablante" ("A" or "B"), "genero" ("female" or "male"), and "texto" (natural spoken Traditional Chinese, ${diffSpec.sentenceLen}, strictly using ONLY FOCUS + SUPPORT vocabulary/structures).
+   - "pregunta": 1 concise comprehension question in Traditional Chinese about what was heard.
+   - "opciones": array of exactly 3 options in Traditional Chinese; "respuesta_correcta" must match one of the 3 options verbatim.` : `
+0. ÁREA COMPRENSIÓN AUDITIVA ("fase0" — estilo TOCFL Banda A, exactamente ${questionCount} reactivos, id: 1..${questionCount}):
+   - Combina mini-diálogos cotidianos en Taiwán ("tipo": "dialogo", 2 a 3 turnos alternando "female" y "male") con enunciados cortos ("tipo": "enunciado", 1 turno).
+   - Cada turno en "turnos" tiene: "hablante" ("A" o "B"), "genero" ("female" o "male") y "texto" (chino tradicional hablado natural de Taiwán, ${diffSpec.sentenceLen}, usando EXCLUSIVAMENTE vocabulario y estructuras de FOCO + SOPORTE).
+   - "pregunta": 1 pregunta concisa de comprensión en chino tradicional sobre lo escuchado.
+   - "opciones": array de exactamente 3 opciones en chino tradicional; "respuesta_correcta" debe ser idéntica a una de las 3 opciones.`);
+
+        schemaProperties.fase0 = {
+            type: "ARRAY",
+            items: {
+                type: "OBJECT",
+                properties: {
+                    id: { type: "INTEGER" },
+                    tipo: { type: "STRING" },
+                    turnos: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                hablante: { type: "STRING" },
+                                genero: { type: "STRING" },
+                                texto: { type: "STRING" }
+                            },
+                            required: ["hablante", "genero", "texto"]
+                        }
+                    },
+                    pregunta: { type: "STRING" },
+                    opciones: { type: "ARRAY", items: { type: "STRING" } },
+                    respuesta_correcta: { type: "STRING" }
+                },
+                required: ["id", "tipo", "turnos", "pregunta", "opciones", "respuesta_correcta"]
+            }
+        };
+        schemaRequired.push("fase0");
+    }
 
     if (needGrammar) {
         phaseInstructions.push(isEn ? `
@@ -981,3 +1024,147 @@ Para cada reactivo incluye:
         throw error;
     }
 };
+
+/**
+ * 5. GENERADOR DE PREGUNTA RÁPIDA DE CLASE (Time-Attack Oral)
+ * Genera una pregunta oral cotidiana en mandarín de Taiwán usando estrictamente
+ * las lecciones seleccionadas, evitando repetir preguntas recientes.
+ */
+const generateQuickOralPrompt = async ({
+    focusWords = [],
+    supportWords = [],
+    focusStructures = [],
+    selectedLessons = [],
+    recentQuestions = []
+} = {}) => {
+    const isEn = isAILangEnglish();
+    const { focusVocabLine, supportVocabLine } = buildCompactVocabularyContext(focusWords, supportWords);
+    const { focusStructsBlock } = buildCompactStructuresContext(focusStructures, []);
+    const recentBlock = recentQuestions.length > 0
+        ? (isEn ? `\nAvoid repeating these recent questions: ${recentQuestions.slice(-5).join(' | ')}` : `\nEvita repetir estas preguntas recientes: ${recentQuestions.slice(-5).join(' | ')}`)
+        : '';
+
+    const prompt = isEn
+        ? `You are a friendly Mandarin teacher in Taiwan asking a student a quick, natural everyday classroom question (8 to 16 Traditional Chinese characters) to train fast spoken reflexes.
+RULES:
+1. Use ONLY words and grammar from the student's selected lessons (${selectedLessons.join(', ') || 'all'}).
+2. Make it a direct, conversational question the student can answer in 1 short sentence (e.g. weekend plans, food, transport, hobbies, class routine).
+3. Strictly Traditional Chinese (Taiwan). No double quotes inside JSON strings.${recentBlock}
+
+[FOCUS_VOCABULARY]: ${focusVocabLine}
+[SUPPORT_VOCABULARY]: ${supportVocabLine}
+[STRUCTURES]:
+${focusStructsBlock}`
+        : `Eres un profesor amigable de mandarín en Taiwán haciendo una pregunta oral rápida y cotidiana en clase (8 a 16 caracteres tradicionales) para entrenar reflejos de respuesta bajo presión.
+REGLAS:
+1. Usa EXCLUSIVAMENTE vocabulario y gramática de las lecciones seleccionadas (${selectedLessons.join(', ') || 'todas'}).
+2. Formula una pregunta directa y natural que el estudiante pueda responder en 1 oración corta (planes de fin de semana, comida, transporte, pasatiempos, rutina).
+3. Solo chino tradicional de Taiwán. Prohibido usar comillas dobles dentro de valores JSON.${recentBlock}
+
+[VOCABULARIO_FOCO]: ${focusVocabLine}
+[VOCABULARIO_SOPORTE]: ${supportVocabLine}
+[ESTRUCTURAS]:
+${focusStructsBlock}`;
+
+    const body = {
+        systemInstruction: buildTaiwanSystemInstruction(isEn ? 'en' : 'es'),
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+                type: "OBJECT",
+                properties: {
+                    pregunta: { type: "STRING" },
+                    pinyin: { type: "STRING" },
+                    traduccion: { type: "STRING" }
+                },
+                required: ["pregunta", "pinyin", "traduccion"]
+            },
+            temperature: 0.65,
+            maxOutputTokens: 512
+        }
+    };
+
+    const candidate = await callGeminiAPI(body);
+    const parsed = safeParseJSON(candidate);
+    if (!parsed || !parsed.pregunta) {
+        throw new Error(isEn ? 'Could not generate quick oral question.' : 'No se pudo generar la pregunta rápida.');
+    }
+    return parsed;
+};
+
+/**
+ * 6. EVALUADOR DE RESPUESTA ORAL RÁPIDA (Fluidez Comunicativa > Longitud)
+ */
+const evaluateQuickOralResponse = async ({
+    question = '',
+    userResponse = '',
+    reactionMs = 0,
+    targetSeconds = 8
+} = {}) => {
+    const isEn = isAILangEnglish();
+    const langName = getAILangName();
+    const reactionSec = reactionMs > 0 ? (reactionMs / 1000).toFixed(1) : '?';
+
+    const prompt = isEn
+        ? `Evaluate a student's quick spoken response in a Taiwanese Mandarin class (Time-Attack oral drill).
+Teacher's question: "${question}"
+Student's response: "${userResponse}"
+Reaction time: ${reactionSec}s (target: ${targetSeconds}s)
+
+PEDAGOGICAL PRIORITY:
+- Prioritize COMMUNICATIVE FLUENCY, naturalness, and clarity over sentence length! A short, natural 4-8 character Taiwanese reply is GREAT.
+- Remember the input may come from Speech-to-Text (minor punctuation or homophone slips should be noted kindly).
+
+Fields:
+- "veredicto": "natural" (natural & clear), "comprensible" (understood with minor grammar/wording slip), or "ajustar" (unclear or off-topic).
+- "feedback": 1 to 2 concise, encouraging sentences in English focusing on spoken naturalness. No double quotes inside JSON strings.
+- "respuesta_natural": 1 short, idiomatic Taiwanese Mandarin reply (5 to 14 chars).
+- "pinyin_natural": Hanyu Pinyin with tone marks for "respuesta_natural".`
+        : `Evalúa la respuesta oral rápida de un estudiante en una clase de mandarín en Taiwán (reto Time-Attack).
+Pregunta del profesor: "${question}"
+Respuesta del estudiante: "${userResponse}"
+Tiempo de reacción: ${reactionSec}s (objetivo: ${targetSeconds}s)
+
+PRIORIDAD PEDAGÓGICA:
+- Prioriza la FLUIDEZ COMUNICATIVA, naturalidad y agilidad por encima de la longitud. Una respuesta corta y natural de 4 a 8 caracteres es EXCELENTE.
+- Ten en cuenta que la entrada puede venir de reconocimiento de voz (ignora falta de puntuación y menciona con tacto si hubo un homófono).
+
+Campos:
+- "veredicto": "natural" (natural y clara), "comprensible" (se entiende con un detalle menor), o "ajustar" (confusa o no responde la pregunta).
+- "feedback": 1 a 2 oraciones breves y motivadoras en ${langName} enfocadas en fluidez oral. Sin comillas dobles dentro de valores JSON.
+- "respuesta_natural": 1 respuesta corta y coloquial de Taiwán (5 a 14 caracteres).
+- "pinyin_natural": Pinyin con marcas tonales de "respuesta_natural".`;
+
+    const body = {
+        systemInstruction: buildTaiwanSystemInstruction(isEn ? 'en' : 'es'),
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+                type: "OBJECT",
+                properties: {
+                    veredicto: { type: "STRING" },
+                    feedback: { type: "STRING" },
+                    respuesta_natural: { type: "STRING" },
+                    pinyin_natural: { type: "STRING" }
+                },
+                required: ["veredicto", "feedback", "respuesta_natural", "pinyin_natural"]
+            },
+            temperature: 0.2,
+            maxOutputTokens: 768
+        }
+    };
+
+    const candidate = await callGeminiAPI(body);
+    const parsed = safeParseJSON(candidate);
+    if (!parsed || !parsed.veredicto) {
+        throw new Error(isEn ? 'Could not evaluate response.' : 'No se pudo evaluar la respuesta.');
+    }
+    return parsed;
+};
+
+if (typeof window !== 'undefined') {
+    window.generateQuickOralPrompt = generateQuickOralPrompt;
+    window.evaluateQuickOralResponse = evaluateQuickOralResponse;
+}

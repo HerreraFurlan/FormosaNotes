@@ -22,6 +22,7 @@ const I18N_DICT = {
         navPractice: "Conversación",
         navLiveConversation: "Conversación",
         navExam: "Simulación de examen",
+        navQuickOral: "Pregunta Rápida",
         navTools: "Herramientas",
         navExport: "Imprimir Flashcards",
         navSettings: "Configuración",
@@ -37,11 +38,13 @@ const I18N_DICT = {
         newWordBtn: "Nueva Palabra",
         lessonLabel: "Lección:",
         categoryLabel: "Categoría:",
+        filterBooksBtn: "Libros",
         filterLessonsBtn: "Lecciones",
         filterCategoriesBtn: "Categorías",
         filterClearBtn: "Limpiar",
         filterOptionsBtn: "Opciones",
         libraryCountSummary: "{count} tarjetas",
+        allBooks: "Todos",
         allLessons: "Todas",
         allCategories: "Todas",
         noCardsFound: "No se encontraron resultados",
@@ -126,6 +129,9 @@ const I18N_DICT = {
         studyTabChars: "Ver Caracteres",
         studyTabPron: "Ver Pronunciación",
         studyTabDef: "Ver Definición",
+        studyTabAudioShort: "Solo Oído",
+        studyAudioPromptHint: "Escucha y decodifica · Espacio para revelar",
+        studyAudioPlayBtn: "Escuchar de nuevo",
         studyTabCharsShort: "Caracteres",
         studyTabPronShort: "Pronunciación",
         studyTabDefShort: "Definición",
@@ -140,6 +146,17 @@ const I18N_DICT = {
         studyAllMastered: "¡Todas las tarjetas están conocidas!",
         studyAllMasteredSub: "Todas las tarjetas de este filtro están marcadas como conocidas (✓). Desactiva «Por estudiar» o elige otras lecciones.",
         studyNoLesson: "Prueba seleccionando otras lecciones en la barra superior.",
+        // SRS Dual (v2.0 Phase 1)
+        studyFilterDue: "Pendientes",
+        studyFilterDueTitle: "Estudiar solo tarjetas pendientes según repetición espaciada (SRS)",
+        studyAllDueDone: "¡Todo al día por hoy!",
+        studyAllDueDoneSub: "No tienes tarjetas pendientes en este filtro según tu repetición espaciada. Desactiva «Pendientes» para repasar libremente.",
+        srsRateAgain: "Desconocida",
+        srsRateHesitated: "Repasar",
+        srsRateMastered: "Dominada",
+        srsSkillListening: "Auditiva",
+        srsSkillProduction: "Producción",
+        srsDualSkillHint: "Seguimiento SRS independiente por habilidad",
         // Practice & Exam
         practiceTitle: "Práctica de oraciones",
         examTitle: "Simulación de examen",
@@ -211,6 +228,11 @@ const I18N_DICT = {
         settingsTtsFemale: "Voz femenina",
         settingsTtsMale: "Voz masculina",
         settingsTtsAutoPlay: "Reproducir audio automáticamente en Modo Estudio",
+        settingsBackupTitle: "Respaldo y Contenido (JSON)",
+        settingsBackupSubtitle: "Guarda o restaura tu progreso SRS, etiquetas de rescate y preferencias, o importa paquetes de nuevas lecciones (L10+):",
+        settingsExportBackup: "Exportar progreso",
+        settingsImportBackup: "Importar progreso",
+        settingsImportLessonPack: "Importar lección (L10+)",
         settingsSaveBtn: "Guardar Cambios",
         // Language Switcher
         langSpanish: "Español",
@@ -224,6 +246,10 @@ const I18N_DICT = {
         toastStructureDeleted: "Estructura eliminada",
         toastDataExported: "Datos exportados correctamente",
         toastDataImported: "Datos importados correctamente. Recargando...",
+        toastBackupExported: "Respaldo de progreso exportado (.json)",
+        toastBackupImported: "Respaldo restaurado correctamente. Recargando...",
+        toastLessonPackImported: "Lección {lesson} importada ({words} palabras, {structs} estructuras)",
+        toastLessonPackInvalid: "Archivo de lección inválido: debe incluir 'lesson' y 'words' o 'structures'.",
         toastDataImportInvalid: "Archivo JSON inválido: falta la estructura esperada.",
         toastDataImportError: "Error al leer el archivo.",
         toastSettingsSaved: "Configuración guardada correctamente",
@@ -417,6 +443,7 @@ const I18N_DICT = {
         navPractice: "Live Conversation",
         navLiveConversation: "Live Conversation",
         navExam: "Exam Simulation",
+        navQuickOral: "Quick Response",
         navTools: "Tools",
         navExport: "Print Flashcards",
         navSettings: "Settings",
@@ -432,11 +459,13 @@ const I18N_DICT = {
         newWordBtn: "New Word",
         lessonLabel: "Lesson:",
         categoryLabel: "Category:",
+        filterBooksBtn: "Books",
         filterLessonsBtn: "Lessons",
         filterCategoriesBtn: "Categories",
         filterClearBtn: "Clear",
         filterOptionsBtn: "Options",
         libraryCountSummary: "{count} cards",
+        allBooks: "All",
         allLessons: "All",
         allCategories: "All",
         noCardsFound: "No results found",
@@ -521,6 +550,9 @@ const I18N_DICT = {
         studyTabChars: "View Characters",
         studyTabPron: "View Pronunciation",
         studyTabDef: "View Definition",
+        studyTabAudioShort: "Audio Only",
+        studyAudioPromptHint: "Listen and decode · Space to reveal",
+        studyAudioPlayBtn: "Listen again",
         studyTabCharsShort: "Characters",
         studyTabPronShort: "Pronunciation",
         studyTabDefShort: "Definition",
@@ -535,6 +567,17 @@ const I18N_DICT = {
         studyAllMastered: "All cards marked as known!",
         studyAllMasteredSub: "All cards in this filter are marked as known (✓). Turn off «To study» or select other lessons.",
         studyNoLesson: "Try selecting other lessons in the top bar.",
+        // SRS Dual (v2.0 Phase 1)
+        studyFilterDue: "Due",
+        studyFilterDueTitle: "Study only cards due for review according to spaced repetition (SRS)",
+        studyAllDueDone: "All caught up for today!",
+        studyAllDueDoneSub: "No cards are due in this filter. Turn off «Due» to review freely.",
+        srsRateAgain: "Unknown",
+        srsRateHesitated: "Review",
+        srsRateMastered: "Mastered",
+        srsSkillListening: "Listening",
+        srsSkillProduction: "Production",
+        srsDualSkillHint: "Independent SRS tracking per skill",
         // Practice & Exam
         practiceTitle: "Sentence Practice",
         examTitle: "Exam Simulation",
@@ -606,6 +649,11 @@ const I18N_DICT = {
         settingsTtsFemale: "Female voice",
         settingsTtsMale: "Male voice",
         settingsTtsAutoPlay: "Auto-play audio in Study Mode",
+        settingsBackupTitle: "Backup & Content (JSON)",
+        settingsBackupSubtitle: "Save or restore your SRS progress, rescue flags, and preferences, or import new lesson packs (L10+):",
+        settingsExportBackup: "Export progress",
+        settingsImportBackup: "Import progress",
+        settingsImportLessonPack: "Import lesson (L10+)",
         settingsSaveBtn: "Save Changes",
         // Language Switcher
         langSpanish: "Español",
@@ -619,6 +667,10 @@ const I18N_DICT = {
         toastStructureDeleted: "Structure deleted",
         toastDataExported: "Data exported successfully",
         toastDataImported: "Data imported successfully. Reloading...",
+        toastBackupExported: "Progress backup exported (.json)",
+        toastBackupImported: "Backup restored successfully. Reloading...",
+        toastLessonPackImported: "Lesson {lesson} imported ({words} words, {structs} structures)",
+        toastLessonPackInvalid: "Invalid lesson pack JSON: must include 'lesson' and 'words' or 'structures'.",
         toastDataImportInvalid: "Invalid JSON file: missing expected structure.",
         toastDataImportError: "Error reading file.",
         toastSettingsSaved: "Settings saved successfully",
@@ -954,6 +1006,17 @@ if (typeof window !== 'undefined') {
  * @param {boolean} [short=false]
  * @returns {string}
  */
+const getBookLabel = (bookId) => {
+    const lang = getLanguage();
+    if (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.books && Array.isArray(APP_CONFIG.books.items)) {
+        const found = APP_CONFIG.books.items.find(item => String(item.id) === String(bookId) || Number(item.number) === Number(bookId));
+        if (found) {
+            return found.labels?.[lang] || found.labels?.es || `Libro ${found.number}`;
+        }
+    }
+    return lang === 'en' ? `Book ${bookId}` : `Libro ${bookId}`;
+};
+
 const getLessonLabel = (lessonId, short = false) => {
     const lang = getLanguage();
     if (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons && Array.isArray(APP_CONFIG.lessons.items)) {
@@ -1077,6 +1140,11 @@ const applyI18nToDOM = () => {
         el.textContent = getCategoryLabel(catId, isPlural);
     });
 
+    document.querySelectorAll('[data-book-label]').forEach(el => {
+        const bookId = el.dataset.bookLabel;
+        el.textContent = getBookLabel(bookId);
+    });
+
     document.querySelectorAll('[data-lesson-label]').forEach(el => {
         const lessonId = el.dataset.lessonLabel;
         const isShort = el.dataset.lessonShort === 'true';
@@ -1149,6 +1217,7 @@ const setLanguage = async (newLang) => {
     }
     if (typeof updateExportCount === 'function') updateExportCount();
     if (typeof renderExam === 'function') renderExam();
+    if (typeof renderQuickOralPanel === 'function') renderQuickOralPanel();
 
     if (typeof showToast === 'function' && prevLang !== newLang) {
         showToast(t('toastLangChanged'));
@@ -1165,6 +1234,7 @@ window.I18N = {
     updateCategoryLabels,
     applyI18nToDOM,
     getCategoryLabel,
+    getBookLabel,
     getLessonLabel,
     getWordMeaning,
     getWordNotes,

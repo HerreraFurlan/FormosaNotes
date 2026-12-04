@@ -319,6 +319,135 @@
     };
 
     // --------------------------------------------------
+    // Cache / Server Fetch Helper & Preloading (0ms latency)
+    // --------------------------------------------------
+    const fetchOrGetCachedBlob = async (text, { accent, gender, rate }) => {
+        const cacheKey = `v2|${accent}|${gender}|${rate}|${text}`;
+        try {
+            const cached = await getCachedBlob(cacheKey);
+            if (cached) return cached;
+        } catch (err) {
+            console.warn('TTS cache read error:', err);
+        }
+
+        const canCallServer = typeof window !== 'undefined' && window.location && window.location.protocol !== 'file:';
+        if (!canCallServer) return null;
+
+        try {
+            const res = await fetch('/api/tts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text, accent, gender, rate })
+            });
+            if (res.ok && (res.headers.get('content-type') || '').includes('audio')) {
+                const blob = await res.blob();
+                await putCachedBlob(cacheKey, blob);
+                return blob;
+            }
+        } catch (err) {
+            console.warn('TTS server fetch failed:', err);
+        }
+        return null;
+    };
+
+    const preload = async (rawText, options = {}) => {
+        const text = sanitizeTextForTTS(rawText);
+        if (!text) return false;
+        const accent = options.accent || prefs.accent || 'zh-TW';
+        const gender = options.gender || prefs.gender || 'female';
+        const rate = Number.isFinite(Number(options.rate)) ? Number(options.rate) : 1.0;
+        const blob = await fetchOrGetCachedBlob(text, { accent, gender, rate });
+        return Boolean(blob);
+    };
+
+    const preloadSequence = async (turns = [], options = {}) => {
+        if (!Array.isArray(turns) || turns.length === 0) return true;
+        const defaultAccent = options.accent || prefs.accent || 'zh-TW';
+        const defaultRate = Number.isFinite(Number(options.rate)) ? Number(options.rate) : 1.0;
+        await Promise.allSettled(
+            turns.map(t => preload(t?.text || t?.texto || '', {
+                accent: t?.accent || defaultAccent,
+                gender: t?.gender || t?.genero || 'female',
+                rate: Number.isFinite(Number(t?.rate)) ? Number(t.rate) : defaultRate
+            }))
+        );
+        return true;
+    };
+
+    const delayMs = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+    const speakSequence = async (turns = [], options = {}) => {
+        const validTurns = (turns || [])
+            .map(t => ({
+                text: sanitizeTextForTTS(t?.text || t?.texto || ''),
+                accent: t?.accent || options.accent || prefs.accent || 'zh-TW',
+                gender: (t?.gender || t?.genero) === 'male' ? 'male' : 'female',
+                rate: Number.isFinite(Number(t?.rate)) ? Number(t.rate) : (Number.isFinite(Number(options.rate)) ? Number(options.rate) : 1.0)
+            }))
+            .filter(t => t.text.length > 0);
+
+        if (validTurns.length === 0) return false;
+
+        stop();
+        const reqId = requestCounter;
+        const buttonEl = options.buttonEl || null;
+        const pauseMs = Number.isFinite(Number(options.pauseMs)) ? Number(options.pauseMs) : 340;
+
+        if (buttonEl) {
+            activeButtonEl = buttonEl;
+            buttonEl.classList.add('is-loading');
+        }
+
+        try {
+            // Ensure all blobs are fetched/cached before starting so turn transitions are seamless
+            const blobs = await Promise.all(
+                validTurns.map(t => fetchOrGetCachedBlob(t.text, { accent: t.accent, gender: t.gender, rate: t.rate }))
+            );
+
+            if (reqId !== requestCounter) return false;
+
+            if (buttonEl) {
+                buttonEl.classList.remove('is-loading');
+                buttonEl.classList.add('is-speaking');
+            }
+
+            for (let i = 0; i < validTurns.length; i++) {
+                if (reqId !== requestCounter) return false;
+                const turn = validTurns[i];
+                const blob = blobs[i];
+
+                if (typeof options.onTurnStart === 'function') {
+                    options.onTurnStart(i, turn);
+                }
+
+                if (blob) {
+                    await playBlob(blob, reqId, null);
+                } else {
+                    await speakWithWebSpeech(turn.text, { accent: turn.accent, rate: turn.rate, buttonEl: null, reqId });
+                }
+
+                if (reqId !== requestCounter) return false;
+                if (i < validTurns.length - 1 && pauseMs > 0) {
+                    await delayMs(pauseMs);
+                }
+            }
+
+            if (reqId === requestCounter && activeButtonEl === buttonEl) {
+                clearActiveButtonState();
+            }
+            if (typeof options.onEnd === 'function') {
+                options.onEnd(true);
+            }
+            return true;
+        } catch (err) {
+            console.warn('TTS sequence playback error:', err);
+            if (activeButtonEl === buttonEl) clearActiveButtonState();
+            if (typeof options.onEnd === 'function') options.onEnd(false);
+            return false;
+        }
+    };
+
+    // --------------------------------------------------
     // Main Speak Entrypoint
     // --------------------------------------------------
     const speak = async (rawText, options = {}) => {
@@ -439,6 +568,9 @@
 
     window.AppTTS = {
         speak,
+        speakSequence,
+        preload,
+        preloadSequence,
         stop,
         getPrefs,
         savePrefs,

@@ -7,6 +7,87 @@
  */
 
 const DB_KEY = 'appchino_db';
+const CUSTOM_PACKS_STORAGE_KEY = 'appchino_custom_packs_v1';
+
+const loadCustomPacks = () => {
+    try {
+        const raw = localStorage.getItem(CUSTOM_PACKS_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+};
+
+const saveCustomPacks = (packs) => {
+    try {
+        localStorage.setItem(CUSTOM_PACKS_STORAGE_KEY, JSON.stringify(Array.isArray(packs) ? packs : []));
+    } catch (e) {
+        console.warn('Could not save custom lesson packs:', e);
+    }
+};
+
+const mergeCustomPacksIntoDB = (data, lang = 'es') => {
+    const packs = loadCustomPacks();
+    if (!data || packs.length === 0) return data;
+
+    const allCollections = getStorageCollections();
+    const existingWordIds = new Set();
+    allCollections.forEach(col => {
+        if (Array.isArray(data[col])) {
+            data[col].forEach(w => { if (w && w.id) existingWordIds.add(w.id); });
+        }
+    });
+
+    if (!Array.isArray(data.estructuras)) data.estructuras = [];
+    const existingStructIds = new Set(data.estructuras.map(s => s && s.id).filter(Boolean));
+
+    packs.forEach(pack => {
+        const book = Number(pack.book) || 1;
+        const lessonNum = Number(pack.lesson);
+        const lessonVal = book > 1 ? `B${book}L${lessonNum}` : lessonNum;
+
+        if (Array.isArray(pack.words)) {
+            pack.words.forEach(rawW => {
+                if (!rawW || !rawW.tradicional) return;
+                const word = JSON.parse(JSON.stringify(rawW));
+                word.id = word.id || `pack_${book}_${lessonNum}_${word.tradicional}`;
+                if (existingWordIds.has(word.id)) return;
+                word.categoria = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.normalizeCategoryId)
+                    ? APP_CONFIG.normalizeCategoryId(word.categoria)
+                    : (word.categoria || 'N');
+                word.posSymbol = word.posSymbol || word.categoria;
+                if (word.leccion === undefined) word.leccion = lessonVal;
+                word.libro = book;
+                if (book > 1) word.book = book;
+                if (lang === 'en' && word.english && !word.espanol) {
+                    word.espanol = word.english;
+                }
+                const targetCol = getCategoryKey(word.categoria);
+                if (!Array.isArray(data[targetCol])) data[targetCol] = [];
+                data[targetCol].push(word);
+                existingWordIds.add(word.id);
+            });
+        }
+
+        if (Array.isArray(pack.structures)) {
+            pack.structures.forEach(rawS => {
+                if (!rawS || !rawS.nombre) return;
+                const st = JSON.parse(JSON.stringify(rawS));
+                st.id = st.id || `pack_st_${book}_${lessonNum}_${st.nombre.slice(0, 12)}`;
+                if (existingStructIds.has(st.id)) return;
+                if (st.leccion === undefined) st.leccion = lessonVal;
+                st.libro = book;
+                if (book > 1) st.book = book;
+                data.estructuras.push(st);
+                existingStructIds.add(st.id);
+            });
+        }
+    });
+
+    return data;
+};
 
 // Caché en memoria por clave de base de datos para evitar JSON.parse masivos (O(N²))
 const memoryDBCache = {};
@@ -283,9 +364,11 @@ const sanitizeAndMigrateData = (data, seedSource) => {
                         delete w.ejemplos_en;
                         if (seedWord.leccion !== undefined) {
                             w.leccion = seedWord.leccion;
+                            w.libro = seedWord.libro || 1;
                         } else if (seedById) {
                             // La semilla es la fuente de verdad: si se le quitó la lección, también se quita aquí
                             delete w.leccion;
+                            delete w.libro;
                         }
                     } else if (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.normalizeCategoryId === 'function') {
                         w.categoria = APP_CONFIG.normalizeCategoryId(w.categoria);
@@ -337,7 +420,23 @@ const sanitizeAndMigrateData = (data, seedSource) => {
         }
     }
 
+    // 9. Merge any user-imported lesson packs (L10–L15, Book 2, etc.)
+    const activeLang = (typeof window !== 'undefined' && window.I18N && window.I18N.getLanguage)
+        ? window.I18N.getLanguage()
+        : (localStorage.getItem('appchino_lang') === 'en' ? 'en' : 'es');
+    mergeCustomPacksIntoDB(data, activeLang);
+
     return data;
+};
+
+const syncConfigLessonsWithDB = (data) => {
+    if (typeof APP_CONFIG === 'undefined' || typeof APP_CONFIG.syncLessonsFromData !== 'function' || !data) return;
+    const collections = getStorageCollections();
+    const allWords = [];
+    collections.forEach(col => {
+        if (Array.isArray(data[col])) allWords.push(...data[col]);
+    });
+    APP_CONFIG.syncLessonsFromData(allWords, data.estructuras || [], loadCustomPacks());
 };
 
 /**
@@ -362,15 +461,19 @@ const loadDB = () => {
         try {
             const data = JSON.parse(raw);
             const hasSeedLoaded = seed && Object.keys(seed).length > 0;
-            const hasL9 = Array.isArray(data.estructuras) && data.estructuras.some(s => Number(s.leccion) === 9);
-            if (hasSeedLoaded && (!data.meta || data.meta.migratedWordsVersion !== targetDataVersion || !data.clasificadores || data.clasificadores.length === 0 || !hasL9)) {
+            if (hasSeedLoaded && (!data.meta || data.meta.migratedWordsVersion !== targetDataVersion || !data.clasificadores || data.clasificadores.length === 0)) {
                 sanitizeAndMigrateData(data, seed);
                 data.meta = data.meta || {};
                 data.meta.migratedWordsVersion = targetDataVersion;
                 saveDB(data);
             } else if (hasSeedLoaded) {
+                const activeLang = (typeof window !== 'undefined' && window.I18N && window.I18N.getLanguage)
+                    ? window.I18N.getLanguage()
+                    : (localStorage.getItem('appchino_lang') === 'en' ? 'en' : 'es');
+                mergeCustomPacksIntoDB(data, activeLang);
                 memoryDBCache[key] = data;
             }
+            syncConfigLessonsWithDB(data);
             return data;
         } catch (e) {
             console.error('Error parsing DB:', e);
@@ -384,7 +487,12 @@ const loadDB = () => {
 
     // First visit with pre-normalized seed ready — skip heavy migration loop
     const seeded = { ...seed, meta: { version: targetDataVersion, migratedWordsVersion: targetDataVersion } };
+    const activeLang = (typeof window !== 'undefined' && window.I18N && window.I18N.getLanguage)
+        ? window.I18N.getLanguage()
+        : (localStorage.getItem('appchino_lang') === 'en' ? 'en' : 'es');
+    mergeCustomPacksIntoDB(seeded, activeLang);
     saveDB(seeded);
+    syncConfigLessonsWithDB(seeded);
     return seeded;
 };
 
@@ -635,3 +743,62 @@ const importData = (jsonString) => {
         return false;
     }
 };
+
+/**
+ * Imports a lesson pack JSON (e.g. Lesson 10–15 or Book 2) into custom packs and active DB.
+ * Expected shape: { book?: number, lesson: number, label?: { es, en }, words?: [], structures?: [], chunks?: [] }
+ * @param {string} jsonString
+ * @returns {{ ok: boolean, lessonId?: string, wordsAdded?: number, structuresAdded?: number, error?: string }}
+ */
+const importLessonPack = (jsonString) => {
+    try {
+        const pack = JSON.parse(jsonString);
+        if (!pack || typeof pack !== 'object' || pack.lesson === undefined || pack.lesson === null) {
+            return { ok: false, error: 'missing_lesson' };
+        }
+        const words = Array.isArray(pack.words) ? pack.words : [];
+        const structures = Array.isArray(pack.structures) ? pack.structures : [];
+        if (words.length === 0 && structures.length === 0) {
+            return { ok: false, error: 'empty_pack' };
+        }
+
+        const book = Number(pack.book) || 1;
+        const lessonNum = Number(pack.lesson);
+        const normalizedPack = {
+            book,
+            lesson: lessonNum,
+            label: pack.label || pack.labels || null,
+            words,
+            structures,
+            chunks: Array.isArray(pack.chunks) ? pack.chunks : [],
+            importedAt: new Date().toISOString()
+        };
+
+        const existingPacks = loadCustomPacks().filter(
+            p => !(Number(p.book || 1) === book && Number(p.lesson) === lessonNum)
+        );
+        existingPacks.push(normalizedPack);
+        saveCustomPacks(existingPacks);
+
+        invalidateStorageCache();
+        const db = loadDB();
+        saveDB(db);
+        syncConfigLessonsWithDB(db);
+
+        const lessonId = book > 1 ? `B${book}L${lessonNum}` : String(lessonNum);
+        return {
+            ok: true,
+            lessonId,
+            wordsAdded: words.length,
+            structuresAdded: structures.length
+        };
+    } catch (e) {
+        console.error('Error importing lesson pack:', e);
+        return { ok: false, error: 'parse_error' };
+    }
+};
+
+if (typeof window !== 'undefined') {
+    window.loadCustomPacks = loadCustomPacks;
+    window.importLessonPack = importLessonPack;
+}
