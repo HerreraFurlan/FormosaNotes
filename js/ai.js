@@ -1628,7 +1628,214 @@ Campos:
     return parsed;
 };
 
+/**
+ * 7. CONVERSACIÓN RÁPIDA ALEATORIA (Gemini Live API + Fallback Turn-by-Turn)
+ * Construye un systemInstruction compacto (~30 palabras foco + ~35 soporte) para mantener
+ * una charla natural y breve en Chino Tradicional de Taiwán sin romper el personaje.
+ */
+const buildConversationSystemPrompt = ({
+    scenario = {},
+    focusWords = [],
+    supportWords = [],
+    focusStructures = [],
+    selectedLessons = []
+} = {}) => {
+    const isEn = isAILangEnglish();
+    const sampledFocus = sampleWordsWithPosDiversity(focusWords, 30);
+    const sampledSupport = sampleWordsWithPosDiversity(supportWords, 35);
+    const { focusVocabLine, supportVocabLine } = buildCompactVocabularyContext(sampledFocus, sampledSupport);
+    const { focusStructsBlock } = buildCompactStructuresContext(focusStructures.slice(0, 8), []);
+
+    const title = isEn ? (scenario.titleEn || scenario.titleEs || 'Everyday chat in Taiwan') : (scenario.titleEs || 'Charla cotidiana en Taiwán');
+    const role = isEn ? (scenario.aiRoleEn || scenario.aiRoleEs || 'Friendly local in Taiwan') : (scenario.aiRoleEs || 'Amigo local en Taiwán');
+    const goal = isEn ? (scenario.goalEn || scenario.goalEs || 'Have a quick natural exchange.') : (scenario.goalEs || 'Mantener una charla breve y natural.');
+
+    return `You are roleplaying a quick, natural spoken conversation in Taiwanese Traditional Mandarin (繁體中文 - Taiwan).
+SCENARIO: ${title}
+YOUR ROLE: ${role}
+GOAL: ${goal}
+STUDENT LEVEL: Lessons ${selectedLessons.join(', ') || 'All'}.
+
+STRICT CONVERSATION RULES:
+1. Speak ONLY in Taiwanese Traditional Mandarin (繁體中文, Taiwan phrasing like 捷運, 便利商店, 塊, 禮拜). Never switch to Spanish/English and never output Pinyin.
+2. Keep EVERY reply super short and spoken: 1 to 2 natural sentences (8 to 24 characters max), ending with a gentle follow-up question to keep the flow alive.
+3. Stay 100% in character. Do NOT stop to lecture grammar during the conversation; if the user makes a small slip, respond naturally and keep talking.
+4. Prefer words and patterns from the student's lessons below so it stays comprehensible:
+[FOCUS]: ${focusVocabLine}
+[SUPPORT]: ${supportVocabLine}
+[PATTERNS]:
+${focusStructsBlock}`;
+};
+
+/**
+ * Turno individual de conversación rápida (Fallback Turn-by-Turn con gemini-3.5-flash-lite).
+ * Usa ventana deslizante (últimos 6 turnos) y devuelve { reply, hint, done }.
+ */
+const continueQuickConversationTurn = async ({
+    scenario = {},
+    focusWords = [],
+    supportWords = [],
+    focusStructures = [],
+    selectedLessons = [],
+    history = [],
+    maxTurns = 4
+} = {}) => {
+    const isEn = isAILangEnglish();
+    const langName = getAILangName();
+    const sysPrompt = buildConversationSystemPrompt({
+        scenario,
+        focusWords,
+        supportWords,
+        focusStructures,
+        selectedLessons
+    });
+
+    const userTurnsDone = history.filter(m => m.role === 'user').length;
+    const isOpening = history.length === 0;
+    const shouldClose = userTurnsDone >= maxTurns;
+
+    const recentTranscript = history
+        .slice(-6)
+        .map(m => `${m.role === 'ai' ? 'AI' : 'USER'}: ${m.text}`)
+        .join('\n');
+
+    const turnInstruction = isOpening
+        ? `Start the conversation in character with 1 friendly greeting + 1 short opening question (10–22 Traditional Chinese chars). Set "done": false.`
+        : shouldClose
+            ? `This is the FINAL turn. Respond warmly to USER's last line and say a brief natural goodbye (10–22 Traditional Chinese chars). Set "done": true.`
+            : `Continue naturally in character (turn ${userTurnsDone}/${maxTurns}). Reply in 1–2 short spoken sentences (10–24 Traditional Chinese chars) with a natural follow-up. Set "done": false.`;
+
+    const prompt = `${turnInstruction}
+Also provide "hint": 1 very short reply idea in ${langName} (max 8 words, no double quotes) to help the student if they get stuck (empty string if "done": true).
+${recentTranscript ? `\nRECENT CHAT:\n${recentTranscript}` : ''}`;
+
+    const body = {
+        systemInstruction: { parts: [{ text: sysPrompt }] },
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+                type: "OBJECT",
+                properties: {
+                    reply: { type: "STRING" },
+                    hint: { type: "STRING" },
+                    done: { type: "BOOLEAN" }
+                },
+                required: ["reply", "hint", "done"]
+            },
+            thinkingConfig: { thinkingLevel: 'LOW', thinkingBudget: 0 },
+            temperature: 0.45,
+            maxOutputTokens: 320
+        }
+    };
+
+    const raw = await callGeminiAPI(body);
+    const parsed = safeParseJSON(raw);
+    if (!parsed || typeof parsed.reply !== 'string' || !parsed.reply.trim()) {
+        throw new Error(isEn ? 'Could not continue conversation.' : 'No se pudo continuar la conversación.');
+    }
+    return {
+        reply: parsed.reply.trim(),
+        hint: String(parsed.hint || '').trim(),
+        done: Boolean(parsed.done) || shouldClose
+    };
+};
+
+/**
+ * Evaluación única y compacta al finalizar la conversación (Live API o Turn-by-Turn).
+ * Pre-filtra en local si el usuario no dijo nada (0 tokens).
+ */
+const evaluateQuickConversation = async ({
+    scenario = {},
+    transcript = []
+} = {}) => {
+    const isEn = isAILangEnglish();
+    const langName = getAILangName();
+
+    const userLines = transcript.filter(m => m.role === 'user' && (m.text || '').trim());
+    if (userLines.length === 0) {
+        return {
+            veredicto: 'ajustar',
+            resumen: isEn
+                ? 'No spoken or typed responses were captured during this chat. Try again and say at least one short sentence!'
+                : 'No se registraron respuestas durante la charla. ¡Intenta nuevamente y di al menos una oración corta!',
+            mejoras: []
+        };
+    }
+
+    const compactChat = transcript
+        .slice(-14)
+        .map(m => `${m.role === 'ai' ? 'AI' : 'USER'}: ${m.text}`)
+        .join('\n');
+
+    const title = isEn ? (scenario.titleEn || scenario.titleEs || '') : (scenario.titleEs || '');
+    const prompt = isEn
+        ? `Review this quick Taiwanese Mandarin roleplay conversation ("${title}").
+Prioritize COMMUNICATIVE FLUENCY and natural Taiwanese phrasing. Keep feedback concise and encouraging in English (no double quotes inside JSON strings).
+TRANSCRIPT:
+${compactChat}
+
+Return:
+- "veredicto": "natural" | "comprensible" | "ajustar"
+- "resumen": 1-2 short encouraging sentences in English.
+- "mejoras": 0 to 2 concrete improvements from USER's lines (each with "dijiste", "natural" in Traditional Chinese, and "nota" in 1 short sentence).`
+        : `Evalúa esta conversación rápida en Mandarín Tradicional de Taiwán ("${title}").
+Prioriza la FLUIDEZ COMUNICATIVA y la naturalidad en Taiwán. Redacta todo en ${langName} de forma breve y motivadora (sin comillas dobles dentro de JSON).
+TRANSCRIPCIÓN:
+${compactChat}
+
+Devuelve:
+- "veredicto": "natural" | "comprensible" | "ajustar"
+- "resumen": 1-2 oraciones breves y motivadoras en ${langName}.
+- "mejoras": de 0 a 2 mejoras concretas sobre lo que dijo USER (cada una con "dijiste", "natural" en chino tradicional, y "nota" en 1 oración corta).`;
+
+    const body = {
+        systemInstruction: buildTaiwanSystemInstruction(isEn ? 'en' : 'es'),
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+                type: "OBJECT",
+                properties: {
+                    veredicto: { type: "STRING" },
+                    resumen: { type: "STRING" },
+                    mejoras: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                dijiste: { type: "STRING" },
+                                natural: { type: "STRING" },
+                                nota: { type: "STRING" }
+                            },
+                            required: ["dijiste", "natural", "nota"]
+                        }
+                    }
+                },
+                required: ["veredicto", "resumen", "mejoras"]
+            },
+            thinkingConfig: { thinkingLevel: 'LOW', thinkingBudget: 0 },
+            temperature: 0.2,
+            maxOutputTokens: 768
+        }
+    };
+
+    const raw = await callGeminiAPI(body);
+    const parsed = safeParseJSON(raw);
+    if (!parsed || !parsed.veredicto) {
+        throw new Error(isEn ? 'Could not summarize conversation.' : 'No se pudo generar el resumen.');
+    }
+    return {
+        veredicto: parsed.veredicto,
+        resumen: String(parsed.resumen || '').trim(),
+        mejoras: Array.isArray(parsed.mejoras) ? parsed.mejoras.slice(0, 2) : []
+    };
+};
+
 if (typeof window !== 'undefined') {
     window.generateQuickOralPrompt = generateQuickOralPrompt;
     window.evaluateQuickOralResponse = evaluateQuickOralResponse;
+    window.buildConversationSystemPrompt = buildConversationSystemPrompt;
+    window.continueQuickConversationTurn = continueQuickConversationTurn;
+    window.evaluateQuickConversation = evaluateQuickConversation;
 }
