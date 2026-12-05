@@ -12,28 +12,49 @@
  */
 
 (() => {
+    const tOral = (key, params) => (typeof I18N !== 'undefined' && I18N.t) ? I18N.t('oral.' + key, params) : key;
+
     const CONVERSATION_SCENARIOS = [
-        { id: 'tea_shop', minLesson: 1, titleEs: 'En una tienda de té en Taipéi', titleEn: 'At a Taipei Tea Shop', aiRoleEs: 'Empleado amable de una tienda de bebidas', aiRoleEn: 'Friendly tea shop staff', goalEs: 'Ayudar al cliente a pedir una bebida.', goalEn: 'Help the customer order a drink.' },
-        { id: 'first_meet', minLesson: 1, titleEs: 'Conociendo a un compañero nuevo', titleEn: 'Meeting a New Classmate', aiRoleEs: 'Estudiante taiwanés en tu misma clase', aiRoleEn: 'Taiwanese classmate', goalEs: 'Presentarse y preguntar de dónde es y qué estudia.', goalEn: 'Introduce each other and ask about background.' },
-        { id: 'coffee_break', minLesson: 1, titleEs: 'Pausa para café en la universidad', titleEn: 'Coffee Break on Campus', aiRoleEs: 'Amigo de la universidad', aiRoleEn: 'University friend', goalEs: 'Charlar brevemente sobre qué tomar y cómo va el día.', goalEn: 'Chat briefly about drinks and how the day is going.' },
-        { id: 'family_chat', minLesson: 2, titleEs: 'Hablando de la familia', titleEn: 'Talking About Family', aiRoleEs: 'Amigo curioso de Taiwán', aiRoleEn: 'Curious Taiwanese friend', goalEs: 'Conversar sobre cuántos son en la familia y qué hacen.', goalEn: 'Chat about family members.' },
-        { id: 'photo_album', minLesson: 2, titleEs: 'Viendo una foto en el celular', titleEn: 'Looking at a Phone Photo', aiRoleEs: 'Compañero mirando tus fotos', aiRoleEn: 'Classmate looking at your photos', goalEs: 'Preguntar quiénes aparecen en la foto y qué les gusta hacer.', goalEn: 'Ask who is in the photo and what they like.' },
-        { id: 'weekend_plans', minLesson: 3, titleEs: 'Planes para el fin de semana', titleEn: 'Weekend Plans', aiRoleEs: 'Amigo que te invita a salir', aiRoleEn: 'Friend inviting you out', goalEs: 'Acordar qué actividad hacer este fin de semana.', goalEn: 'Decide what to do this weekend.' },
-        { id: 'hobby_talk', minLesson: 3, titleEs: 'Pasatiempos y tiempo libre', titleEn: 'Hobbies & Free Time', aiRoleEs: 'Compañero de intercambio de idiomas', aiRoleEn: 'Language exchange partner', goalEs: 'Descubrir qué les gusta hacer después de clase.', goalEn: 'Discover hobbies after class.' },
-        { id: 'night_market', minLesson: 4, titleEs: 'En el mercado nocturno', titleEn: 'At the Night Market', aiRoleEs: 'Amigo paseando contigo por el mercado nocturno', aiRoleEn: 'Friend strolling through a night market', goalEs: 'Decidir qué comida o bebida comprar.', goalEn: 'Decide what food or drink to buy.' },
-        { id: 'seven_eleven', minLesson: 4, titleEs: 'Comprando en un 7-Eleven', titleEn: 'Shopping at 7-Eleven', aiRoleEs: 'Cajero de tienda de conveniencia en Taiwán', aiRoleEn: 'Convenience store cashier in Taiwan', goalEs: 'Atender una compra rápida y preguntar si necesita bolsa o recibo.', goalEn: 'Handle a quick purchase.' },
-        { id: 'restaurant_order', minLesson: 5, titleEs: 'Almorzando en un restaurante local', titleEn: 'Lunch at a Local Restaurant', aiRoleEs: 'Mesero de un restaurante de fideos en Taiwán', aiRoleEn: 'Server at a Taiwanese noodle shop', goalEs: 'Tomar el pedido de comida y bebida.', goalEn: 'Take a food and drink order.' },
-        { id: 'spicy_food', minLesson: 5, titleEs: 'Recomendando comida de Taiwán', titleEn: 'Recommending Taiwanese Food', aiRoleEs: 'Amigo taiwanés recomendando platos', aiRoleEn: 'Taiwanese friend recommending dishes', goalEs: 'Preguntar gustos de comida y recomendar un plato.', goalEn: 'Ask about food preferences and recommend a dish.' },
-        { id: 'directions_mrt', minLesson: 6, titleEs: 'Buscando la estación de MRT', titleEn: 'Finding the MRT Station', aiRoleEs: 'Transeúnte amable en Taipéi', aiRoleEn: 'Helpful passerby in Taipei', goalEs: 'Dar indicaciones sencillas para llegar a la estación.', goalEn: 'Give simple directions to the station.' },
-        { id: 'meeting_time', minLesson: 6, titleEs: 'Quedando a una hora para estudiar', titleEn: 'Setting a Time to Study', aiRoleEs: 'Compañero organizando una sesión de estudio', aiRoleEn: 'Classmate planning a study session', goalEs: 'Acordar hora y lugar para verse mañana.', goalEn: 'Agree on time and place to meet tomorrow.' },
-        { id: 'daily_routine', minLesson: 7, titleEs: 'Rutina de clases y horarios', titleEn: 'Class Schedule & Routine', aiRoleEs: 'Amigo preguntando por tu horario', aiRoleEn: 'Friend asking about your schedule', goalEs: 'Hablar de a qué hora te levantas y cuándo tienes clase.', goalEn: 'Chat about wake-up time and class schedule.' },
-        { id: 'late_friend', minLesson: 7, titleEs: 'Esperando a un amigo', titleEn: 'Waiting for a Friend', aiRoleEs: 'Amigo que acaba de llegar tarde', aiRoleEn: 'Friend who just arrived late', goalEs: 'Disculparse y decidir a dónde ir ahora.', goalEn: 'Apologize and decide where to go next.' },
-        { id: 'travel_hsr', minLesson: 8, titleEs: 'Viajando en tren de alta velocidad', titleEn: 'Taking the High-Speed Rail', aiRoleEs: 'Amigo planeando un viaje a Tainan o Kaohsiung', aiRoleEn: 'Friend planning a trip south', goalEs: 'Elegir transporte (高鐵/火車) y qué visitar.', goalEn: 'Choose transport and places to visit.' },
-        { id: 'commute_taipei', minLesson: 8, titleEs: 'Cómo llegar a la escuela', titleEn: 'Commuting to School', aiRoleEs: 'Compañero hablando del transporte diario', aiRoleEn: 'Classmate chatting about daily commute', goalEs: 'Comparar MRT, autobús o caminar y cuánto tarda.', goalEn: 'Compare MRT, bus, or walking and travel time.' },
-        { id: 'weather_trip', minLesson: 9, titleEs: 'Clima y planes al aire libre', titleEn: 'Weather & Outdoor Plans', aiRoleEs: 'Amigo revisando el clima antes de salir', aiRoleEn: 'Friend checking weather before going out', goalEs: 'Comentar el clima y decidir si ir al parque o a un café.', goalEn: 'Discuss the weather and adjust plans.' },
-        { id: 'taiwan_seasons', minLesson: 9, titleEs: 'Verano e invierno en Taiwán', titleEn: 'Summer & Winter in Taiwan', aiRoleEs: 'Amigo local charlando sobre el clima', aiRoleEn: 'Local friend chatting about seasons', goalEs: 'Comparar el clima de Taiwán con el de tu país.', goalEn: 'Compare Taiwan weather with your home country.' },
-        { id: 'gift_shopping', minLesson: 4, titleEs: 'Comprando un recuerdo', titleEn: 'Buying a Souvenir', aiRoleEs: 'Vendedor en una tienda de regalos en Taiwán', aiRoleEn: 'Gift shop clerk in Taiwan', goalEs: 'Ayudar a elegir un regalo y hablar del precio.', goalEn: 'Help choose a gift and discuss price.' }
+        { id: 'tea_shop', minLesson: 1 },
+        { id: 'first_meet', minLesson: 1 },
+        { id: 'coffee_break', minLesson: 1 },
+        { id: 'family_chat', minLesson: 2 },
+        { id: 'photo_album', minLesson: 2 },
+        { id: 'weekend_plans', minLesson: 3 },
+        { id: 'hobby_talk', minLesson: 3 },
+        { id: 'night_market', minLesson: 4 },
+        { id: 'seven_eleven', minLesson: 4 },
+        { id: 'restaurant_order', minLesson: 5 },
+        { id: 'spicy_food', minLesson: 5 },
+        { id: 'directions_mrt', minLesson: 6 },
+        { id: 'meeting_time', minLesson: 6 },
+        { id: 'daily_routine', minLesson: 7 },
+        { id: 'late_friend', minLesson: 7 },
+        { id: 'travel_hsr', minLesson: 8 },
+        { id: 'commute_taipei', minLesson: 8 },
+        { id: 'weather_trip', minLesson: 9 },
+        { id: 'taiwan_seasons', minLesson: 9 },
+        { id: 'gift_shopping', minLesson: 4 }
     ];
+
+    const localizeScenario = (s) => {
+        if (!s) return null;
+        const title = tOral(`scenarios.${s.id}.title`);
+        const aiRole = tOral(`scenarios.${s.id}.aiRole`);
+        const goal = tOral(`scenarios.${s.id}.goal`);
+        return {
+            ...s,
+            title,
+            aiRole,
+            goal,
+            titleEs: title,
+            titleEn: title,
+            aiRoleEs: aiRole,
+            aiRoleEn: aiRole,
+            goalEs: goal,
+            goalEn: goal
+        };
+    };
 
     let convBooks = ['todos'];
     let convLessons = ['todas'];
@@ -282,7 +303,7 @@
         const chosen = candidates[Math.floor(Math.random() * candidates.length)];
         convRecentScenarioIds.push(chosen.id);
         if (convRecentScenarioIds.length > 8) convRecentScenarioIds.shift();
-        return chosen;
+        return localizeScenario(chosen);
     };
 
     const pushTranscriptLine = (role, text) => {
@@ -549,7 +570,6 @@
     };
 
     const startLiveConversation = async (pools, scenario, runId) => {
-        const isEn = (window.I18N && window.I18N.getLanguage) ? window.I18N.getLanguage() === 'en' : false;
         const dur = getDurationConfig();
         const authInfo = await requestLiveToken();
         if (runId !== convRunId) return;
@@ -599,7 +619,7 @@
         convState.status = 'active';
         convState.remainingSec = dur.seconds;
         convState.isMuted = false;
-        convState.liveStatusText = isEn ? 'Live voice active' : 'Voz en vivo activa';
+        convState.liveStatusText = tOral('liveVoiceActive');
         renderQuickOralPanel();
 
         // Pedir a la IA que salude primero en personaje
@@ -638,7 +658,6 @@
     // Motor 2 (Fallback automático o elección manual): Turnos Rápidos
     // ---------------------------------------------------------
     const runNextTurnBasedReply = async (pools, runId) => {
-        const isEn = (window.I18N && window.I18N.getLanguage) ? window.I18N.getLanguage() === 'en' : false;
         convState.userThinking = true;
         renderQuickOralPanel();
 
@@ -678,7 +697,7 @@
             convState.aiSpeaking = false;
             renderQuickOralPanel();
             if (typeof showToast === 'function') {
-                showToast(isEn ? 'Could not get reply, try again.' : 'No se pudo obtener respuesta, intenta nuevamente.', 'error');
+                showToast(tOral('errorGetReply'), 'error');
             }
         }
     };
@@ -698,7 +717,6 @@
     // Ciclo de vida: Iniciar, Enviar turno (fallback) y Finalizar
     // ---------------------------------------------------------
     const startNewConversation = async ({ forceTurns = false } = {}) => {
-        const isEn = (window.I18N && window.I18N.getLanguage) ? window.I18N.getLanguage() === 'en' : false;
         stopQuickOralTimersAndAudio();
 
         const runId = convRunId;
@@ -737,19 +755,13 @@
             console.warn('Fallback automático de Gemini Live a Modo Turnos:', liveErr.message);
             cleanupLiveResources();
             if (typeof showToast === 'function') {
-                showToast(
-                    isEn
-                        ? 'Live voice unavailable — switched to quick turn mode.'
-                        : 'Voz en vivo no disponible — usando modo de turnos rápidos.',
-                    'info'
-                );
+                showToast(tOral('liveUnavailableFallback'), 'info');
             }
             await startTurnBasedConversation(pools, scenario, runId);
         }
     };
 
     const submitTurnUserMessage = async (textOverride) => {
-        const isEn = (window.I18N && window.I18N.getLanguage) ? window.I18N.getLanguage() === 'en' : false;
         const inputEl = document.getElementById('conv-text-input');
         const msg = String(textOverride !== undefined ? textOverride : (inputEl ? inputEl.value : '')).trim();
         if (!msg) return;
@@ -765,7 +777,6 @@
     };
 
     const finishConversation = async () => {
-        const isEn = (window.I18N && window.I18N.getLanguage) ? window.I18N.getLanguage() === 'en' : false;
         const runId = convRunId;
 
         flushLivePendingTranscripts();
@@ -790,7 +801,7 @@
             console.error('Error evaluando conversación:', err);
             convState.evaluation = {
                 veredicto: 'comprensible',
-                resumen: isEn ? 'Conversation completed.' : 'Conversación finalizada.',
+                resumen: tOral('conversationCompleted'),
                 mejoras: []
             };
             convState.status = 'summary';
@@ -805,24 +816,22 @@
         const orb = document.getElementById('conv-live-orb');
         const statusEl = document.getElementById('conv-live-state-label');
         if (!orb || !statusEl) return;
-        const isEn = (window.I18N && window.I18N.getLanguage) ? window.I18N.getLanguage() === 'en' : false;
         orb.classList.toggle('is-speaking', convState.aiSpeaking);
         orb.classList.toggle('is-muted', convState.isMuted);
         if (convState.aiSpeaking) {
-            statusEl.textContent = isEn ? 'Speaking...' : 'Hablando...';
+            statusEl.textContent = tOral('statusSpeaking');
         } else if (convState.isMuted) {
-            statusEl.textContent = isEn ? 'Microphone muted' : 'Micrófono silenciado';
+            statusEl.textContent = tOral('statusMicMuted');
         } else {
-            statusEl.textContent = isEn ? 'Listening — speak naturally' : 'Escuchando — habla con naturalidad';
+            statusEl.textContent = tOral('statusListeningNatural');
         }
     };
 
     const updateTranscriptBoxDOM = () => {
         const box = document.getElementById('conv-transcript-list');
         if (!box) return;
-        const isEn = (window.I18N && window.I18N.getLanguage) ? window.I18N.getLanguage() === 'en' : false;
         if (convState.transcript.length === 0) {
-            box.innerHTML = `<div class="conv-transcript-empty">${isEn ? 'Transcript will appear here...' : 'La transcripción aparecerá aquí...'}</div>`;
+            box.innerHTML = `<div class="conv-transcript-empty">${tOral('transcriptPlaceholder')}</div>`;
             return;
         }
         box.innerHTML = convState.transcript.map(m => `
@@ -839,7 +848,6 @@
     const renderQuickOralPanel = () => {
         const panel = document.getElementById('quick-oral-container');
         if (!panel) return;
-        const isEn = (window.I18N && window.I18N.getLanguage) ? window.I18N.getLanguage() === 'en' : false;
         const sttSupported = Boolean(window.AppSTT && window.AppSTT.isSupported());
         const lessonsCfg = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons) || { items: [] };
         const tFn = (key) => (typeof I18N !== 'undefined' ? I18N.t(key) : key);
@@ -848,7 +856,7 @@
             ? window.buildLessonDropdownHtml(convLessons, { ...lessonsCfg, allowUnassigned: false }, tFn)
             : `
                 <button type="button" class="dropdown-option ${convLessons.includes('todas') ? 'active' : ''}" data-lesson-filter="todas">
-                    <span class="dropdown-option-text">${isEn ? 'All' : 'Todas'}</span>
+                    <span class="dropdown-option-text">${tOral('lessonsAll')}</span>
                     <span class="dropdown-check" aria-hidden="true">✓</span>
                 </button>
                 ${(lessonsCfg.items || []).map(item => `
@@ -869,7 +877,7 @@
         const pinSmSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
 
         const scenarioTitle = convState.scenario
-            ? (isEn ? convState.scenario.titleEn : convState.scenario.titleEs)
+            ? tOral(`scenarios.${convState.scenario.id}.title`)
             : '';
 
         let bodyHtml = '';
@@ -878,18 +886,16 @@
             bodyHtml = `
                 <div class="qo-stage-card qo-idle-card">
                     <div class="qo-idle-icon">${micSvg}</div>
-                    <h3>${isEn ? 'Quick Random Conversation' : 'Conversación Rápida Aleatoria'}</h3>
-                    <p>${isEn
-                        ? 'Practice a live voice conversation (1 to 2 minutes) or turn-by-turn (4 to 8 turns with pauses).'
-                        : 'Practica una conversación en vivo (de 1 a 2 minutos) o por turnos (de 4 a 8 turnos con pausas).'}</p>
+                    <h3>${tOral('idleTitle')}</h3>
+                    <p>${tOral('idleDesc')}</p>
                     <div class="conv-idle-actions">
                         <button type="button" class="btn btn-primary conv-mode-btn" id="btn-conv-start-live">
                             ${micSmSvg}
-                            <span>${isEn ? 'Start live conversation' : 'Iniciar conversación en vivo'}</span>
+                            <span>${tOral('startLiveBtn')}</span>
                         </button>
                         <button type="button" class="btn btn-secondary conv-mode-btn" id="btn-conv-start-turns">
                             ${chatSmSvg}
-                            <span>${isEn ? 'Start turn-based conversation' : 'Iniciar conversación por turnos'}</span>
+                            <span>${tOral('startTurnsBtn')}</span>
                         </button>
                     </div>
                 </div>
@@ -898,7 +904,7 @@
             bodyHtml = `
                 <div class="qo-stage-card qo-loading-card">
                     <div class="exam-spinner"></div>
-                    <p>${isEn ? 'Preparing random scenario, please wait...' : 'Preparando escenario aleatorio, espera un momento...'}</p>
+                    <p>${tOral('preparingScenario')}</p>
                 </div>
             `;
         } else if (convState.status === 'active') {
@@ -911,7 +917,7 @@
             const transcriptHtml = convState.showTranscript ? `
                 <div class="conv-transcript-panel" id="conv-transcript-list">
                     ${convState.transcript.length === 0
-                        ? `<div class="conv-transcript-empty">${isEn ? 'Transcript will appear here...' : 'La transcripción aparecerá aquí...'}</div>`
+                        ? `<div class="conv-transcript-empty">${tOral('transcriptPlaceholder')}</div>`
                         : convState.transcript.map(msg => `
                             <div class="conv-bubble ${msg.role === 'user' ? 'conv-bubble-user' : 'conv-bubble-ai'}">
                                 <span class="conv-bubble-text">${msg.text}</span>
@@ -934,10 +940,10 @@
                             </div>
                             <div class="conv-live-state-label" id="conv-live-state-label">
                                 ${convState.aiSpeaking
-                                    ? (isEn ? 'Speaking...' : 'Hablando...')
+                                    ? tOral('statusSpeaking')
                                     : (convState.isMuted
-                                        ? (isEn ? 'Microphone muted' : 'Micrófono silenciado')
-                                        : (isEn ? 'Listening — speak naturally' : 'Escuchando — habla con naturalidad'))}
+                                        ? tOral('statusMicMuted')
+                                        : tOral('statusListeningNatural'))}
                             </div>
                         </div>
 
@@ -945,13 +951,13 @@
 
                         <div class="conv-controls-bar">
                             <button type="button" class="btn btn-secondary btn-sm" id="btn-conv-toggle-text">
-                                ${convState.showTranscript ? (isEn ? 'Hide text' : 'Ocultar texto') : (isEn ? 'Show text' : 'Ver texto')}
+                                ${convState.showTranscript ? tOral('hideTextBtn') : tOral('showTextBtn')}
                             </button>
                             <button type="button" class="btn btn-secondary btn-sm" id="btn-conv-mute">
-                                ${convState.isMuted ? (isEn ? 'Unmute mic' : 'Activar mic') : (isEn ? 'Mute mic' : 'Silenciar mic')}
+                                ${convState.isMuted ? tOral('unmuteMicBtn') : tOral('muteMicBtn')}
                             </button>
                             <button type="button" class="btn btn-primary btn-sm" id="btn-conv-finish">
-                                ${isEn ? 'End & Review' : 'Finalizar'}
+                                ${tOral('endLiveBtn')}
                             </button>
                         </div>
                     </div>
@@ -969,24 +975,24 @@
                             <div class="qo-teacher-status ${convState.aiSpeaking ? 'is-speaking' : ''}">
                                 <span class="qo-wave-dot"></span>
                                 <span>${convState.userThinking
-                                    ? (isEn ? 'Replying...' : 'Respondiendo...')
+                                    ? tOral('statusReplying')
                                     : convState.aiSpeaking
-                                        ? (isEn ? 'Speaking...' : 'Hablando...')
-                                        : (isEn ? 'Your turn' : 'Tu turno')}</span>
+                                        ? tOral('statusSpeaking')
+                                        : tOral('statusYourTurn')}</span>
                             </div>
                             <div class="conv-turn-mini-actions">
                                 ${lastAiMsg ? `
                                     <button type="button" class="btn btn-secondary btn-sm" id="btn-conv-replay" ${disabled ? 'disabled' : ''}>
                                         ${speakerSvg}
-                                        <span>${isEn ? 'Replay' : 'Repetir'}</span>
+                                        <span>${tOral('replayBtn')}</span>
                                     </button>
                                 ` : ''}
                                 <button type="button" class="btn btn-secondary btn-sm" id="btn-conv-toggle-text">
-                                    ${convState.showTranscript ? (isEn ? 'Hide text' : 'Ocultar texto') : (isEn ? 'Show text' : 'Ver texto')}
+                                    ${convState.showTranscript ? tOral('hideTextBtn') : tOral('showTextBtn')}
                                 </button>
                                 ${convState.currentHint ? `
                                     <button type="button" class="btn btn-ghost btn-sm" id="btn-conv-hint">
-                                        ${isEn ? 'Hint' : 'Pista'}
+                                        ${tOral('hintBtn')}
                                     </button>
                                 ` : ''}
                             </div>
@@ -1002,23 +1008,23 @@
                             <button type="button" class="qo-mic-btn ${!sttSupported ? 'is-unsupported' : ''}" id="btn-conv-mic" ${disabled ? 'disabled' : ''}>
                                 ${micSvg}
                                 <span id="conv-mic-label">${sttSupported
-                                    ? (isEn ? 'Tap to speak (zh-TW)' : 'Toca para hablar (zh-TW)')
-                                    : (isEn ? 'Type your reply below' : 'Escribe tu respuesta abajo')}</span>
+                                    ? tOral('tapToSpeak')
+                                    : tOral('typeReplyBelow')}</span>
                             </button>
 
                             <div class="qo-text-fallback-row">
                                 <input type="text" id="conv-text-input" class="form-control qo-text-input"
-                                       placeholder="${isEn ? 'Speak or type in Traditional Chinese...' : 'Habla o escribe en chino tradicional...'}"
+                                       placeholder="${tOral('inputPlaceholder')}"
                                        ${disabled ? 'disabled' : ''}>
                                 <button type="button" class="btn btn-primary" id="btn-conv-send" ${disabled ? 'disabled' : ''}>
-                                    ${isEn ? 'Send' : 'Enviar'}
+                                    ${tOral('sendBtn')}
                                 </button>
                             </div>
                         </div>
 
                         <div class="conv-controls-bar" style="margin-top: 0.75rem;">
                             <button type="button" class="btn btn-ghost btn-sm" id="btn-conv-finish">
-                                ${isEn ? 'End & Review' : 'Finalizar y ver resumen'}
+                                ${tOral('endTurnsBtn')}
                             </button>
                         </div>
                     </div>
@@ -1028,17 +1034,17 @@
             bodyHtml = `
                 <div class="qo-stage-card qo-loading-card">
                     <div class="exam-spinner"></div>
-                    <p>${isEn ? 'Summarizing your conversation...' : 'Preparando resumen de la conversación...'}</p>
+                    <p>${tOral('summarizingConversation')}</p>
                 </div>
             `;
         } else if (convState.status === 'summary') {
             const ev = convState.evaluation || {};
             const verdictKey = (ev.veredicto || 'comprensible').toLowerCase();
             const verdictMeta = verdictKey === 'natural'
-                ? { cls: 'verdict-natural', label: isEn ? 'Natural & Fluent' : 'Natural y Fluida' }
+                ? { cls: 'verdict-natural', label: tOral('verdictNatural') }
                 : verdictKey === 'ajustar'
-                    ? { cls: 'verdict-adjust', label: isEn ? 'Keep Practicing' : 'Por Ajustar' }
-                    : { cls: 'verdict-clear', label: isEn ? 'Clear & Understandable' : 'Comprensible' };
+                    ? { cls: 'verdict-adjust', label: tOral('verdictAdjust') }
+                    : { cls: 'verdict-clear', label: tOral('verdictClear') };
 
             const improvements = Array.isArray(ev.mejoras) ? ev.mejoras : [];
 
@@ -1060,12 +1066,12 @@
                             ${improvements.map(item => `
                                 <div class="conv-improvement-item">
                                     <div class="conv-imp-row">
-                                        <span class="conv-imp-label">${isEn ? 'You said:' : 'Dijiste:'}</span>
+                                        <span class="conv-imp-label">${tOral('youSaidLabel')}</span>
                                         <span class="conv-imp-hanzi">${item.dijiste || ''}</span>
                                     </div>
                                     <div class="conv-imp-row">
-                                        <span class="conv-imp-label">${isEn ? 'Natural:' : 'Natural:'}</span>
-                                        <button type="button" class="tts-btn tts-btn-inline" data-tts-text="${(item.natural || '').replace(/"/g, '&quot;')}" data-tts-rate="1" aria-label="Escuchar">${speakerSvg}</button>
+                                        <span class="conv-imp-label">${tOral('naturalLabel')}</span>
+                                        <button type="button" class="tts-btn tts-btn-inline" data-tts-text="${(item.natural || '').replace(/"/g, '&quot;')}" data-tts-rate="1" aria-label="${tOral('listenAriaLabel')}">${speakerSvg}</button>
                                         <span class="conv-imp-hanzi conv-imp-natural">${item.natural || ''}</span>
                                     </div>
                                     ${item.nota ? `<p class="conv-imp-note">${item.nota}</p>` : ''}
@@ -1076,7 +1082,7 @@
 
                     ${convState.transcript.length > 0 ? `
                         <details class="conv-summary-transcript">
-                            <summary>${isEn ? 'View full transcript' : 'Ver transcripción completa'} (${convState.transcript.length})</summary>
+                            <summary>${tOral('viewFullTranscript', { count: convState.transcript.length })}</summary>
                             <div class="conv-transcript-panel" style="margin-top: 0.6rem;">
                                 ${convState.transcript.map(msg => `
                                     <div class="conv-bubble ${msg.role === 'user' ? 'conv-bubble-user' : 'conv-bubble-ai'}">
@@ -1090,11 +1096,11 @@
                     <div class="qo-result-actions conv-idle-actions">
                         <button type="button" class="btn btn-primary conv-mode-btn" id="btn-conv-again-live">
                             ${micSmSvg}
-                            <span>${isEn ? 'Start live conversation' : 'Iniciar conversación en vivo'}</span>
+                            <span>${tOral('startLiveBtn')}</span>
                         </button>
                         <button type="button" class="btn btn-secondary conv-mode-btn" id="btn-conv-again-turns">
                             ${chatSmSvg}
-                            <span>${isEn ? 'Start turn-based conversation' : 'Iniciar conversación por turnos'}</span>
+                            <span>${tOral('startTurnsBtn')}</span>
                         </button>
                     </div>
                 </div>
@@ -1106,7 +1112,7 @@
                 <div class="qo-toolbar-left">
                     <div class="filter-dropdown" data-dropdown="quick-oral-lessons">
                         <button type="button" class="filter-dropdown-trigger filter-dropdown-trigger-sm" aria-expanded="false">
-                            <span class="trigger-label">${isEn ? 'Lessons' : 'Lecciones'}</span>
+                            <span class="trigger-label">${tOral('lessonsLabel')}</span>
                             <span class="trigger-badge" style="display:none;"></span>
                             <svg class="trigger-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
                                 <polyline points="6 9 12 15 18 9" />
@@ -1117,12 +1123,12 @@
                 </div>
 
                 <div class="qo-toolbar-right">
-                    <div class="qo-timer-pills" role="group" aria-label="${isEn ? 'Duration' : 'Duración'}">
+                    <div class="qo-timer-pills" role="group" aria-label="${tOral('durationAriaLabel')}">
                         <button type="button" class="qo-timer-pill ${convDurationMode === 'short' ? 'active' : ''}" data-conv-dur="short">
-                            ${isEn ? '1 min · 4 turns' : '1 min · 4 turnos'}
+                            ${tOral('durationShort')}
                         </button>
                         <button type="button" class="qo-timer-pill ${convDurationMode === 'long' ? 'active' : ''}" data-conv-dur="long">
-                            ${isEn ? '2 min · 8 turns' : '2 min · 8 turnos'}
+                            ${tOral('durationLong')}
                         </button>
                     </div>
                 </div>
@@ -1210,7 +1216,7 @@
                 lang: 'zh-TW',
                 onStart: () => {
                     micBtn.classList.add('is-recording');
-                    if (labelEl) labelEl.textContent = isEn ? 'Listening...' : 'Escuchando...';
+                    if (labelEl) labelEl.textContent = tOral('statusListening');
                 },
                 onInterim: (txt) => {
                     if (textInput) textInput.value = txt;
@@ -1220,13 +1226,13 @@
                 },
                 onEnd: () => {
                     micBtn.classList.remove('is-recording');
-                    if (labelEl) labelEl.textContent = isEn ? 'Tap to speak (zh-TW)' : 'Toca para hablar (zh-TW)';
+                    if (labelEl) labelEl.textContent = tOral('tapToSpeak');
                     const val = textInput ? textInput.value.trim() : '';
                     if (val) submitTurnUserMessage(val);
                 },
                 onError: (_, msg) => {
                     micBtn.classList.remove('is-recording');
-                    if (labelEl) labelEl.textContent = isEn ? 'Tap to speak (zh-TW)' : 'Toca para hablar (zh-TW)';
+                    if (labelEl) labelEl.textContent = tOral('tapToSpeak');
                     if (typeof showToast === 'function' && msg) showToast(msg, 'warning');
                 }
             });

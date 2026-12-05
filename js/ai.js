@@ -8,21 +8,14 @@
  * =====================================================
  */
 
-// Helper to check active language for AI interactions
-const isAILangEnglish = () => {
-    return (typeof I18N !== 'undefined' && typeof I18N.getLanguage === 'function')
-        ? I18N.getLanguage() === 'en'
-        : (typeof localStorage !== 'undefined' && localStorage.getItem('appchino_lang') === 'en');
-};
+// Modular i18n helpers for AI user-facing strings and target language name
+const tAI = (key, params) => (typeof I18N !== 'undefined' && typeof I18N.t === 'function')
+    ? I18N.t('ai.' + key, params)
+    : key;
 
-const getAILangName = () => {
-    const isEn = isAILangEnglish();
-    if (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.languages?.available) {
-        const code = isEn ? 'en' : 'es';
-        return APP_CONFIG.languages.available[code]?.aiLangName || (isEn ? 'English' : 'español');
-    }
-    return isEn ? 'English' : 'español';
-};
+const getAITargetLangName = (langCode) => (typeof I18N !== 'undefined' && typeof I18N.getAILangName === 'function')
+    ? I18N.getAILangName(langCode)
+    : 'español';
 
 const GEMINI_API_KEY_STORAGE = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.apiKeyStorageKey)
     ? APP_CONFIG.ai.apiKeyStorageKey
@@ -94,38 +87,32 @@ const adaptBodyForModel = (body, modelName) => {
 const extractGeminiCandidateText = (data) => {
     const first = data?.candidates?.[0];
     if (!first) {
-        throw new Error("Respuesta inválida o vacía de Gemini.");
+        throw new Error(tAI('errors.invalidEmptyResponse'));
     }
     if (first.finishReason === 'MAX_TOKENS') {
-        throw new Error("TRUNCATED_OUTPUT: La respuesta de Gemini alcanzó el límite de tokens.");
+        throw new Error(tAI('errors.truncatedOutput'));
     }
     const parts = first.content?.parts || [];
     const text = parts.map(p => p.text || '').filter(Boolean).join('\n').trim();
     if (!text) {
-        throw new Error("Respuesta inválida o vacía de Gemini.");
+        throw new Error(tAI('errors.invalidEmptyResponse'));
     }
     return text;
 };
 
 /**
  * Builds the pedagogical system instruction for Taiwan Traditional Mandarin (TOCFL standard).
- * @param {'es'|'en'} [langCode]
+ * @param {string} [langCode]
  * @returns {object} Gemini systemInstruction object
  */
-const buildTaiwanSystemInstruction = (langCode = isAILangEnglish() ? 'en' : 'es') => {
-    const text = langCode === 'en'
-        ? `You are a senior professor of Taiwanese Traditional Mandarin (繁體中文 - Taiwan Ministry of Education standard) specialized in the TOCFL proficiency framework.
+const buildTaiwanSystemInstruction = (langCode) => {
+    const targetLang = getAITargetLangName(langCode);
+    const text = `You are a senior professor of Taiwanese Traditional Mandarin (繁體中文 - Taiwan Ministry of Education standard) specialized in the TOCFL proficiency framework.
 Pedagogical & Linguistic Rules:
 1. ALWAYS write Chinese strictly in Traditional Characters used in Taiwan (e.g., 臺灣/台灣, 裡, 麵, 點, 買, 學, 語, 請問). Never use Simplified Chinese characters.
 2. ALWAYS use authentic Taiwanese Mandarin vocabulary, grammar, and phrasing (e.g., 捷運, 計程車, 公車, 機車, 便利商店, 手機, 塊 for currency, 禮拜/星期) rather than Mainland China terms.
 3. Provide accurate Hanyu Pinyin with standard tone diacritics (e.g., nǐ hǎo, wǒmen, yí ge / yī gè).
-4. Keep all meta-explanations, translations, and feedback in clear, concise English without nested double quotes inside JSON string values.`
-        : `Eres un profesor titular de Chino Mandarín Tradicional de Taiwán (繁體中文 - estándar del Ministerio de Educación de Taiwán), especialista en el marco oficial TOCFL.
-Reglas Pedagógicas y Lingüísticas:
-1. Escribe el chino SIEMPRE en caracteres tradicionales estándar de Taiwán (ej. 臺灣/台灣, 裡, 麵, 點, 買, 學, 語, 請問). Prohibido usar caracteres simplificados.
-2. Utiliza SIEMPRE léxico, gramática y modismos propios de Taiwán (ej. 捷運, 計程車, 公車, 機車, 便利商店, 手機, 塊 para moneda, 禮拜/星期) en lugar de términos de China continental.
-3. Escribe el Hanyu Pinyin con marcas tonales diacríticas precisas (ej. nǐ hǎo, wǒmen).
-4. Redacta todas las explicaciones, traducciones y retroalimentación en español claro y conciso, sin usar comillas dobles anidadas dentro de valores de texto JSON.`;
+4. Write all meta-explanations, translations, questions, and feedback strictly in clear, concise ${targetLang}, without nested double quotes inside JSON string values.`;
 
     return {
         parts: [{ text }]
@@ -169,7 +156,7 @@ const callGeminiAPI = async (body, model) => {
             const errData = await response.json().catch(() => ({}));
             const errMsg = typeof errData.error === 'object'
                 ? (errData.error.message || JSON.stringify(errData.error))
-                : (errData.error || `Error en la API de Gemini: ${response.status}`);
+                : (errData.error || tAI('errors.apiStatusError', { status: response.status }));
 
             if (!localKey) {
                 throw new Error(errMsg);
@@ -185,11 +172,7 @@ const callGeminiAPI = async (body, model) => {
 
     // 2. Client-side direct fallback using localKey from localStorage
     if (!localKey) {
-        throw new Error(
-            isAILangEnglish()
-                ? "No Gemini API key configured. Set GEMINI_API_KEY in Vercel or enter your key in Settings."
-                : "No hay clave de API configurada. Configura la variable GEMINI_API_KEY en Vercel o ingresa tu clave en Configuración."
-        );
+        throw new Error(tAI('errors.noApiKey'));
     }
 
     let initialModel = clientCachedModel || targetModel;
@@ -233,7 +216,7 @@ const callGeminiAPI = async (body, model) => {
         }
     }
 
-    throw new Error("No se pudo conectar con ningún modelo de Gemini disponible.");
+    throw new Error(tAI('errors.noAvailableModel'));
 };
 
 /**
@@ -308,7 +291,7 @@ const parseSentenceCheckFallback = (rawText, defaultSentence = '') => {
         if (explicacion || correccion) {
             return {
                 correcta,
-                explicacion: explicacion || (correcta ? 'La oración es sintácticamente correcta.' : 'Requiere revisión o ajuste.'),
+                explicacion: explicacion || (correcta ? tAI('sentenceCheck.fallbackCorrect') : tAI('sentenceCheck.fallbackNeedsReview')),
                 correccion: correccion || defaultSentence,
                 pinyin: pinyin || '',
                 traduccion: traduccion || ''
@@ -329,11 +312,9 @@ const parseSentenceCheckFallback = (rawText, defaultSentence = '') => {
  * @returns {Promise<Object>} The parsed JSON result
  */
 const checkSentenceWithGemini = async (sentence) => {
-    const isEn = isAILangEnglish();
-    const langName = getAILangName();
+    const targetLang = getAITargetLangName();
 
-    const prompt = isEn
-        ? `Evaluate the following sentence constructed by a student of Taiwanese Traditional Mandarin (Level 3 Semantic & Contextual Fallback):
+    const prompt = `Evaluate the following sentence constructed by a student of Taiwanese Traditional Mandarin (Level 3 Semantic & Contextual Fallback):
 Sentence: "${sentence}"
 
 Evaluation Checklist (Taiwan TOCFL / 詞類表 standard):
@@ -343,27 +324,13 @@ Evaluation Checklist (Taiwan TOCFL / 詞類表 standard):
 
 Rules for response fields:
 - "correcta": true if grammatically and semantically natural in Taiwan; false if it needs adjustment.
-- "explicacion": Maximum 2 concise pedagogical sentences in English explaining semantic naturalness or the exact rule (Vs, V-sep, M, Ptc, or slot order). Do NOT use double quotes inside the string.
+- "explicacion": Maximum 2 concise pedagogical sentences strictly in ${targetLang} explaining semantic naturalness or the exact rule (Vs, V-sep, M, Ptc, or slot order). Do NOT use double quotes inside the string.
 - "correccion": The best natural version in Traditional Chinese (identical to input if already perfect).
 - "pinyin": Hanyu Pinyin with tone marks for "correccion".
-- "traduccion": Natural English translation of the sentence.`
-        : `Evalúa la siguiente oración construida por un estudiante de Mandarín Tradicional de Taiwán (Nivel 3: Validación Semántica y Contextual):
-Oración: "${sentence}"
-
-Criterios de evaluación (Estándar oficial TOCFL / 詞類表):
-1. Slots Canónicos SVO: [Tópico/Sujeto] -> [Tiempo] -> [Compañía (跟)] -> [Lugar (在)] -> [Modal/Neg (Vaux/Adv)] -> [Verbo/Estado (V/Vs)] -> [Objeto].
-2. Verbos de Estado (Vs / Vst) y Verbos Separables (V-sep 離合詞): Verifica que los Vs usen adverbio de grado (很) en vez de 是, y que los V-sep (唱歌, 上網, 游泳, 照相) manejen bien su objeto interno.
-3. Clasificadores (M 量詞) y Partículas (Ptc 助詞: 了, 過, 的, 得, 嗎, 呢, 吧): Verifica coherencia semántica, colocación aspectual y naturalidad en Taiwán.
-
-Reglas de los campos de respuesta:
-- "correcta": true si es gramatical y semánticamente natural en Taiwán; false si requiere ajuste.
-- "explicacion": Máximo 2 oraciones pedagógicas concisas en ${langName} explicando la naturalidad semántica o la regla exacta (Vs, V-sep, M, Ptc u orden de slots). PROHIBIDO usar comillas dobles dentro del texto.
-- "correccion": La versión más natural en chino tradicional (igual a la original si ya es perfecta).
-- "pinyin": Pinyin con marcas tonales de la versión corregida.
-- "traduccion": Traducción natural al ${langName}.`;
+- "traduccion": Natural translation of the sentence strictly in ${targetLang}.`;
 
     const body = {
-        systemInstruction: buildTaiwanSystemInstruction(isEn ? 'en' : 'es'),
+        systemInstruction: buildTaiwanSystemInstruction(),
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
             responseMimeType: "application/json",
@@ -397,7 +364,7 @@ Reglas de los campos de respuesta:
         if (!parsed || typeof parsed !== 'object') {
             parsed = parseSentenceCheckFallback(candidate, sentence) || {
                 correcta: false,
-                explicacion: isEn ? 'Could not evaluate the sentence in detail.' : 'No se pudo evaluar detalladamente la oración.',
+                explicacion: tAI('sentenceCheck.fallbackError'),
                 correccion: sentence,
                 pinyin: '',
                 traduccion: ''
@@ -452,8 +419,8 @@ const buildCompactVocabularyContext = (focusWords = [], supportWords = []) => {
     });
 
     return {
-        focusVocabLine: focusStr || '(Sin palabras foco)',
-        supportVocabLine: supportHz.length > 0 ? supportHz.join(' ') : '(Ninguno adicional; usa solo el vocabulario foco)'
+        focusVocabLine: focusStr || '(No focus words)',
+        supportVocabLine: supportHz.length > 0 ? supportHz.join(' ') : '(None additional; use only focus vocabulary)'
     };
 };
 
@@ -464,18 +431,17 @@ const buildCompactVocabularyContext = (focusWords = [], supportWords = []) => {
  * - Nivel SOPORTE: `L1: Fórmula 1 ; Fórmula 2`
  */
 const buildCompactStructuresContext = (focusStructures = [], supportStructures = []) => {
-    const isEn = isAILangEnglish();
     const focusIds = new Set();
     const focusLines = focusStructures.map(s => {
         if (s.id) focusIds.add(s.id);
         const lTag = s.leccion ? `[L${s.leccion}] ` : '';
-        const name = (s.nombre || (isEn ? 'Structure' : 'Estructura'))
+        const name = (s.nombre || 'Structure')
             .replace(/^[I|V|X]+\.?[A-Z]?\s*·\s*/, '')
             .replace(/"/g, "'")
             .trim();
         const cleanFormula = (s.formula || '').replace(/"/g, "'").trim();
         const firstEx = (s.ejemplo_tradicional || '').split('/')[0].trim();
-        return `- ${lTag}${name} => ${isEn ? 'Formula' : 'Fórmula'}: ${cleanFormula}${firstEx ? ` (${isEn ? 'Ex' : 'Ej'}: ${firstEx})` : ''}`;
+        return `- ${lTag}${name} => Formula: ${cleanFormula}${firstEx ? ` (Ex: ${firstEx})` : ''}`;
     });
 
     const supportByLesson = {};
@@ -496,8 +462,8 @@ const buildCompactStructuresContext = (focusStructures = [], supportStructures =
     return {
         focusStructsBlock: focusLines.length > 0
             ? focusLines.join('\n')
-            : (isEn ? '- Basic SVO structures (S + Time + Location + V + O)' : '- Estructuras básicas SVO (S + Tiempo + Lugar + V + O)'),
-        supportStructsBlock: supportLines || (isEn ? '(Only focus structures)' : '(Solo estructuras foco)')
+            : '- Basic SVO structures (S + Time + Location + V + O)',
+        supportStructsBlock: supportLines || '(Only focus structures)'
     };
 };
 
@@ -589,60 +555,33 @@ const buildSampledExamContext = ({
  * - estandar: Examen de clase (estructuras combinadas, errores comunes)
  * - avanzado: Examen TOCFL (natural, inferencia/contraste, distractores plausibles)
  */
-const getExamDifficultySpec = (difficulty = 'estandar', isEn = isAILangEnglish()) => {
-    const map = isEn
-        ? {
-            basico: {
-                label: 'EASY — Review Exam (direct, clear, literal)',
-                sentenceLen: '6–10 Traditional Chinese characters (1 simple direct clause)',
-                storyLen: '70–100 Traditional Chinese characters (short linear passage)',
-                listeningRule: 'Short direct statements or simple 2-turn dialogues asking about explicit facts.',
-                distractorRule: 'Make the 2 wrong options clearly distinct from the right answer.',
-                readingRule: 'Ask direct, literal questions about explicit facts stated in the text.'
-            },
-            estandar: {
-                label: 'MEDIUM — Classroom Exam (standard Taiwan course level)',
-                sentenceLen: '10–16 Traditional Chinese characters (combining time/place/verb)',
-                storyLen: '110–150 Traditional Chinese characters (natural everyday Taiwan story)',
-                listeningRule: 'Natural 2–3 turn everyday dialogues testing actions, time, or place.',
-                distractorRule: 'Use plausible classroom-level grammar/vocabulary distractors.',
-                readingRule: 'Test direct comprehension, sequence, and simple cause/detail.'
-            },
-            avanzado: {
-                label: 'HARD — Official TOCFL Exam (authentic Taiwan proficiency style)',
-                sentenceLen: '16–25 Traditional Chinese characters (compound clauses, contrast or nuance)',
-                storyLen: '160–220 Traditional Chinese characters (detailed TOCFL-style passage)',
-                listeningRule: 'Authentic TOCFL 2–3 turn dialogues with contrast, negation, or plan changes; test speaker intent/conclusion.',
-                distractorRule: 'Use subtle TOCFL-style distractors (word order, 了/過/的, measure words, near-synonyms).',
-                readingRule: 'Test inference, speaker intent, paraphrased facts, or negation/contrast (TOCFL style).'
-            }
+const getExamDifficultySpec = (difficulty = 'estandar') => {
+    const map = {
+        basico: {
+            label: 'EASY — Review Exam (direct, clear, literal)',
+            sentenceLen: '6–10 Traditional Chinese characters (1 simple direct clause)',
+            storyLen: '70–100 Traditional Chinese characters (short linear passage)',
+            listeningRule: 'Short direct statements or simple 2-turn dialogues asking about explicit facts.',
+            distractorRule: 'Make the 2 wrong options clearly distinct from the right answer.',
+            readingRule: 'Ask direct, literal questions about explicit facts stated in the text.'
+        },
+        estandar: {
+            label: 'MEDIUM — Classroom Exam (standard Taiwan course level)',
+            sentenceLen: '10–16 Traditional Chinese characters (combining time/place/verb)',
+            storyLen: '110–150 Traditional Chinese characters (natural everyday Taiwan story)',
+            listeningRule: 'Natural 2–3 turn everyday dialogues testing actions, time, or place.',
+            distractorRule: 'Use plausible classroom-level grammar/vocabulary distractors.',
+            readingRule: 'Test direct comprehension, sequence, and simple cause/detail.'
+        },
+        avanzado: {
+            label: 'HARD — Official TOCFL Exam (authentic Taiwan proficiency style)',
+            sentenceLen: '16–25 Traditional Chinese characters (compound clauses, contrast or nuance)',
+            storyLen: '160–220 Traditional Chinese characters (detailed TOCFL-style passage)',
+            listeningRule: 'Authentic TOCFL 2–3 turn dialogues with contrast, negation, or plan changes; test speaker intent/conclusion.',
+            distractorRule: 'Use subtle TOCFL-style distractors (word order, 了/過/的, measure words, near-synonyms).',
+            readingRule: 'Test inference, speaker intent, paraphrased facts, or negation/contrast (TOCFL style).'
         }
-        : {
-            basico: {
-                label: 'FÁCIL — Examen de Repaso (directo, claro y literal)',
-                sentenceLen: '6–10 caracteres chinos (1 cláusula simple y directa)',
-                storyLen: '70–100 caracteres chinos (relato breve y lineal)',
-                listeningRule: 'Enunciados breves o diálogos simples de 2 turnos preguntando un dato explícito.',
-                distractorRule: 'Haz los 2 distractores claramente distintos de la respuesta correcta.',
-                readingRule: 'Preguntas literales y directas sobre datos explícitos del texto.'
-            },
-            estandar: {
-                label: 'MEDIA — Examen de Clase (nivel oficial de curso en Taiwán)',
-                sentenceLen: '10–16 caracteres chinos (combinando tiempo/lugar/verbo)',
-                storyLen: '110–150 caracteres chinos (relato cotidiano natural en Taiwán)',
-                listeningRule: 'Diálogos cotidianos de 2–3 turnos evaluando acción, tiempo o lugar.',
-                distractorRule: 'Usa distractores basados en errores gramaticales o léxicos frecuentes de clase.',
-                readingRule: 'Evalúa comprensión directa, secuencia y detalles clave del relato.'
-            },
-            avanzado: {
-                label: 'DIFÍCIL — Examen TOCFL (estilo certificación oficial de Taiwán)',
-                sentenceLen: '16–25 caracteres chinos (cláusulas compuestas, contraste o matiz)',
-                storyLen: '160–220 caracteres chinos (texto detallado estilo TOCFL)',
-                listeningRule: 'Diálogos naturales estilo TOCFL de 2–3 turnos con contraste, negación o cambio de plan; evalúa intención/conclusión.',
-                distractorRule: 'Usa distractores sutiles estilo TOCFL (orden de slots, 了/過/的, clasificadores, matices).',
-                readingRule: 'Evalúa inferencia, intención, paráfrasis o contraste/negación (estilo TOCFL).'
-            }
-        };
+    };
     return map[difficulty] || map.estandar;
 };
 
@@ -650,13 +589,12 @@ const getExamDifficultySpec = (difficulty = 'estandar', isEn = isAILangEnglish()
  * Helper común para ejecutar una micro-llamada estructurada del examen con 1 reintento limpio.
  */
 const runExamMicroCall = async ({ prompt, responseSchema, validate, maxOutputTokens, temperature }) => {
-    const isEn = isAILangEnglish();
     const thinkingCfg = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.thinking?.examAreaGen) || {
         thinkingLevel: 'LOW',
         thinkingBudget: 0
     };
     const body = {
-        systemInstruction: buildTaiwanSystemInstruction(isEn ? 'en' : 'es'),
+        systemInstruction: buildTaiwanSystemInstruction(),
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
             responseMimeType: "application/json",
@@ -697,8 +635,7 @@ const generateExamListeningArea = async (configPayload = {}) => {
         difficulty = 'estandar'
     } = configPayload;
 
-    const isEn = isAILangEnglish();
-    const diffSpec = getExamDifficultySpec(difficulty, isEn);
+    const diffSpec = getExamDifficultySpec(difficulty);
     const { focusVocabLine, supportVocabLine, focusStructsBlock } = buildSampledExamContext({
         focusWords,
         supportWords,
@@ -706,9 +643,8 @@ const generateExamListeningArea = async (configPayload = {}) => {
         includeSupportStructures: false
     });
 
-    const prompt = isEn
-        ? `Create ${questionCount} Listening Comprehension items in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
-LEVEL: ${diffSpec.label} (${diffSpec.sentenceLen} per turn). 100% Traditional Chinese, NO Pinyin/English.
+    const prompt = `Create ${questionCount} Listening Comprehension items in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
+LEVEL: ${diffSpec.label} (${diffSpec.sentenceLen} per turn). 100% Traditional Chinese, NO Pinyin or non-Chinese text.
 STYLE: ${diffSpec.listeningRule} ${diffSpec.distractorRule}
 Mix mini-dialogues ("tipo": "dialogo", 2-3 turns alternating "female"/"male") and short statements ("tipo": "enunciado", 1 turn).
 Each item needs: "pregunta" (concise question in Chinese), "opciones" (exactly 3 Chinese options), and "ans" (integer 0, 1, or 2 = index of the correct option).
@@ -716,16 +652,6 @@ Use ONLY these words/patterns:
 [FOCUS]: ${focusVocabLine}
 [SUPPORT]: ${supportVocabLine}
 [STRUCTURES]:
-${focusStructsBlock}`
-        : `Crea ${questionCount} reactivos de Comprensión Auditiva en Chino Tradicional de Taiwán (Lecciones ${selectedLessons.join(', ')}).
-NIVEL: ${diffSpec.label} (${diffSpec.sentenceLen} por turno). 100% caracteres tradicionales, SIN pinyin ni español.
-ESTILO: ${diffSpec.listeningRule} ${diffSpec.distractorRule}
-Combina mini-diálogos ("tipo": "dialogo", 2-3 turnos alternando "female"/"male") y enunciados cortos ("tipo": "enunciado", 1 turno).
-Cada reactivo requiere: "pregunta" (concisa en chino), "opciones" (exactamente 3 opciones en chino) y "ans" (entero 0, 1 o 2 = índice de la opción correcta).
-Usa EXCLUSIVAMENTE este vocabulario y estructuras:
-[FOCO]: ${focusVocabLine}
-[SOPORTE]: ${supportVocabLine}
-[ESTRUCTURAS]:
 ${focusStructsBlock}`;
 
     const responseSchema = {
@@ -818,8 +744,7 @@ const generateExamGrammarArea = async (configPayload = {}) => {
         difficulty = 'estandar'
     } = configPayload;
 
-    const isEn = isAILangEnglish();
-    const diffSpec = getExamDifficultySpec(difficulty, isEn);
+    const diffSpec = getExamDifficultySpec(difficulty);
     const { focusVocabLine, supportVocabLine, focusStructsBlock, supportStructsBlock } = buildSampledExamContext({
         focusWords,
         supportWords,
@@ -829,14 +754,11 @@ const generateExamGrammarArea = async (configPayload = {}) => {
     });
 
     const p3Instruction = needPhase3Count > 0
-        ? (isEn
-            ? `\n- "fase3": exactly ${needPhase3Count} fill-in-the-blank sentences (${diffSpec.sentenceLen}) where 1 word from [FOCUS] is replaced by "[ ___ ]" ("oracion", "palabra_faltante").`
-            : `\n- "fase3": exactamente ${needPhase3Count} oraciones (${diffSpec.sentenceLen}) donde falta 1 palabra de [FOCO] representada por "[ ___ ]" ("oracion", "palabra_faltante").`)
+        ? `\n- "fase3": exactly ${needPhase3Count} fill-in-the-blank sentences (${diffSpec.sentenceLen}) where 1 word from [FOCUS] is replaced by "[ ___ ]" ("oracion", "palabra_faltante").`
         : '';
 
-    const prompt = isEn
-        ? `Create Grammar exam items in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
-LEVEL: ${diffSpec.label} (${diffSpec.sentenceLen}). 100% Traditional Chinese, NO Pinyin/English.
+    const prompt = `Create Grammar exam items in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
+LEVEL: ${diffSpec.label} (${diffSpec.sentenceLen}). 100% Traditional Chinese, NO Pinyin or non-Chinese text.
 DISTRACTORS: ${diffSpec.distractorRule}
 - "fase4": exactly ${questionCount} sentences with "[ ___ ]" directly testing [FOCUS_STRUCTURES]. Each has "oracion", "opciones" (exactly 3 options; only 1 grammatically valid), and "ans" (integer 0, 1, or 2 = index of the valid option).${p3Instruction}
 Use ONLY these words/patterns:
@@ -845,17 +767,6 @@ Use ONLY these words/patterns:
 [FOCUS_STRUCTURES]:
 ${focusStructsBlock}
 [SUPPORT_STRUCTURES]:
-${supportStructsBlock}`
-        : `Crea reactivos de Gramática en Chino Tradicional de Taiwán (Lecciones ${selectedLessons.join(', ')}).
-NIVEL: ${diffSpec.label} (${diffSpec.sentenceLen}). 100% caracteres tradicionales, SIN pinyin ni español.
-DISTRACTORES: ${diffSpec.distractorRule}
-- "fase4": exactamente ${questionCount} oraciones con "[ ___ ]" que evalúen [ESTRUCTURAS_FOCO]. Cada una tiene "oracion", "opciones" (exactamente 3 opciones; solo 1 gramaticalmente válida) y "ans" (entero 0, 1 o 2 = índice de la opción correcta).${p3Instruction}
-Usa EXCLUSIVAMENTE este vocabulario y estructuras:
-[FOCO]: ${focusVocabLine}
-[SOPORTE]: ${supportVocabLine}
-[ESTRUCTURAS_FOCO]:
-${focusStructsBlock}
-[ESTRUCTURAS_SOPORTE]:
 ${supportStructsBlock}`;
 
     const properties = {
@@ -945,8 +856,7 @@ const generateExamWritingArea = async (configPayload = {}) => {
         directivesBank = []
     } = configPayload;
 
-    const isEn = isAILangEnglish();
-    const diffSpec = getExamDifficultySpec(difficulty, isEn);
+    const diffSpec = getExamDifficultySpec(difficulty);
     const { focusVocabLine, supportVocabLine, focusStructsBlock } = buildSampledExamContext({
         focusWords,
         supportWords,
@@ -958,9 +868,8 @@ const generateExamWritingArea = async (configPayload = {}) => {
         `#${idx + 1}: 「${String(d.valor || d || '').replace(/"/g, "'")}」`
     ).join('\n');
 
-    const prompt = isEn
-        ? `Create Writing exam prompts in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
-LEVEL: ${diffSpec.label} (${diffSpec.sentenceLen}). 100% Traditional Chinese, NO Pinyin/English.
+    const prompt = `Create Writing exam prompts in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
+LEVEL: ${diffSpec.label} (${diffSpec.sentenceLen}). 100% Traditional Chinese, NO Pinyin or non-Chinese text.
 - "fase5": exactly ${questionCount} everyday Taiwan scenarios ("escenario"), a question ("pregunta"), and a concise valid "ejemplo_respuesta".
 - "fase6": exactly ${directivesBank.length} guided-writing prompts matching these MANDATORY WORDS IN EXACT ORDER:
 ${directivesText}
@@ -969,17 +878,6 @@ Use ONLY these words/patterns:
 [FOCUS]: ${focusVocabLine}
 [SUPPORT]: ${supportVocabLine}
 [STRUCTURES]:
-${focusStructsBlock}`
-        : `Crea reactivos de Redacción en Chino Tradicional de Taiwán (Lecciones ${selectedLessons.join(', ')}).
-NIVEL: ${diffSpec.label} (${diffSpec.sentenceLen}). 100% caracteres tradicionales, SIN pinyin ni español.
-- "fase5": exactamente ${questionCount} escenarios cotidianos en Taiwán ("escenario"), una "pregunta" y un "ejemplo_respuesta" conciso.
-- "fase6": exactamente ${directivesBank.length} reactivos que correspondan EN ORDEN EXACTO a estas PALABRAS OBLIGATORIAS:
-${directivesText}
-Para cada palabra devuelve "pregunta" (una pregunta natural que invite a responder en una oración completa usando esa palabra) y "ejemplo_respuesta".
-Usa EXCLUSIVAMENTE este vocabulario y estructuras:
-[FOCO]: ${focusVocabLine}
-[SOPORTE]: ${supportVocabLine}
-[ESTRUCTURAS]:
 ${focusStructsBlock}`;
 
     const responseSchema = {
@@ -1068,8 +966,7 @@ const generateExamReadingVFArea = async (configPayload = {}) => {
         difficulty = 'estandar'
     } = configPayload;
 
-    const isEn = isAILangEnglish();
-    const diffSpec = getExamDifficultySpec(difficulty, isEn);
+    const diffSpec = getExamDifficultySpec(difficulty);
     const { focusVocabLine, supportVocabLine, focusStructsBlock } = buildSampledExamContext({
         focusWords,
         supportWords,
@@ -1077,9 +974,8 @@ const generateExamReadingVFArea = async (configPayload = {}) => {
         includeSupportStructures: false
     });
 
-    const prompt = isEn
-        ? `Create a Reading Comprehension (True/False ONLY) exam section in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
-LEVEL: ${diffSpec.label}. 100% Traditional Chinese, NO Pinyin/English, NO textbook character names.
+    const prompt = `Create a Reading Comprehension (True/False ONLY) exam section in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
+LEVEL: ${diffSpec.label}. 100% Traditional Chinese, NO Pinyin or non-Chinese text, NO textbook character names.
 STYLE: ${diffSpec.readingRule}
 - "historia": cohesive Taiwan story (${diffSpec.storyLen}) heavily integrating [FOCUS] and [STRUCTURES].
 - "vf": exactly ${questionCount} True/False statements about the story ("afirmacion", "es_verdadera"), balanced between true and false.
@@ -1087,16 +983,6 @@ Use ONLY these words/patterns:
 [FOCUS]: ${focusVocabLine}
 [SUPPORT]: ${supportVocabLine}
 [STRUCTURES]:
-${focusStructsBlock}`
-        : `Crea una sección de Comprensión Lectora (SOLO Verdadero/Falso) en Chino Tradicional de Taiwán (Lecciones ${selectedLessons.join(', ')}).
-NIVEL: ${diffSpec.label}. 100% caracteres tradicionales, SIN pinyin ni español, SIN nombres de libros de texto.
-ESTILO: ${diffSpec.readingRule}
-- "historia": relato coherente en Taiwán (${diffSpec.storyLen}) integrando [FOCO] y [ESTRUCTURAS].
-- "vf": exactamente ${questionCount} afirmaciones Verdadero/Falso sobre la historia ("afirmacion", "es_verdadera"), equilibradas entre verdaderas y falsas.
-Usa EXCLUSIVAMENTE este vocabulario y estructuras:
-[FOCO]: ${focusVocabLine}
-[SOPORTE]: ${supportVocabLine}
-[ESTRUCTURAS]:
 ${focusStructsBlock}`;
 
     const responseSchema = {
@@ -1161,8 +1047,7 @@ const generateExamReadingMCQArea = async (configPayload = {}) => {
         avoidStoryHint = ''
     } = configPayload;
 
-    const isEn = isAILangEnglish();
-    const diffSpec = getExamDifficultySpec(difficulty, isEn);
+    const diffSpec = getExamDifficultySpec(difficulty);
     const { focusVocabLine, supportVocabLine, focusStructsBlock } = buildSampledExamContext({
         focusWords,
         supportWords,
@@ -1171,14 +1056,11 @@ const generateExamReadingMCQArea = async (configPayload = {}) => {
     });
 
     const avoidNote = avoidStoryHint
-        ? (isEn
-            ? `\nIMPORTANT: Write a COMPLETELY DIFFERENT topic, characters, and plot from this earlier story: 「${avoidStoryHint.slice(0, 40)}」.`
-            : `\nIMPORTANTE: Escribe una historia con tema, personajes y trama COMPLETAMENTE DISTINTOS a esta historia previa: 「${avoidStoryHint.slice(0, 40)}」.`)
+        ? `\nIMPORTANT: Write a COMPLETELY DIFFERENT topic, characters, and plot from this earlier story: 「${avoidStoryHint.slice(0, 40)}」.`
         : '';
 
-    const prompt = isEn
-        ? `Create a Reading Comprehension (Multiple Choice ONLY) exam section in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
-LEVEL: ${diffSpec.label}. 100% Traditional Chinese, NO Pinyin/English, NO textbook character names.
+    const prompt = `Create a Reading Comprehension (Multiple Choice ONLY) exam section in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
+LEVEL: ${diffSpec.label}. 100% Traditional Chinese, NO Pinyin or non-Chinese text, NO textbook character names.
 STYLE: ${diffSpec.readingRule} ${diffSpec.distractorRule}${avoidNote}
 - "historia": a NEW cohesive Taiwan story (${diffSpec.storyLen}) heavily integrating [FOCUS] and [STRUCTURES].
 - "mcq": exactly ${questionCount} multiple-choice questions ("pregunta", "opciones" with exactly 3 options, "ans" integer 0, 1, or 2 = index of correct option).
@@ -1186,16 +1068,6 @@ Use ONLY these words/patterns:
 [FOCUS]: ${focusVocabLine}
 [SUPPORT]: ${supportVocabLine}
 [STRUCTURES]:
-${focusStructsBlock}`
-        : `Crea una sección de Comprensión Lectora (SOLO Opción Múltiple) en Chino Tradicional de Taiwán (Lecciones ${selectedLessons.join(', ')}).
-NIVEL: ${diffSpec.label}. 100% caracteres tradicionales, SIN pinyin ni español, SIN nombres de libros de texto.
-ESTILO: ${diffSpec.readingRule} ${diffSpec.distractorRule}${avoidNote}
-- "historia": una historia NUEVA y coherente en Taiwán (${diffSpec.storyLen}) integrando [FOCO] y [ESTRUCTURAS].
-- "mcq": exactamente ${questionCount} preguntas de opción múltiple ("pregunta", "opciones" con exactamente 3 opciones, "ans" entero 0, 1 o 2 = índice de la opción correcta).
-Usa EXCLUSIVAMENTE este vocabulario y estructuras:
-[FOCO]: ${focusVocabLine}
-[SOPORTE]: ${supportVocabLine}
-[ESTRUCTURAS]:
 ${focusStructsBlock}`;
 
     const responseSchema = {
@@ -1307,8 +1179,7 @@ const generateExamAIData = async (configPayload = {}) => {
  * - Elimina campos no renderizados (pinyin_correccion, traduccion_correccion) ahorrando ~35% de salida.
  */
 const evaluateExamAIAnswers = async (phase5Submissions = [], phase6Submissions = []) => {
-    const isEn = isAILangEnglish();
-    const langName = getAILangName();
+    const targetLang = getAITargetLangName();
     const hasHanzi = (str) => /[\u4e00-\u9fff]/.test(String(str || ''));
 
     const p5Map = new Map();
@@ -1324,8 +1195,8 @@ const evaluateExamAIAnswers = async (phase5Submissions = [], phase6Submissions =
                 es_correcta: false,
                 puntaje: 0,
                 comentario: !ans
-                    ? (isEn ? 'No answer provided.' : 'No se ingresó respuesta.')
-                    : (isEn ? 'Answer must be written in Traditional Chinese.' : 'La respuesta debe escribirse en chino tradicional.'),
+                    ? tAI('examEval.noAnswer')
+                    : tAI('examEval.mustBeTraditionalChinese'),
                 correccion_sugerida: s.ejemplo_respuesta || ''
             });
         } else {
@@ -1342,8 +1213,8 @@ const evaluateExamAIAnswers = async (phase5Submissions = [], phase6Submissions =
                 uso_caracter_banco: false,
                 puntaje: 0,
                 comentario: !ans
-                    ? (isEn ? 'No answer provided.' : 'No se ingresó respuesta.')
-                    : (isEn ? 'Answer must be written in Traditional Chinese.' : 'La respuesta debe escribirse en chino tradicional.'),
+                    ? tAI('examEval.noAnswer')
+                    : tAI('examEval.mustBeTraditionalChinese'),
                 correccion_sugerida: s.ejemplo_respuesta || ''
             });
         } else {
@@ -1356,9 +1227,7 @@ const evaluateExamAIAnswers = async (phase5Submissions = [], phase6Submissions =
         return {
             fase5_evaluacion: phase5Submissions.map(s => p5Map.get(s.id)),
             fase6_evaluacion: phase6Submissions.map(s => p6Map.get(s.id)),
-            resumen_general: isEn
-                ? 'No Chinese written responses were submitted for grading.'
-                : 'No se enviaron respuestas escritas en chino para evaluar.'
+            resumen_general: tAI('examEval.noResponsesSubmitted')
         };
     }
 
@@ -1383,18 +1252,11 @@ const evaluateExamAIAnswers = async (phase5Submissions = [], phase6Submissions =
             ans: item.ans
         }));
 
-        const prompt = isEn
-            ? `Grade these Taiwanese Traditional Chinese open-ended exam answers. Feedback in ${langName}, concise (1 sentence, no double quotes).
+        const prompt = `Grade these Taiwanese Traditional Chinese open-ended exam answers. Write all feedback ("msg") and "summary" strictly in ${targetLang}, concise (1 sentence, no double quotes).
 RUBRIC:
 - p=5 (free response): 1.0 (coherent & accurate grammar), 0.5 (understandable with minor slip), 0.0 (off-topic/unintelligible).
 - p=6 (must use required word "dir"): 1.0 (accurate & properly uses word "dir", usedDir=true), 0.5 (missing word "dir" or minor grammar slip), 0.0 (unintelligible).
 ITEMS:
-${JSON.stringify(compactPayload)}`
-            : `Califica estas respuestas abiertas en Chino Tradicional de Taiwán. Comentarios en ${langName}, concisos (1 oración, sin comillas dobles).
-RÚBRICA:
-- p=5 (respuesta libre): 1.0 (coherente y gramática correcta), 0.5 (comprensible con error menor), 0.0 (fuera de tema/ininteligible).
-- p=6 (debe usar la palabra obligatoria "dir"): 1.0 (correcta y usa bien la palabra "dir", usedDir=true), 0.5 (omite la palabra "dir" o error menor), 0.0 (ininteligible).
-REACTIVOS:
 ${JSON.stringify(compactPayload)}`;
 
         const properties = {
@@ -1421,7 +1283,7 @@ ${JSON.stringify(compactPayload)}`;
         }
 
         const body = {
-            systemInstruction: buildTaiwanSystemInstruction(isEn ? 'en' : 'es'),
+            systemInstruction: buildTaiwanSystemInstruction(),
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: {
                 responseMimeType: "application/json",
@@ -1435,7 +1297,7 @@ ${JSON.stringify(compactPayload)}`;
         const rawText = await callGeminiAPI(body);
         const parsed = safeParseJSON(rawText);
         if (!parsed || !Array.isArray(parsed.evals)) {
-            throw new Error("Respuesta incompleta de evaluación por Gemini.");
+            throw new Error(tAI('errors.incompleteEvalResponse'));
         }
         return { batch, evals: parsed.evals, summary: parsed.summary || '' };
     };
@@ -1474,7 +1336,7 @@ ${JSON.stringify(compactPayload)}`;
             id: s.id,
             es_correcta: false,
             puntaje: 0,
-            comentario: isEn ? 'Could not grade this item.' : 'No se pudo evaluar este reactivo.',
+            comentario: tAI('examEval.couldNotGradeItem'),
             correccion_sugerida: s.ejemplo_respuesta || ''
         }),
         fase6_evaluacion: phase6Submissions.map(s => p6Map.get(s.id) || {
@@ -1482,10 +1344,10 @@ ${JSON.stringify(compactPayload)}`;
             es_correcta: false,
             uso_caracter_banco: false,
             puntaje: 0,
-            comentario: isEn ? 'Could not grade this item.' : 'No se pudo evaluar este reactivo.',
+            comentario: tAI('examEval.couldNotGradeItem'),
             correccion_sugerida: s.ejemplo_respuesta || ''
         }),
-        resumen_general: resumenGeneral || (isEn ? 'Writing section graded.' : 'Sección de redacción evaluada.')
+        resumen_general: resumenGeneral || tAI('examEval.defaultSummary')
     };
 };
 
@@ -1501,37 +1363,26 @@ const generateQuickOralPrompt = async ({
     selectedLessons = [],
     recentQuestions = []
 } = {}) => {
-    const isEn = isAILangEnglish();
+    const targetLang = getAITargetLangName();
     const { focusVocabLine, supportVocabLine } = buildCompactVocabularyContext(focusWords, supportWords);
     const { focusStructsBlock } = buildCompactStructuresContext(focusStructures, []);
     const recentBlock = recentQuestions.length > 0
-        ? (isEn ? `\nAvoid repeating these recent questions: ${recentQuestions.slice(-5).join(' | ')}` : `\nEvita repetir estas preguntas recientes: ${recentQuestions.slice(-5).join(' | ')}`)
+        ? `\nAvoid repeating these recent questions: ${recentQuestions.slice(-5).join(' | ')}`
         : '';
 
-    const prompt = isEn
-        ? `You are a friendly Mandarin teacher in Taiwan asking a student a quick, natural everyday classroom question (8 to 16 Traditional Chinese characters) to train fast spoken reflexes.
+    const prompt = `You are a friendly Mandarin teacher in Taiwan asking a student a quick, natural everyday classroom question (8 to 16 Traditional Chinese characters) to train fast spoken reflexes.
 RULES:
 1. Use ONLY words and grammar from the student's selected lessons (${selectedLessons.join(', ') || 'all'}).
 2. Make it a direct, conversational question the student can answer in 1 short sentence (e.g. weekend plans, food, transport, hobbies, class routine).
-3. Strictly Traditional Chinese (Taiwan). No double quotes inside JSON strings.${recentBlock}
+3. Strictly Traditional Chinese (Taiwan) for "pregunta", accurate Hanyu Pinyin with tone marks for "pinyin", and natural translation strictly in ${targetLang} for "traduccion". No double quotes inside JSON strings.${recentBlock}
 
 [FOCUS_VOCABULARY]: ${focusVocabLine}
 [SUPPORT_VOCABULARY]: ${supportVocabLine}
 [STRUCTURES]:
-${focusStructsBlock}`
-        : `Eres un profesor amigable de mandarín en Taiwán haciendo una pregunta oral rápida y cotidiana en clase (8 a 16 caracteres tradicionales) para entrenar reflejos de respuesta bajo presión.
-REGLAS:
-1. Usa EXCLUSIVAMENTE vocabulario y gramática de las lecciones seleccionadas (${selectedLessons.join(', ') || 'todas'}).
-2. Formula una pregunta directa y natural que el estudiante pueda responder en 1 oración corta (planes de fin de semana, comida, transporte, pasatiempos, rutina).
-3. Solo chino tradicional de Taiwán. Prohibido usar comillas dobles dentro de valores JSON.${recentBlock}
-
-[VOCABULARIO_FOCO]: ${focusVocabLine}
-[VOCABULARIO_SOPORTE]: ${supportVocabLine}
-[ESTRUCTURAS]:
 ${focusStructsBlock}`;
 
     const body = {
-        systemInstruction: buildTaiwanSystemInstruction(isEn ? 'en' : 'es'),
+        systemInstruction: buildTaiwanSystemInstruction(),
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
             responseMimeType: "application/json",
@@ -1552,7 +1403,7 @@ ${focusStructsBlock}`;
     const candidate = await callGeminiAPI(body);
     const parsed = safeParseJSON(candidate);
     if (!parsed || !parsed.pregunta) {
-        throw new Error(isEn ? 'Could not generate quick oral question.' : 'No se pudo generar la pregunta rápida.');
+        throw new Error(tAI('errors.quickOralGenerateFailed'));
     }
     return parsed;
 };
@@ -1566,12 +1417,10 @@ const evaluateQuickOralResponse = async ({
     reactionMs = 0,
     targetSeconds = 8
 } = {}) => {
-    const isEn = isAILangEnglish();
-    const langName = getAILangName();
+    const targetLang = getAITargetLangName();
     const reactionSec = reactionMs > 0 ? (reactionMs / 1000).toFixed(1) : '?';
 
-    const prompt = isEn
-        ? `Evaluate a student's quick spoken response in a Taiwanese Mandarin class (Time-Attack oral drill).
+    const prompt = `Evaluate a student's quick spoken response in a Taiwanese Mandarin class (Time-Attack oral drill).
 Teacher's question: "${question}"
 Student's response: "${userResponse}"
 Reaction time: ${reactionSec}s (target: ${targetSeconds}s)
@@ -1582,26 +1431,12 @@ PEDAGOGICAL PRIORITY:
 
 Fields:
 - "veredicto": "natural" (natural & clear), "comprensible" (understood with minor grammar/wording slip), or "ajustar" (unclear or off-topic).
-- "feedback": 1 to 2 concise, encouraging sentences in English focusing on spoken naturalness. No double quotes inside JSON strings.
+- "feedback": 1 to 2 concise, encouraging sentences strictly in ${targetLang} focusing on spoken naturalness. No double quotes inside JSON strings.
 - "respuesta_natural": 1 short, idiomatic Taiwanese Mandarin reply (5 to 14 chars).
-- "pinyin_natural": Hanyu Pinyin with tone marks for "respuesta_natural".`
-        : `Evalúa la respuesta oral rápida de un estudiante en una clase de mandarín en Taiwán (reto Time-Attack).
-Pregunta del profesor: "${question}"
-Respuesta del estudiante: "${userResponse}"
-Tiempo de reacción: ${reactionSec}s (objetivo: ${targetSeconds}s)
-
-PRIORIDAD PEDAGÓGICA:
-- Prioriza la FLUIDEZ COMUNICATIVA, naturalidad y agilidad por encima de la longitud. Una respuesta corta y natural de 4 a 8 caracteres es EXCELENTE.
-- Ten en cuenta que la entrada puede venir de reconocimiento de voz (ignora falta de puntuación y menciona con tacto si hubo un homófono).
-
-Campos:
-- "veredicto": "natural" (natural y clara), "comprensible" (se entiende con un detalle menor), o "ajustar" (confusa o no responde la pregunta).
-- "feedback": 1 a 2 oraciones breves y motivadoras en ${langName} enfocadas en fluidez oral. Sin comillas dobles dentro de valores JSON.
-- "respuesta_natural": 1 respuesta corta y coloquial de Taiwán (5 a 14 caracteres).
-- "pinyin_natural": Pinyin con marcas tonales de "respuesta_natural".`;
+- "pinyin_natural": Hanyu Pinyin with tone marks for "respuesta_natural".`;
 
     const body = {
-        systemInstruction: buildTaiwanSystemInstruction(isEn ? 'en' : 'es'),
+        systemInstruction: buildTaiwanSystemInstruction(),
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
             responseMimeType: "application/json",
@@ -1623,7 +1458,7 @@ Campos:
     const candidate = await callGeminiAPI(body);
     const parsed = safeParseJSON(candidate);
     if (!parsed || !parsed.veredicto) {
-        throw new Error(isEn ? 'Could not evaluate response.' : 'No se pudo evaluar la respuesta.');
+        throw new Error(tAI('errors.quickOralEvaluateFailed'));
     }
     return parsed;
 };
@@ -1640,15 +1475,14 @@ const buildConversationSystemPrompt = ({
     focusStructures = [],
     selectedLessons = []
 } = {}) => {
-    const isEn = isAILangEnglish();
     const sampledFocus = sampleWordsWithPosDiversity(focusWords, 30);
     const sampledSupport = sampleWordsWithPosDiversity(supportWords, 35);
     const { focusVocabLine, supportVocabLine } = buildCompactVocabularyContext(sampledFocus, sampledSupport);
     const { focusStructsBlock } = buildCompactStructuresContext(focusStructures.slice(0, 8), []);
 
-    const title = isEn ? (scenario.titleEn || scenario.titleEs || 'Everyday chat in Taiwan') : (scenario.titleEs || 'Charla cotidiana en Taiwán');
-    const role = isEn ? (scenario.aiRoleEn || scenario.aiRoleEs || 'Friendly local in Taiwan') : (scenario.aiRoleEs || 'Amigo local en Taiwán');
-    const goal = isEn ? (scenario.goalEn || scenario.goalEs || 'Have a quick natural exchange.') : (scenario.goalEs || 'Mantener una charla breve y natural.');
+    const title = scenario.title || scenario.titleEn || scenario.titleEs || 'Everyday chat in Taiwan';
+    const role = scenario.aiRole || scenario.aiRoleEn || scenario.aiRoleEs || 'Friendly local in Taiwan';
+    const goal = scenario.goal || scenario.goalEn || scenario.goalEs || 'Have a quick natural exchange.';
 
     return `You are roleplaying a quick, natural spoken conversation in Taiwanese Traditional Mandarin (繁體中文 - Taiwan).
 SCENARIO: ${title}
@@ -1657,7 +1491,7 @@ GOAL: ${goal}
 STUDENT LEVEL: Lessons ${selectedLessons.join(', ') || 'All'}.
 
 STRICT CONVERSATION RULES:
-1. Speak ONLY in Taiwanese Traditional Mandarin (繁體中文, Taiwan phrasing like 捷運, 便利商店, 塊, 禮拜). Never switch to Spanish/English and never output Pinyin.
+1. Speak ONLY in Taiwanese Traditional Mandarin (繁體中文, Taiwan phrasing like 捷運, 便利商店, 塊, 禮拜). Never switch to non-Chinese languages and never output Pinyin.
 2. Keep EVERY reply super short and spoken: 1 to 2 natural sentences (8 to 24 characters max), ending with a gentle follow-up question to keep the flow alive.
 3. Stay 100% in character. Do NOT stop to lecture grammar during the conversation; if the user makes a small slip, respond naturally and keep talking.
 4. Prefer words and patterns from the student's lessons below so it stays comprehensible:
@@ -1680,8 +1514,7 @@ const continueQuickConversationTurn = async ({
     history = [],
     maxTurns = 4
 } = {}) => {
-    const isEn = isAILangEnglish();
-    const langName = getAILangName();
+    const targetLang = getAITargetLangName();
     const sysPrompt = buildConversationSystemPrompt({
         scenario,
         focusWords,
@@ -1706,7 +1539,7 @@ const continueQuickConversationTurn = async ({
             : `Continue naturally in character (turn ${userTurnsDone}/${maxTurns}). Reply in 1–2 short spoken sentences (10–24 Traditional Chinese chars) with a natural follow-up. Set "done": false.`;
 
     const prompt = `${turnInstruction}
-Also provide "hint": 1 very short reply idea in ${langName} (max 8 words, no double quotes) to help the student if they get stuck (empty string if "done": true).
+Also provide "hint": 1 very short reply idea strictly in ${targetLang} (max 8 words, no double quotes) to help the student if they get stuck (empty string if "done": true).
 ${recentTranscript ? `\nRECENT CHAT:\n${recentTranscript}` : ''}`;
 
     const body = {
@@ -1732,7 +1565,7 @@ ${recentTranscript ? `\nRECENT CHAT:\n${recentTranscript}` : ''}`;
     const raw = await callGeminiAPI(body);
     const parsed = safeParseJSON(raw);
     if (!parsed || typeof parsed.reply !== 'string' || !parsed.reply.trim()) {
-        throw new Error(isEn ? 'Could not continue conversation.' : 'No se pudo continuar la conversación.');
+        throw new Error(tAI('errors.conversationContinueFailed'));
     }
     return {
         reply: parsed.reply.trim(),
@@ -1749,16 +1582,13 @@ const evaluateQuickConversation = async ({
     scenario = {},
     transcript = []
 } = {}) => {
-    const isEn = isAILangEnglish();
-    const langName = getAILangName();
+    const targetLang = getAITargetLangName();
 
     const userLines = transcript.filter(m => m.role === 'user' && (m.text || '').trim());
     if (userLines.length === 0) {
         return {
             veredicto: 'ajustar',
-            resumen: isEn
-                ? 'No spoken or typed responses were captured during this chat. Try again and say at least one short sentence!'
-                : 'No se registraron respuestas durante la charla. ¡Intenta nuevamente y di al menos una oración corta!',
+            resumen: tAI('conversation.noResponsesCaptured'),
             mejoras: []
         };
     }
@@ -1768,29 +1598,19 @@ const evaluateQuickConversation = async ({
         .map(m => `${m.role === 'ai' ? 'AI' : 'USER'}: ${m.text}`)
         .join('\n');
 
-    const title = isEn ? (scenario.titleEn || scenario.titleEs || '') : (scenario.titleEs || '');
-    const prompt = isEn
-        ? `Review this quick Taiwanese Mandarin roleplay conversation ("${title}").
-Prioritize COMMUNICATIVE FLUENCY and natural Taiwanese phrasing. Keep feedback concise and encouraging in English (no double quotes inside JSON strings).
+    const title = scenario.title || scenario.titleEn || scenario.titleEs || '';
+    const prompt = `Review this quick Taiwanese Mandarin roleplay conversation ("${title}").
+Prioritize COMMUNICATIVE FLUENCY and natural Taiwanese phrasing. Write all feedback ("resumen" and "nota") strictly in ${targetLang}, concise and encouraging (no double quotes inside JSON strings).
 TRANSCRIPT:
 ${compactChat}
 
 Return:
 - "veredicto": "natural" | "comprensible" | "ajustar"
-- "resumen": 1-2 short encouraging sentences in English.
-- "mejoras": 0 to 2 concrete improvements from USER's lines (each with "dijiste", "natural" in Traditional Chinese, and "nota" in 1 short sentence).`
-        : `Evalúa esta conversación rápida en Mandarín Tradicional de Taiwán ("${title}").
-Prioriza la FLUIDEZ COMUNICATIVA y la naturalidad en Taiwán. Redacta todo en ${langName} de forma breve y motivadora (sin comillas dobles dentro de JSON).
-TRANSCRIPCIÓN:
-${compactChat}
-
-Devuelve:
-- "veredicto": "natural" | "comprensible" | "ajustar"
-- "resumen": 1-2 oraciones breves y motivadoras en ${langName}.
-- "mejoras": de 0 a 2 mejoras concretas sobre lo que dijo USER (cada una con "dijiste", "natural" en chino tradicional, y "nota" en 1 oración corta).`;
+- "resumen": 1-2 short encouraging sentences strictly in ${targetLang}.
+- "mejoras": 0 to 2 concrete improvements from USER's lines (each with "dijiste", "natural" in Traditional Chinese, and "nota" in 1 short sentence strictly in ${targetLang}).`;
 
     const body = {
-        systemInstruction: buildTaiwanSystemInstruction(isEn ? 'en' : 'es'),
+        systemInstruction: buildTaiwanSystemInstruction(),
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
             responseMimeType: "application/json",
@@ -1823,7 +1643,7 @@ Devuelve:
     const raw = await callGeminiAPI(body);
     const parsed = safeParseJSON(raw);
     if (!parsed || !parsed.veredicto) {
-        throw new Error(isEn ? 'Could not summarize conversation.' : 'No se pudo generar el resumen.');
+        throw new Error(tAI('errors.conversationSummarizeFailed'));
     }
     return {
         veredicto: parsed.veredicto,

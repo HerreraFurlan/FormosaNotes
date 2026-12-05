@@ -1,0 +1,145 @@
+{
+  "liveVoiceActive": "Voz en vivo activa",
+  "errorGetReply": "No se pudo obtener respuesta, intenta nuevamente.",
+  "liveUnavailableFallback": "Voz en vivo no disponible — usando modo de turnos rápidos.",
+  "conversationCompleted": "Conversación finalizada.",
+  "statusSpeaking": "Hablando...",
+  "statusMicMuted": "Micrófono silenciado",
+  "statusListeningNatural": "Escuchando — habla con naturalidad",
+  "statusListening": "Escuchando...",
+  "statusReplying": "Respondiendo...",
+  "statusYourTurn": "Tu turno",
+  "transcriptPlaceholder": "La transcripción aparecerá aquí...",
+  "lessonsAll": "Todas",
+  "lessonsLabel": "Lecciones",
+  "durationAriaLabel": "Duración",
+  "durationShort": "1 min · 4 turnos",
+  "durationLong": "2 min · 8 turnos",
+  "idleTitle": "Conversación Rápida Aleatoria",
+  "idleDesc": "Practica una conversación en vivo (de 1 a 2 minutos) o por turnos (de 4 a 8 turnos con pausas).",
+  "startLiveBtn": "Iniciar conversación en vivo",
+  "startTurnsBtn": "Iniciar conversación por turnos",
+  "preparingScenario": "Preparando escenario aleatorio, espera un momento...",
+  "hideTextBtn": "Ocultar texto",
+  "showTextBtn": "Ver texto",
+  "unmuteMicBtn": "Activar mic",
+  "muteMicBtn": "Silenciar mic",
+  "endLiveBtn": "Finalizar",
+  "endTurnsBtn": "Finalizar y ver resumen",
+  "replayBtn": "Repetir",
+  "hintBtn": "Pista",
+  "tapToSpeak": "Toca para hablar (zh-TW)",
+  "typeReplyBelow": "Escribe tu respuesta abajo",
+  "inputPlaceholder": "Habla o escribe en chino tradicional...",
+  "sendBtn": "Enviar",
+  "summarizingConversation": "Preparando resumen de la conversación...",
+  "verdictNatural": "Natural y Fluida",
+  "verdictAdjust": "Por Ajustar",
+  "verdictClear": "Comprensible",
+  "youSaidLabel": "Dijiste:",
+  "naturalLabel": "Natural:",
+  "listenAriaLabel": "Escuchar",
+  "viewFullTranscript": "Ver transcripción completa ({count})",
+  "scenarios": {
+    "tea_shop": {
+      "title": "En una tienda de té en Taipéi",
+      "aiRole": "Empleado amable de una tienda de bebidas",
+      "goal": "Ayudar al cliente a pedir una bebida."
+    },
+    "first_meet": {
+      "title": "Conociendo a un compañero nuevo",
+      "aiRole": "Estudiante taiwanés en tu misma clase",
+      "goal": "Presentarse y preguntar de dónde es y qué estudia."
+    },
+    "coffee_break": {
+      "title": "Pausa para café en la universidad",
+      "aiRole": "Amigo de la universidad",
+      "goal": "Charlar brevemente sobre qué tomar y cómo va el día."
+    },
+    "family_chat": {
+      "title": "Hablando de la familia",
+      "aiRole": "Amigo curioso de Taiwán",
+      "goal": "Conversar sobre cuántos son en la familia y qué hacen."
+    },
+    "photo_album": {
+      "title": "Viendo una foto en el celular",
+      "aiRole": "Compañero mirando tus fotos",
+      "goal": "Preguntar quiénes aparecen en la foto y qué les gusta hacer."
+    },
+    "weekend_plans": {
+      "title": "Planes para el fin de semana",
+      "aiRole": "Amigo que te invita a salir",
+      "goal": "Acordar qué actividad hacer este fin de semana."
+    },
+    "hobby_talk": {
+      "title": "Pasatiempos y tiempo libre",
+      "aiRole": "Compañero de intercambio de idiomas",
+      "goal": "Descubrir qué les gusta hacer después de clase."
+    },
+    "night_market": {
+      "title": "En el mercado nocturno",
+      "aiRole": "Amigo paseando contigo por el mercado nocturno",
+      "goal": "Decidir qué comida o bebida comprar."
+    },
+    "seven_eleven": {
+      "title": "Comprando en un 7-Eleven",
+      "aiRole": "Cajero de tienda de conveniencia en Taiwán",
+      "goal": "Atender una compra rápida y preguntar si necesita bolsa o recibo."
+    },
+    "restaurant_order": {
+      "title": "Almorzando en un restaurante local",
+      "aiRole": "Mesero de un restaurante de fideos en Taiwán",
+      "goal": "Tomar el pedido de comida y bebida."
+    },
+    "spicy_food": {
+      "title": "Recomendando comida de Taiwán",
+      "aiRole": "Amigo taiwanés recomendando platos",
+      "goal": "Preguntar gustos de comida y recomendar un plato."
+    },
+    "directions_mrt": {
+      "title": "Buscando la estación de MRT",
+      "aiRole": "Transeúnte amable en Taipéi",
+      "goal": "Dar indicaciones sencillas para llegar a la estación."
+    },
+    "meeting_time": {
+      "title": "Quedando a una hora para estudiar",
+      "aiRole": "Compañero organizando una sesión de estudio",
+      "goal": "Acordar hora y lugar para verse mañana."
+    },
+    "daily_routine": {
+      "title": "Rutina de clases y horarios",
+      "aiRole": "Amigo preguntando por tu horario",
+      "goal": "Hablar de a qué hora te levantas y cuándo tienes clase."
+    },
+    "late_friend": {
+      "title": "Esperando a un amigo",
+      "aiRole": "Amigo que acaba de llegar tarde",
+      "goal": "Disculparse y decidir a dónde ir ahora."
+    },
+    "travel_hsr": {
+      "title": "Viajando en tren de alta velocidad",
+      "aiRole": "Amigo planeando un viaje a Tainan o Kaohsiung",
+      "goal": "Elegir transporte (高鐵/火車) y qué visitar."
+    },
+    "commute_taipei": {
+      "title": "Cómo llegar a la escuela",
+      "aiRole": "Compañero hablando del transporte diario",
+      "goal": "Comparar MRT, autobús o caminar y cuánto tarda."
+    },
+    "weather_trip": {
+      "title": "Clima y planes al aire libre",
+      "aiRole": "Amigo revisando el clima antes de salir",
+      "goal": "Comentar el clima y decidir si ir al parque o a un café."
+    },
+    "taiwan_seasons": {
+      "title": "Verano e invierno en Taiwán",
+      "aiRole": "Amigo local charlando sobre el clima",
+      "goal": "Comparar el clima de Taiwán con el de tu país."
+    },
+    "gift_shopping": {
+      "title": "Comprando un recuerdo",
+      "aiRole": "Vendedor en una tienda de regalos en Taiwán",
+      "goal": "Ayudar a elegir un regalo y hablar del precio."
+    }
+  }
+}

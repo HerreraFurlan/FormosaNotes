@@ -1,0 +1,212 @@
+{
+  "chars": {
+    "在": "At / In",
+    "跟": "With",
+    "給": "To / For",
+    "從": "From",
+    "到": "To / Until",
+    "對": "To / Towards",
+    "幫": "For / Help",
+    "不": "Not",
+    "沒": "Did not / Have not",
+    "很": "Very",
+    "也": "Also",
+    "都": "All / Both",
+    "常": "Often",
+    "再": "Again",
+    "真": "Really",
+    "最": "Most",
+    "太": "Too",
+    "的": "(Possessive / Modifier)",
+    "得": "(Degree complement)",
+    "了": "(Completed aspect)",
+    "過": "(Experiential aspect)",
+    "嗎": "(Yes/No question)",
+    "呢": "(And what about...?)",
+    "吧": "(Suggestion)",
+    "啊": "(Emphasis)",
+    "們": "(Plural)",
+    "這": "This",
+    "那": "That",
+    "哪": "Which",
+    "每": "Every / Each",
+    "第": "(Ordinal prefix)",
+    "一": "One",
+    "二": "Two (counting)",
+    "兩": "Two (with measure word)",
+    "三": "Three",
+    "四": "Four",
+    "五": "Five",
+    "六": "Six",
+    "七": "Seven",
+    "八": "Eight",
+    "九": "Nine",
+    "十": "Ten",
+    "百": "Hundred",
+    "千": "Thousand",
+    "萬": "Ten thousand",
+    "半": "Half",
+    "幾": "How many",
+    "多少": "How much / How many",
+    "個": "General measure word",
+    "是": "To be",
+    "有": "To have / There is",
+    "臭": "Smelly / Stinky"
+  },
+  "homographs": {
+    "jiaMeasure": "Measure word for shops, restaurants, companies",
+    "jiaNoun": "Home / Family / House",
+    "deComplement": "Degree complement particle",
+    "deiAux": "Must / Have to (obligation)",
+    "dianClock": "O'clock",
+    "dianOrder": "To order (food)",
+    "zaiProgressive": "Be ...-ing (progressive aspect)",
+    "zaiPrep": "At / In (location preposition)",
+    "zaiLocative": "To be at / located in (locative verb)"
+  },
+  "capsules": {
+    "TIME_FRAME": "WHEN · TIME FRAME",
+    "LOCATION": "WHERE · LOCATION (Prep+N)",
+    "COMPANY_SCOPE": "WITH / TO WHOM · SCOPE",
+    "NOUN_PHRASE": "NOUN PHRASE",
+    "VERBAL_COMPLEX": "ACTION · VERBAL COMPLEX",
+    "ASPECTUAL_STATE": "ACTION · ASPECTUAL STATE",
+    "STATE_DEGREE": "STATE · DEGREE (Adv+Vs)",
+    "SEPARABLE_EXPANDED": "V-sep · SEPARABLE VERB",
+    "SUBJECT_NP": "SUBJECT / TOPIC · NP",
+    "OBJECT_NP": "WHAT / OBJECT · NP"
+  },
+  "atomicSlots": {
+    "topic": "TOPIC",
+    "when": "WHEN",
+    "where": "WHERE ({prep})",
+    "preposition": "PREPOSITION",
+    "modalAdv": "MODAL / ADV",
+    "state": "STATE ({pos})",
+    "action": "ACTION ({pos})",
+    "place": "PLACE",
+    "finalParticle": "FINAL PARTICLE",
+    "nominal": "NOMINAL"
+  },
+  "posLabels": {
+    "num": "Num · Numeral",
+    "det": "Det · Determiner"
+  },
+  "rules": {
+    "placeAfterVerb": {
+      "title": "Spatial Order: Location before Action",
+      "message": "In Chinese syntax, the setting «{place}» must be established BEFORE the verb «{verb}» (Subject + 在 + Place + Verb).",
+      "fixLabel": "🧲 Snap «{place}» before «{verb}»"
+    },
+    "timeAfterVerb": {
+      "title": "Temporal Order: Time Frame before Action",
+      "message": "Time expressions like «{time}» never go at the end after the verb «{verb}» in Chinese. Place them right after the Subject or at the very beginning.",
+      "fixLabel": "🧲 Move «{time}» before «{verb}»"
+    },
+    "companyAfterVerb": {
+      "title": "Prepositional Phrase before Verb",
+      "message": "Prepositional phrases like «{phrase}» (with/to someone) must precede the main action «{verb}».",
+      "fixLabel": "🧲 Snap «{phrase}» before «{verb}»"
+    },
+    "copulaWithVs": {
+      "title": "State Verbs (Vs) do not use «是»",
+      "message": "«{word}» is a State Verb ({pos}: 不及物狀態動詞), so it already means \"to be {meaning}\". Replace «是» with degree adverb «很».",
+      "fixLabel": "🔄 Replace «是» with «很»"
+    },
+    "detWithoutMeasure": {
+      "title": "Missing Measure Word (M · 量詞)",
+      "message": "Between «{det}» ({pos}) and noun «{noun}» (N), Chinese requires a Measure Word (M) following the [Det + Num + M + N] structure, such as «{clf}» ({det}{clf}{noun}).",
+      "fixLabel": "➕ Insert classifier «{clf}» ({pinyin})"
+    },
+    "advAfterVerb": {
+      "title": "Adverb (Adv) must precede the Verb",
+      "message": "Adverb «{adv}» cannot be placed after verb «{verb}». In Chinese, adverbs always modify from the left: «{adv}{verb}».",
+      "fixLabel": "🧲 Move «{adv}» before «{verb}»"
+    },
+    "vsepWithExternalObj": {
+      "title": "Separable Verb ({pos} · 離合詞) already has an inner object",
+      "message": "«{word}» is an intransitive separable verb ({part1} + {part2}) and already includes its own inner object («{part2}»). Click ⇄ on «{word}» to split it or use a preposition.",
+      "fixLabel": "⇄ Split «{word}» into «{part1} + {part2}»"
+    },
+    "finalPtcMisplaced": {
+      "title": "Sentence-final particle «{ptc}» (Ptc) must go at the end",
+      "message": "Modal particle «{ptc}» transforms the whole sentence and must be placed at the very end.",
+      "fixLabel": "🧲 Move «{ptc}» to the end"
+    },
+    "buWithYou": {
+      "title": "«有» is never negated with «不»",
+      "message": "In Mandarin, possession/existence «{word}» is always negated with «沒» (沒有), never «*不{word}».",
+      "fixLabel": "🔄 Replace «不» with «沒»"
+    },
+    "erBeforeMeasure": {
+      "title": "Use «兩» instead of «二» before Measure Words",
+      "message": "Before a Measure Word like «{measure}», the quantity 2 must be «兩» («兩{measure}»), not «*二{measure}».",
+      "fixLabel": "🔄 Replace «二» with «兩»"
+    },
+    "douBeforeSubject": {
+      "title": "Scope Adverb «都» must follow the Subject",
+      "message": "«都» (all/both) totalizes the element to its LEFT. Place the subject «{subject}» before «都» («{subject}都...»).",
+      "fixLabel": "🧲 Move «都» after «{subject}»"
+    },
+    "adverbOrderError": {
+      "title": "Adverb Hierarchy: «{first}» precedes «{second}»",
+      "message": "In Mandarin adverbial order, «{first}» must precede «{second}» («{first}{second}», not «*{second}{first}»).",
+      "fixLabel": "🔄 Swap to «{first}{second}»"
+    },
+    "aNotAWithMa": {
+      "title": "Redundant Question: Do not combine A-not-A with «嗎»",
+      "message": "An A-not-A structure (like «是不是» or «V不V») is already a question and cannot take final particle «嗎».",
+      "fixLabel": "🗑️ Remove redundant «嗎»"
+    },
+    "heLinkingVerbs": {
+      "title": "Conjunction «和» only links Nouns, never Verbs",
+      "message": "In Chinese, «和» can only connect nouns/pronouns (A 和 B). To link two verb phrases, use adverb «也» before the second verb.",
+      "fixLabel": "🔄 Replace «和» with «也»"
+    },
+    "progressiveZaiWithVs": {
+      "title": "Progressive «在» cannot modify State Verbs (Vs)",
+      "message": "State verb «{word}» ({pos}) describes a quality/state, not an ongoing action. Use degree adverb «很» instead of «在».",
+      "fixLabel": "🔄 Replace «在» with «很»"
+    },
+    "reversedTimeHierarchy": {
+      "title": "Time Hierarchy: Larger unit must precede smaller unit",
+      "message": "Chinese time expressions strictly follow the Macro-to-Micro order: «{larger}» (larger) must come before «{smaller}» (smaller).",
+      "fixLabel": "🔄 Swap to «{larger}{smaller}»"
+    },
+    "biWithDegreeAdv": {
+      "title": "Do not use «{adv}» in «比» comparisons",
+      "message": "In a «比» comparison (A 比 B + Vs), degree adverbs like «{adv}» cannot precede «{state}». Use «{state}» directly or «{state}得多 / {state}一點».",
+      "fixLabel": "🗑️ Remove «{adv}»"
+    },
+    "buBeforeBijiao": {
+      "title": "Order with «比較»: «比較{neg}», not «*{neg}比較»",
+      "message": "When negating a «比較» comparison, «比較» precedes the negation: «比較{neg} + Vs» (relatively not...), never «*{neg}比較».",
+      "fixLabel": "🔄 Swap to «比較{neg}»"
+    }
+  },
+  "ghosts": {
+    "whenBeforeAction": "+ WHEN (Before Action)",
+    "topicTimeStart": "+ TOPIC TIME (Start)",
+    "wherePrep": "+ WHERE ({prep} + Place)",
+    "scopePrep": "+ SCOPE ({prep} + N)",
+    "fuseLocation": "+ FUSE LOCATION (在 + Place)",
+    "destinationPlace": "+ DESTINATION / PLACE",
+    "fuseNumeral": "+ FUSE NUMERAL (Det + Num)",
+    "quantityBeforeM": "+ QUANTITY BEFORE M (Num + M)",
+    "numeral": "+ NUMERAL (Num)",
+    "fuseMeasure": "+ FUSE MEASURE (Det/Num + M)",
+    "measure": "+ MEASURE (M)",
+    "modifyActionState": "+ MODIFY ACTION/STATE",
+    "statePos": "+ STATE ({pos})",
+    "actionPos": "+ ACTION ({pos})",
+    "particle": "+ PARTICLE (Ptc)",
+    "completeNp": "+ COMPLETE NP ([Det+Num+M] + N)",
+    "whoSubject": "+ WHO / SUBJECT",
+    "whatObject": "+ WHAT / OBJECT",
+    "subjectNoun": "+ SUBJECT / NOUN"
+  },
+  "sepVerb": {
+    "head": "{meaning} (verb)",
+    "obj": "{meaning} (inner object)"
+  }
+}

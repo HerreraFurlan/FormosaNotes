@@ -1,0 +1,212 @@
+{
+  "chars": {
+    "在": "En / Estar en",
+    "跟": "Con",
+    "給": "A / Para",
+    "從": "Desde",
+    "到": "Hasta / A",
+    "對": "Hacia / Para",
+    "幫": "Ayudar / Para",
+    "不": "No",
+    "沒": "No (pasado/tener)",
+    "很": "Muy",
+    "也": "También",
+    "都": "Todos / Ambos",
+    "常": "A menudo",
+    "再": "De nuevo",
+    "真": "Realmente",
+    "最": "El más",
+    "太": "Demasiado",
+    "的": "(Posesivo / Modificador)",
+    "得": "(Complemento de grado)",
+    "了": "(Aspecto completado)",
+    "過": "(Experiencia pasada)",
+    "嗎": "(Pregunta Sí/No)",
+    "呢": "(¿Y...?)",
+    "吧": "(Sugerencia)",
+    "啊": "(Énfasis)",
+    "們": "(Plural)",
+    "這": "Este",
+    "那": "Ese / Aquel",
+    "哪": "Cuál",
+    "每": "Cada",
+    "第": "(Prefijo ordinal)",
+    "一": "Uno",
+    "二": "Dos (conteo)",
+    "兩": "Dos (con clasificador)",
+    "三": "Tres",
+    "四": "Cuatro",
+    "五": "Cinco",
+    "六": "Seis",
+    "七": "Siete",
+    "八": "Ocho",
+    "九": "Nueve",
+    "十": "Diez",
+    "百": "Cien",
+    "千": "Mil",
+    "萬": "Diez mil",
+    "半": "Medio / Mitad",
+    "幾": "Cuántos",
+    "多少": "Cuánto / Cuántos",
+    "個": "Clasificador general",
+    "是": "Ser",
+    "有": "Tener / Haber",
+    "臭": "Oler mal / Apestoso"
+  },
+  "homographs": {
+    "jiaMeasure": "Clasificador para tiendas, restaurantes, empresas",
+    "jiaNoun": "Casa / Familia / Hogar",
+    "deComplement": "Partícula de complemento de grado",
+    "deiAux": "Tener que / Deber (obligación)",
+    "dianClock": "Punto / Hora en punto",
+    "dianOrder": "Pedir / Ordenar (comida)",
+    "zaiProgressive": "Estar... (haciendo algo / progresivo)",
+    "zaiPrep": "En (preposición de lugar)",
+    "zaiLocative": "Estar en / Quedar en (verbo locativo)"
+  },
+  "capsules": {
+    "TIME_FRAME": "CUÁNDO · MARCO TEMPORAL",
+    "LOCATION": "DÓNDE · LUGAR (Prep+N)",
+    "COMPANY_SCOPE": "CON / A QUIÉN · ÁMBITO",
+    "NOUN_PHRASE": "SINTAGMA NOMINAL",
+    "VERBAL_COMPLEX": "ACCIÓN · COMPLEJO VERBAL",
+    "ASPECTUAL_STATE": "ACCIÓN · ESTADO ASPECTUAL",
+    "STATE_DEGREE": "ESTADO · GRADO (Adv+Vs)",
+    "SEPARABLE_EXPANDED": "V-sep · VERBO SEPARABLE",
+    "SUBJECT_NP": "SUJETO / TÓPICO · SN",
+    "OBJECT_NP": "QUÉ / OBJETO · SN"
+  },
+  "atomicSlots": {
+    "topic": "TÓPICO",
+    "when": "CUÁNDO",
+    "where": "DÓNDE ({prep})",
+    "preposition": "PREPOSICIÓN",
+    "modalAdv": "MODAL / ADV",
+    "state": "ESTADO ({pos})",
+    "action": "ACCIÓN ({pos})",
+    "place": "LUGAR",
+    "finalParticle": "PARTÍCULA FINAL",
+    "nominal": "NOMINAL"
+  },
+  "posLabels": {
+    "num": "Num · Numeral",
+    "det": "Det · Determinante"
+  },
+  "rules": {
+    "placeAfterVerb": {
+      "title": "Orden Espacial: El lugar va antes de la acción",
+      "message": "En mandarín, el escenario de lugar «{place}» se construye ANTES de la acción «{verb}» (Sujeto + 在 + Lugar + Verbo).",
+      "fixLabel": "🧲 Imantar «{place}» antes de «{verb}»"
+    },
+    "timeAfterVerb": {
+      "title": "Orden Temporal: El tiempo precede a la acción",
+      "message": "En chino, el marco temporal «{time}» nunca va al final tras el verbo «{verb}». Se coloca al inicio o justo después del sujeto.",
+      "fixLabel": "🧲 Imantar «{time}» antes de «{verb}»"
+    },
+    "companyAfterVerb": {
+      "title": "Bloque con Preposición (介詞) antes del Verbo",
+      "message": "En chino, el complemento de compañía o destinatario «{phrase}» se ubica ANTES del verbo principal «{verb}».",
+      "fixLabel": "🧲 Imantar «{phrase}» antes de «{verb}»"
+    },
+    "copulaWithVs": {
+      "title": "Los Verbos de Estado (Vs) no usan «是»",
+      "message": "«{word}» es un Verbo de Estado ({pos}: 不及物狀態動詞) y ya significa \"ser/estar {meaning}\". En mandarín no se dice «是{word}», sino «很{word}».",
+      "fixLabel": "🔄 Reemplazar «是» por «很»"
+    },
+    "detWithoutMeasure": {
+      "title": "Falta el Clasificador (M · 量詞)",
+      "message": "Entre «{det}» ({pos}) y el sustantivo «{noun}» (N) es obligatorio un Clasificador (M · 量詞) según la estructura [Det + Num + M + N], como «{clf}» ({det}{clf}{noun}).",
+      "fixLabel": "➕ Insertar clasificador «{clf}» ({pinyin})"
+    },
+    "advAfterVerb": {
+      "title": "El Adverbio (Adv · 副詞) siempre va antes del Verbo",
+      "message": "El adverbio «{adv}» no puede ir después del verbo «{verb}». En mandarín los adverbios siempre preceden a la acción o estado: «{adv}{verb}».",
+      "fixLabel": "🧲 Imantar «{adv}» antes de «{verb}»"
+    },
+    "vsepWithExternalObj": {
+      "title": "Verbo Separable ({pos} · 離合詞) con objeto interno",
+      "message": "«{word}» es un verbo separable intransitivo ({part1} + {part2}) y ya incluye su propio objeto interno («{part2}»). Puedes dividirlo con el botón ⇄ o usar una preposición antes.",
+      "fixLabel": "⇄ Separar «{word}» en «{part1} + {part2}»"
+    },
+    "finalPtcMisplaced": {
+      "title": "La partícula modal «{ptc}» va al final de la oración",
+      "message": "La partícula modal «{ptc}» afecta a toda la oración y debe colocarse en el último slot al final.",
+      "fixLabel": "🧲 Imantar «{ptc}» al final"
+    },
+    "buWithYou": {
+      "title": "El verbo «有» nunca se niega con «不»",
+      "message": "En mandarín, el verbo «{word}» se niega exclusivamente con «沒» («沒有»), nunca con «*不{word}».",
+      "fixLabel": "🔄 Reemplazar «不» por «沒»"
+    },
+    "erBeforeMeasure": {
+      "title": "Usa «兩» en lugar de «二» ante Clasificadores (M)",
+      "message": "Delante de un clasificador como «{measure}» (M), la cantidad 2 se expresa siempre con «兩» («兩{measure}»), nunca «*二{measure}».",
+      "fixLabel": "🔄 Reemplazar «二» por «兩»"
+    },
+    "douBeforeSubject": {
+      "title": "El adverbio «都» debe ir después del Sujeto",
+      "message": "«都» (todos/ambos) cuantifica a los elementos que están a su IZQUIERDA. Coloca el sujeto «{subject}» antes de «都» («{subject}都...»).",
+      "fixLabel": "🧲 Imantar «都» después de «{subject}»"
+    },
+    "adverbOrderError": {
+      "title": "Jerarquía Adverbial: «{first}» va antes que «{second}»",
+      "message": "En la jerarquía de adverbios del mandarín, «{first}» siempre precede a «{second}» («{first}{second}», nunca «*{second}{first}»).",
+      "fixLabel": "🔄 Invertir a «{first}{second}»"
+    },
+    "aNotAWithMa": {
+      "title": "Doble pregunta: No combines A-not-A con «嗎»",
+      "message": "La estructura A-not-A (como «是不是», «要不要» o «V不V») ya es una pregunta por sí misma y no admite la partícula «嗎» al final.",
+      "fixLabel": "🗑️ Eliminar «嗎» redundante"
+    },
+    "heLinkingVerbs": {
+      "title": "La conjunción «和» solo une sustantivos, nunca verbos",
+      "message": "En mandarín, «和» solo conecta sustantivos o pronombres. Para unir dos acciones o predicados verbales, usa el adverbio «也» antes del segundo verbo.",
+      "fixLabel": "🔄 Reemplazar «和» por «也»"
+    },
+    "progressiveZaiWithVs": {
+      "title": "El progresivo «在» no se usa con Verbos de Estado (Vs)",
+      "message": "«{word}» ({pos}) es un verbo de estado estático, no una acción en progreso. Usa «很{word}» en lugar de «*在{word}».",
+      "fixLabel": "🔄 Reemplazar «在» por «很»"
+    },
+    "reversedTimeHierarchy": {
+      "title": "Jerarquía Temporal: De la unidad mayor a la menor",
+      "message": "En chino el tiempo sigue estrictamente el orden Mayor → Menor: «{larger}» debe ir antes que «{smaller}» («{larger}{smaller}»).",
+      "fixLabel": "🔄 Ordenar como «{larger}{smaller}»"
+    },
+    "biWithDegreeAdv": {
+      "title": "No uses «{adv}» en comparaciones con «比»",
+      "message": "En la estructura comparativa «A 比 B + Vs», no se colocan adverbios de grado absoluto como «{adv}» antes de «{state}». Usa «{state}» directamente.",
+      "fixLabel": "🗑️ Eliminar «{adv}»"
+    },
+    "buBeforeBijiao": {
+      "title": "Orden con «比較»: se dice «比較{neg}», no «*{neg}比較»",
+      "message": "Al negar con el adverbio comparativo «比較», éste siempre precede a la negación: «比較{neg}...», nunca «*{neg}比較».",
+      "fixLabel": "🔄 Invertir a «比較{neg}»"
+    }
+  },
+  "ghosts": {
+    "whenBeforeAction": "+ CUÁNDO (Antes del Verbo)",
+    "topicTimeStart": "+ TÓPICO TEMPORAL (Inicio)",
+    "wherePrep": "+ DÓNDE ({prep} + Lugar)",
+    "scopePrep": "+ ÁMBITO ({prep} + N)",
+    "fuseLocation": "+ FUSIONAR LUGAR (在 + Lugar)",
+    "destinationPlace": "+ DESTINO / LUGAR",
+    "fuseNumeral": "+ FUSIONAR NUMERAL (Det + Num)",
+    "quantityBeforeM": "+ CANTIDAD ANTES DE M (Num + M)",
+    "numeral": "+ NUMERAL (Num)",
+    "fuseMeasure": "+ FUSIONAR CLASIFICADOR (Det/Num + M)",
+    "measure": "+ CLASIFICADOR (M)",
+    "modifyActionState": "+ MODIFICAR ACCIÓN / ESTADO",
+    "statePos": "+ ESTADO ({pos})",
+    "actionPos": "+ ACCIÓN ({pos})",
+    "particle": "+ PARTÍCULA (Ptc)",
+    "completeNp": "+ COMPLETAR SN ([Det+Num+M] + N)",
+    "whoSubject": "+ QUIÉN / SUJETO",
+    "whatObject": "+ QUÉ / OBJETO",
+    "subjectNoun": "+ SUJETO / SUSTANTIVO"
+  },
+  "sepVerb": {
+    "head": "{meaning} (verbo)",
+    "obj": "{meaning} (objeto interno)"
+  }
+}

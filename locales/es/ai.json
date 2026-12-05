@@ -1,0 +1,29 @@
+{
+  "errors": {
+    "invalidEmptyResponse": "Respuesta inválida o vacía de Gemini.",
+    "truncatedOutput": "TRUNCATED_OUTPUT: La respuesta de Gemini alcanzó el límite de tokens.",
+    "apiStatusError": "Error en la API de Gemini: {status}",
+    "noApiKey": "No hay clave de API configurada. Configura la variable GEMINI_API_KEY en Vercel o ingresa tu clave en Configuración.",
+    "noAvailableModel": "No se pudo conectar con ningún modelo de Gemini disponible.",
+    "incompleteEvalResponse": "Respuesta incompleta de evaluación por Gemini.",
+    "quickOralGenerateFailed": "No se pudo generar la pregunta rápida.",
+    "quickOralEvaluateFailed": "No se pudo evaluar la respuesta.",
+    "conversationContinueFailed": "No se pudo continuar la conversación.",
+    "conversationSummarizeFailed": "No se pudo generar el resumen."
+  },
+  "sentenceCheck": {
+    "fallbackCorrect": "La oración es sintácticamente correcta.",
+    "fallbackNeedsReview": "Requiere revisión o ajuste.",
+    "fallbackError": "No se pudo evaluar detalladamente la oración."
+  },
+  "examEval": {
+    "noAnswer": "No se ingresó respuesta.",
+    "mustBeTraditionalChinese": "La respuesta debe escribirse en chino tradicional.",
+    "noResponsesSubmitted": "No se enviaron respuestas escritas en chino para evaluar.",
+    "couldNotGradeItem": "No se pudo evaluar este reactivo.",
+    "defaultSummary": "Sección de redacción evaluada."
+  },
+  "conversation": {
+    "noResponsesCaptured": "No se registraron respuestas durante la charla. ¡Intenta nuevamente y di al menos una oración corta!"
+  }
+}

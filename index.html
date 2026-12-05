@@ -8,6 +8,15 @@
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <meta name="description"
         content="Herramienta personal para estudiar chino mandarín tradicional (Taiwán). Estudia flashcards, construye oraciones y exporta a PDF.">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('appchino_lang');
+                var lang = saved || ((navigator.language || 'es').toLowerCase().startsWith('en') ? 'en' : 'es');
+                document.documentElement.lang = lang;
+            } catch (_) {}
+        })();
+    </script>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +37,7 @@
 
     <!-- Mobile Topbar (prevents hamburger overlap on small screens) -->
     <header class="mobile-topbar" id="mobile-topbar">
-        <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Abrir menú">
+        <button class="sidebar-toggle" id="sidebar-toggle" data-i18n-aria="openMenuAria" aria-label="Abrir menú">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="3" y1="6" x2="21" y2="6" />
                 <line x1="3" y1="12" x2="21" y2="12" />
@@ -51,7 +60,7 @@
                     <small data-i18n="appSubtitle">Mandarín Tradicional</small>
                 </div>
             </div>
-            <button class="sidebar-collapse-btn" id="sidebar-collapse-btn" data-tooltip="Colapsar menú" title="Colapsar menú" aria-label="Colapsar o expandir menú">
+            <button class="sidebar-collapse-btn" id="sidebar-collapse-btn" data-i18n-tooltip="collapseMenu" data-i18n-aria="toggleMenuAria" data-tooltip="Colapsar menú" title="Colapsar menú" aria-label="Colapsar o expandir menú">
                 <svg class="collapse-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polyline points="15 18 9 12 15 6" />
                 </svg>
@@ -60,14 +69,14 @@
 
         <nav class="sidebar-nav">
             <div class="nav-label" data-i18n="navStudyHeader">Estudio</div>
-            <button class="nav-item active" data-section="biblioteca" data-tooltip="Biblioteca" title="Biblioteca">
+            <button class="nav-item active" data-section="biblioteca" data-i18n-tooltip="navLibrary" data-tooltip="Biblioteca" title="Biblioteca">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M4 19.5A2.5 2.5 0 016.5 17H20" />
                     <path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" />
                 </svg>
                 <span class="nav-text" data-i18n="navLibrary">Biblioteca</span>
             </button>
-            <button class="nav-item" data-section="estudio" data-tooltip="Modo Estudio" title="Modo Estudio">
+            <button class="nav-item" data-section="estudio" data-i18n-tooltip="navStudy" data-tooltip="Modo Estudio" title="Modo Estudio">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="10" />
                     <polyline points="12 6 12 12 16 14" />
@@ -77,7 +86,7 @@
 
             <div class="nav-divider"></div>
             <div class="nav-label" data-i18n="navPracticeHeader">Práctica</div>
-            <button class="nav-item" data-section="constructor" data-tooltip="Constructor" title="Constructor">
+            <button class="nav-item" data-section="constructor" data-i18n-tooltip="navBuilder" data-tooltip="Constructor" title="Constructor">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <rect x="3" y="3" width="7" height="7" />
                     <rect x="14" y="3" width="7" height="7" />
@@ -86,7 +95,7 @@
                 </svg>
                 <span class="nav-text" data-i18n="navBuilder">Constructor</span>
             </button>
-            <button class="nav-item" data-section="estructuras" data-tooltip="Estructuras" title="Estructuras">
+            <button class="nav-item" data-section="estructuras" data-i18n-tooltip="navStructures" data-tooltip="Estructuras" title="Estructuras">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
                     <polyline points="14 2 14 8 20 8" />
@@ -95,7 +104,7 @@
                 </svg>
                 <span class="nav-text" data-i18n="navStructures">Estructuras</span>
             </button>
-            <button class="nav-item" data-section="exam" data-tooltip="Simulación de examen" title="Simulación de examen">
+            <button class="nav-item" data-section="exam" data-i18n-tooltip="navExam" data-tooltip="Simulación de examen" title="Simulación de examen">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
                     <polyline points="14 2 14 8 20 8" />
@@ -103,7 +112,7 @@
                 </svg>
                 <span class="nav-text" data-i18n="navExam">Simulación de examen</span>
             </button>
-            <button class="nav-item" data-section="pregunta-rapida" data-tooltip="Conversación" title="Conversación">
+            <button class="nav-item" data-section="pregunta-rapida" data-i18n-tooltip="navQuickOral" data-tooltip="Conversación" title="Conversación">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
                     <path d="M19 10v2a7 7 0 01-14 0v-2" />
@@ -115,7 +124,7 @@
 
             <div class="nav-divider"></div>
             <div class="nav-label" data-i18n="navTools">Herramientas</div>
-            <button class="nav-item" data-section="exportar" data-tooltip="Imprimir Flashcards" title="Imprimir Flashcards">
+            <button class="nav-item" data-section="exportar" data-i18n-tooltip="navExport" data-tooltip="Imprimir Flashcards" title="Imprimir Flashcards">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
                     <polyline points="7 10 12 15 17 10" />
@@ -126,7 +135,7 @@
         </nav>
 
         <div class="sidebar-footer">
-            <button class="nav-item" id="btn-open-settings" data-tooltip="Configuración" title="Configuración">
+            <button class="nav-item" id="btn-open-settings" data-i18n-tooltip="navSettings" data-tooltip="Configuración" title="Configuración">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="3" />
                     <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z" />
@@ -193,7 +202,7 @@
                 <div class="builder-area">
                     <div class="builder-header">
                         <h3 data-i18n="builderHeader">Zona de Construcción</h3>
-                        <button class="btn btn-ghost btn-sm" id="btn-clear-builder" title="Eliminar todas las fichas de la zona de construcción" disabled>
+                        <button class="btn btn-ghost btn-sm" id="btn-clear-builder" data-i18n-title="builderClearTitle" title="Eliminar todas las fichas de la zona de construcción" disabled>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
                                 <polyline points="3 6 5 6 21 6"></polyline>
                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -344,12 +353,9 @@
                         </button>
                     </div>
 
-                    <!-- Centro: Segmented Control de Modalidad (4 pestañas) -->
-                    <div class="study-mode-segmented" role="tablist" aria-label="Modalidad de estudio">
-                        <button type="button" class="study-mode-tab active" data-study-mode="oido" role="tab">
-                            <span data-i18n="studyTabAudioShort">Solo Oído</span>
-                        </button>
-                        <button type="button" class="study-mode-tab" data-study-mode="caracteres" role="tab">
+                    <!-- Centro: Segmented Control de Modalidad (3 pestañas) -->
+                    <div class="study-mode-segmented" role="tablist" data-i18n-aria="studyModeTablistAria" aria-label="Modalidad de estudio">
+                        <button type="button" class="study-mode-tab active" data-study-mode="caracteres" role="tab">
                             <span data-i18n="studyTabCharsShort">Caracteres</span>
                         </button>
                         <button type="button" class="study-mode-tab" data-study-mode="pronunciacion" role="tab">
@@ -391,24 +397,31 @@
                                 </svg>
                             </button>
                             <div class="filter-dropdown-menu filter-dropdown-menu-right study-options-popover">
-                                <label class="switch-label popover-switch-row" title="Mostrar badge de categoría gramatical en la tarjeta">
+                                <label class="switch-label popover-switch-row" data-i18n-title="studyShowCategoryTitle" title="Mostrar badge de categoría gramatical en la tarjeta">
                                     <span data-i18n="studyShowCategory">Mostrar categoría</span>
                                     <span class="switch">
                                         <input type="checkbox" id="study-toggle-categoria" checked>
                                         <span class="slider"></span>
                                     </span>
                                 </label>
-                                <label class="switch-label popover-switch-row" title="Mostrar notas históricas y mnemotécnicas al voltear">
+                                <label class="switch-label popover-switch-row" data-i18n-title="studyShowNotesTitle" title="Mostrar notas históricas y mnemotécnicas al voltear">
                                     <span data-i18n="studyShowNotes">Mostrar notas (reverso)</span>
                                     <span class="switch">
                                         <input type="checkbox" id="study-toggle-notas" checked>
                                         <span class="slider"></span>
                                     </span>
                                 </label>
-                                <label class="switch-label popover-switch-row" title="Mostrar descomposición de radicales al voltear">
+                                <label class="switch-label popover-switch-row" data-i18n-title="studyShowRadicalsTitle" title="Mostrar descomposición de radicales al voltear">
                                     <span data-i18n="studyShowRadicals">Mostrar radicales (reverso)</span>
                                     <span class="switch">
                                         <input type="checkbox" id="study-toggle-radicales" checked>
+                                        <span class="slider"></span>
+                                    </span>
+                                </label>
+                                <label class="switch-label popover-switch-row" data-i18n-title="studyAutoPlayAudioTitle" title="Reproducir pronunciación automáticamente al cambiar o voltear tarjeta">
+                                    <span data-i18n="studyAutoPlayAudio">Reproducir audio automáticamente</span>
+                                    <span class="switch">
+                                        <input type="checkbox" id="study-toggle-autoplay">
                                         <span class="slider"></span>
                                     </span>
                                 </label>
@@ -531,7 +544,7 @@
                         <div
                             style="font-size:0.85rem; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.05em; font-weight:600;" data-i18n="aiSuggested">
                             Versión sugerida</div>
-                        <button type="button" class="tts-btn tts-btn-icon" id="btn-tts-ai-correction" data-tts-text="" data-tts-rate="1" data-i18n-title="ttsListenTitle" title="Escuchar pronunciación" aria-label="Escuchar pronunciación">
+                        <button type="button" class="tts-btn tts-btn-icon" id="btn-tts-ai-correction" data-tts-text="" data-tts-rate="1" data-i18n-title="ttsListenTitle" data-i18n-aria="aiListenCorrectionAria" title="Escuchar pronunciación" aria-label="Escuchar pronunciación">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
                                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                                 <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
@@ -566,7 +579,7 @@
                 </svg>
                 <span data-i18n="settingsTitle">Configuración</span>
             </h3>
-            <button class="btn-ghost btn-icon" id="settings-dialog-close" title="Cerrar">
+            <button class="btn-ghost btn-icon" id="settings-dialog-close" data-i18n-title="btnClose" title="Cerrar">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
                     <line x1="18" y1="6" x2="6" y2="18" />
                     <line x1="6" y1="6" x2="18" y2="18" />
@@ -656,13 +669,6 @@
                         <span data-i18n="settingsTtsMale">Voz masculina</span>
                     </button>
                 </div>
-                <label class="switch-label" style="display: flex; align-items: center; justify-content: space-between; margin-top: 0.75rem; font-size: 0.85rem; cursor: pointer;">
-                    <span data-i18n="settingsTtsAutoPlay">Reproducir audio automáticamente en Modo Estudio</span>
-                    <span class="switch">
-                        <input type="checkbox" id="settings-tts-autoplay">
-                        <span class="slider"></span>
-                    </span>
-                </label>
             </div>
 
             <div class="settings-section" style="margin-top: 1.25rem; padding-top: 1.15rem; border-top: 1px solid var(--border-color);">
@@ -672,7 +678,7 @@
                 </label>
                 <div style="position:relative; margin-top: 0.35rem;">
                     <input type="password" id="settings-gemini-key" placeholder="AIzaSy..." style="width:100%; padding-right:2.5rem; height: 40px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); padding-left: 0.75rem;">
-                    <button type="button" id="btn-toggle-gemini-key" class="btn-ghost" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); padding:4px; border:none; background:transparent; cursor:pointer; color:var(--text-muted);" title="Mostrar u ocultar clave">
+                    <button type="button" id="btn-toggle-gemini-key" class="btn-ghost" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); padding:4px; border:none; background:transparent; cursor:pointer; color:var(--text-muted);" data-i18n-title="settingsToggleKeyTitle" title="Mostrar u ocultar clave">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
                             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                             <circle cx="12" cy="12" r="3"></circle>
@@ -684,7 +690,7 @@
             <div class="settings-section settings-backup-section" style="margin-top: 1.25rem; padding-top: 1.15rem; border-top: 1px solid var(--border-color);">
                 <label class="settings-section-title">
                     <span data-i18n="settingsBackupTitle">Respaldo y Contenido (JSON)</span>
-                    <span class="settings-section-subtitle" data-i18n="settingsBackupSubtitle">Guarda o restaura tu progreso SRS, etiquetas de rescate y preferencias, o importa paquetes de nuevas lecciones (L10+):</span>
+                    <span class="settings-section-subtitle" data-i18n="settingsBackupSubtitle">Guarda o restaura tu progreso de repetición espaciada (SRS) y preferencias:</span>
                 </label>
                 <div class="settings-backup-actions">
                     <button type="button" class="btn btn-secondary btn-sm" id="btn-export-backup">
@@ -703,16 +709,8 @@
                         </svg>
                         <span data-i18n="settingsImportBackup">Importar progreso</span>
                     </button>
-                    <button type="button" class="btn btn-secondary btn-sm" id="btn-import-lesson-pack">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
-                            <line x1="12" y1="5" x2="12" y2="19" />
-                            <line x1="5" y1="12" x2="19" y2="12" />
-                        </svg>
-                        <span data-i18n="settingsImportLessonPack">Importar lección (L10+)</span>
-                    </button>
                 </div>
                 <input type="file" id="backup-file-input" accept=".json,application/json" style="display:none;">
-                <input type="file" id="lesson-pack-file-input" accept=".json,application/json" style="display:none;">
             </div>
         </div>
         <div class="dialog-footer">
@@ -725,22 +723,22 @@
     <div class="toast-container" id="toast-container"></div>
 
     <!-- ======================== JAVASCRIPT MODULES ======================== -->
-    <!-- Load order matters: config → i18n (lazy-loads active language data pack) → storage → srs → syntax-engine → components → ai → builder → study → pdf → exam → tts → app -->
-    <script src="js/config.js?v=4.4.1"></script>
-    <script src="js/i18n.js?v=4.6.1"></script>
-    <script src="js/storage.js?v=4.4.1"></script>
-    <script src="js/srs.js?v=4.4.1"></script>
-    <script src="js/syntax-engine.js?v=4.3.0"></script>
-    <script src="js/components.js?v=4.4.1"></script>
-    <script src="js/ai.js?v=4.6.0"></script>
-    <script src="js/stt.js?v=4.6.0"></script>
-    <script src="js/builder.js?v=4.6.1"></script>
-    <script src="js/quick-oral.js?v=4.6.1"></script>
-    <script src="js/study.js?v=4.5.0"></script>
-    <script src="js/pdf.js?v=4.3.1"></script>
-    <script src="js/exam.js?v=4.5.0"></script>
-    <script src="js/tts.js?v=4.5.0"></script>
-    <script src="js/app.js?v=4.6.1"></script>
+    <!-- Load order matters: config → i18n (loads core.json + active locale JSONs) → storage → srs → syntax-engine → components → ai → builder → study → pdf → exam → tts → app -->
+    <script src="js/config.js?v=5.0.0"></script>
+    <script src="js/i18n.js?v=5.0.0"></script>
+    <script src="js/storage.js?v=5.0.0"></script>
+    <script src="js/srs.js?v=5.0.0"></script>
+    <script src="js/syntax-engine.js?v=5.0.0"></script>
+    <script src="js/components.js?v=5.0.0"></script>
+    <script src="js/ai.js?v=5.0.0"></script>
+    <script src="js/stt.js?v=5.0.0"></script>
+    <script src="js/builder.js?v=5.0.0"></script>
+    <script src="js/quick-oral.js?v=5.0.0"></script>
+    <script src="js/study.js?v=5.0.0"></script>
+    <script src="js/pdf.js?v=5.0.0"></script>
+    <script src="js/exam.js?v=5.0.0"></script>
+    <script src="js/tts.js?v=5.0.0"></script>
+    <script src="js/app.js?v=5.0.0"></script>
 
 </body>
 

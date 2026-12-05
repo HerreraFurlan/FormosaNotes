@@ -27,11 +27,7 @@ const DEFAULT_PHASE_COUNTS = {
     largo: { 1: 8, 2: 15, 3: 15, 4: 15, 5: 8, 6: 8, 7: 8, 8: 8 }
 };
 
-const isExamEnglish = () => {
-    return (typeof I18N !== 'undefined' && typeof I18N.getLanguage === 'function')
-        ? I18N.getLanguage() === 'en'
-        : (typeof localStorage !== 'undefined' && localStorage.getItem('appchino_lang') === 'en');
-};
+const tExam = (key, params) => (typeof I18N !== 'undefined' && I18N.t) ? I18N.t('exam.' + key, params) : key;
 
 const getPhaseQuestionCount = (phaseNum, lengthMode = examPrefs.lengthMode) => {
     const table = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.exam?.phaseCountsByLength) || DEFAULT_PHASE_COUNTS;
@@ -524,7 +520,6 @@ const ensureAreaLoaded = async (areaKey, { forceRetry = false } = {}) => {
     }
 
     const runId = examSessionRunId;
-    const isEn = isExamEnglish();
     const lengthMode = examSession.config?.lengthMode || examPrefs.lengthMode;
     const pools = getExamPools(examSession.config || examPrefs);
 
@@ -632,7 +627,7 @@ const ensureAreaLoaded = async (areaKey, { forceRetry = false } = {}) => {
             if (runId !== examSessionRunId) return false;
             console.error(`Error cargando área IA "${areaKey}":`, err);
             examSession.areaStatus[areaKey] = 'error';
-            examSession.areaErrors[areaKey] = err.message || (isEn ? 'Could not generate this section.' : 'No se pudo generar esta sección.');
+            examSession.areaErrors[areaKey] = err.message || tExam('errors.generateSection');
             saveExamState();
 
             if (examSession.status === 'active') {
@@ -678,8 +673,6 @@ const prefetchNextAIArea = (currentPhase) => {
  * Inicia un nuevo examen de 8 fases (Local-First + Lazy Prefetch).
  */
 const startNewExam = async () => {
-    const isEn = isExamEnglish();
-
     if (typeof I18N !== 'undefined' && typeof I18N.ensureLanguageDataLoaded === 'function') {
         try {
             await I18N.ensureLanguageDataLoaded();
@@ -698,12 +691,7 @@ const startNewExam = async () => {
     const difficulty = examPrefs.difficulty || 'estandar';
 
     if (pools.focusWords.length < 3) {
-        showToast(
-            isEn
-                ? "Select at least one lesson with available vocabulary."
-                : "Selecciona al menos una lección con vocabulario disponible.",
-            "warning"
-        );
+        showToast(tExam('toasts.selectLessonWithVocab'), "warning");
         return;
     }
 
@@ -774,7 +762,7 @@ const startNewExam = async () => {
         });
     } else {
         prefetchNextAIArea(examSession.currentPhase);
-        showToast(isEn ? "Exam ready! Good luck." : "¡Examen listo! Mucho éxito.", "success");
+        showToast(tExam('toasts.examReady'), "success");
     }
 };
 
@@ -782,24 +770,15 @@ const startNewExam = async () => {
  * Califica todas las áreas activas del examen (Fases 1..8).
  */
 const finishAndEvaluateExam = async () => {
-    const isEn = isExamEnglish();
-
     const loadingAreas = getActiveAIAreas().filter(a => examSession.areaStatus?.[a] === 'loading');
     if (loadingAreas.length > 0) {
-        showToast(
-            isEn
-                ? 'Please wait a moment while the remaining exam section finishes loading.'
-                : 'Espera un momento mientras termina de cargar la sección restante del examen.',
-            'warning'
-        );
+        showToast(tExam('toasts.waitLoadingSection'), 'warning');
         return;
     }
 
     const missingPhases = checkIncompletePhases();
     if (missingPhases.length > 0) {
-        const confirmMsg = isEn
-            ? `You have unanswered questions in: ${missingPhases.join(', ')}. Do you want to grade and finish the exam anyway?`
-            : `Tienes preguntas sin responder en: ${missingPhases.join(', ')}. ¿Deseas calificar y finalizar el examen de todos modos?`;
+        const confirmMsg = tExam('confirm.incompletePhases', { phases: missingPhases.join(', ') });
         if (!confirm(confirmMsg)) {
             return;
         }
@@ -810,16 +789,14 @@ const finishAndEvaluateExam = async () => {
 
     if (hasWriting) {
         examSession.status = 'evaluating';
-        examSession.loadingMessage = isEn
-            ? 'The AI teacher is grading your writing and calculating your score...'
-            : 'El profesor IA está evaluando tu redacción y calculando tu puntuación...';
+        examSession.loadingMessage = tExam('loading.evaluatingWriting');
         saveExamState();
         renderExam();
     }
 
-    const noAnsLabel = isEn ? '(No answer)' : '(Sin respuesta)';
-    const trueLabel = isEn ? 'True' : 'Verdadero';
-    const falseLabel = isEn ? 'False' : 'Falso';
+    const noAnsLabel = tExam('eval.noAnswer');
+    const trueLabel = tExam('eval.trueLabel');
+    const falseLabel = tExam('eval.falseLabel');
 
     try {
         // Fase 1: Comprensión Auditiva
@@ -925,9 +902,7 @@ const finishAndEvaluateExam = async () => {
         let scoreP6 = 0;
         let p5Details = [];
         let p6Details = [];
-        let aiSummary = isEn
-            ? 'Excellent practice focused on your selected lessons!'
-            : '¡Excelente práctica enfocada en las lecciones seleccionadas!';
+        let aiSummary = tExam('eval.defaultSummary');
 
         if (hasWriting) {
             const p5Submissions = (examSession.data.phase5 || []).map(q => ({
@@ -957,8 +932,8 @@ const finishAndEvaluateExam = async () => {
                         es_correcta: s.respuesta_usuario.trim().length > 1,
                         puntaje: s.respuesta_usuario.trim().length > 1 ? 1.0 : 0.0,
                         comentario: s.respuesta_usuario.trim().length > 1
-                            ? (isEn ? "Answer recorded." : "Respuesta registrada.")
-                            : (isEn ? "No answer provided." : "No se ingresó respuesta."),
+                            ? tExam('eval.answerRecorded')
+                            : tExam('eval.noAnswerProvided'),
                         correccion_sugerida: s.ejemplo_respuesta || ""
                     })),
                     fase6_evaluacion: p6Submissions.map(s => {
@@ -969,12 +944,12 @@ const finishAndEvaluateExam = async () => {
                             uso_caracter_banco: hasReply,
                             puntaje: hasReply ? 1.0 : 0.0,
                             comentario: hasReply
-                                ? (isEn ? "Answer recorded." : "Respuesta registrada.")
-                                : (isEn ? "No answer provided." : "No se ingresó respuesta."),
+                                ? tExam('eval.answerRecorded')
+                                : tExam('eval.noAnswerProvided'),
                             correccion_sugerida: s.ejemplo_respuesta || ""
                         };
                     }),
-                    resumen_general: isEn ? "Exam completed." : "Examen completado."
+                    resumen_general: tExam('eval.examCompleted')
                 };
             }
 
@@ -1071,28 +1046,27 @@ const finishAndEvaluateExam = async () => {
         examSession.status = 'completed';
         saveExamState();
         renderExam();
-        showToast(isEn ? "Exam graded successfully!" : "¡Examen evaluado exitosamente!", "success");
+        showToast(tExam('toasts.gradedSuccess'), "success");
     } catch (error) {
         console.error("Error durante la evaluación del examen:", error);
         examSession.status = 'active';
         saveExamState();
         renderExam();
         showToast(
-            (isEn ? "An error occurred while grading the exam: " : "Ocurrió un error al evaluar el examen: ") + error.message,
+            tExam('toasts.gradingError', { error: error.message }),
             "error"
         );
     }
 };
 
 const checkIncompletePhases = () => {
-    const isEn = isExamEnglish();
     const incomplete = [];
     const activePhases = examSession.activePhases || [1, 2, 3, 4, 5, 6, 7, 8];
 
     activePhases.forEach(p => {
         const status = getPhaseAnsweredStatus(p);
         if (!status.completed) {
-            incomplete.push(`${isEn ? 'Phase' : 'Fase'} ${p} (${status.label})`);
+            incomplete.push(`${tExam('common.phaseNumber', { num: p })} (${status.label})`);
         }
     });
 
@@ -1118,10 +1092,7 @@ const setExamPhase = (phaseNumber) => {
 };
 
 const resetExam = () => {
-    const isEn = isExamEnglish();
-    const msg = isEn
-        ? "Are you sure you want to leave the current exam? Unsaved answers will be lost."
-        : "¿Estás seguro de que deseas salir del examen actual? Se perderán las respuestas no guardadas.";
+    const msg = tExam('confirm.leaveExam');
     if (confirm(msg)) {
         examSessionRunId += 1;
         examAreaPromises.clear();
@@ -1159,7 +1130,6 @@ const getEstimatedTotalQuestions = (prefs = examPrefs, lengthOverride) => {
  */
 const renderExamWelcome = (container) => {
     loadExamPrefs();
-    const isEn = isExamEnglish();
     const mode = examPrefs.lengthMode || 'medio';
     const totalQuestions = getEstimatedTotalQuestions(examPrefs, mode);
     const totalCorto = getEstimatedTotalQuestions(examPrefs, 'corto');
@@ -1193,40 +1163,42 @@ const renderExamWelcome = (container) => {
     };
 
     const activeAreasCount = Object.values(examPrefs.areas).filter(Boolean).length;
-    const diffLabelMap = isEn
-        ? { basico: 'Easy', estandar: 'Medium', avanzado: 'Hard' }
-        : { basico: 'Fácil', estandar: 'Media', avanzado: 'Difícil' };
+    const diffLabelMap = {
+        basico: tExam('difficulty.basico'),
+        estandar: tExam('difficulty.estandar'),
+        avanzado: tExam('difficulty.avanzado')
+    };
 
     const areasDef = [
         {
             key: 'escucha',
             featured: true,
-            title: isEn ? 'Listening' : 'Comprensión Auditiva',
-            desc: isEn ? 'Phase 1 · Mini-dialogues & statements' : 'Fase 1 · Mini-diálogos y enunciados',
+            title: tExam('areas.escucha.title'),
+            desc: tExam('areas.escucha.desc'),
             items: getPhaseQuestionCount(1, mode)
         },
         {
             key: 'vocabulario',
-            title: isEn ? 'Write Pinyin' : 'Escribir Pinyin',
-            desc: isEn ? 'Phase 2 · Type Pinyin from character cards' : 'Fase 2 · Escribir Pinyin desde tarjetas',
+            title: tExam('areas.vocabulario.title'),
+            desc: tExam('areas.vocabulario.desc'),
             items: getPhaseQuestionCount(2, mode)
         },
         {
             key: 'gramatica',
-            title: isEn ? 'Grammar' : 'Gramática',
-            desc: isEn ? 'Phases 3–4 · Drag & drop + Multiple choice' : 'Fases 3–4 · Arrastrar palabras + Selección múltiple',
+            title: tExam('areas.gramatica.title'),
+            desc: tExam('areas.gramatica.desc'),
             items: getPhaseQuestionCount(3, mode) + getPhaseQuestionCount(4, mode)
         },
         {
             key: 'redaccion',
-            title: isEn ? 'Writing' : 'Redacción',
-            desc: isEn ? 'Phases 5–6 · Free response + Required word' : 'Fases 5–6 · Respuesta libre + Palabra obligatoria',
+            title: tExam('areas.redaccion.title'),
+            desc: tExam('areas.redaccion.desc'),
             items: getPhaseQuestionCount(5, mode) + getPhaseQuestionCount(6, mode)
         },
         {
             key: 'lectura',
-            title: isEn ? 'Reading' : 'Comprensión Lectora',
-            desc: isEn ? 'Phases 7–8 · 2 stories (T/F + MCQ)' : 'Fases 7–8 · 2 historias (V/F + Opción múltiple)',
+            title: tExam('areas.lectura.title'),
+            desc: tExam('areas.lectura.desc'),
             items: getPhaseQuestionCount(7, mode) + getPhaseQuestionCount(8, mode)
         }
     ];
@@ -1235,31 +1207,29 @@ const renderExamWelcome = (container) => {
         <div class="exam-studio-card">
             <div class="exam-studio-header">
                 <div>
-                    <h1 class="exam-studio-title">${isEn ? 'Exam Simulation' : 'Simulación de Examen'}</h1>
-                    <p class="exam-studio-subtitle">${isEn
-                        ? 'Configure target lessons, skills, length, and exam difficulty.'
-                        : 'Configura las lecciones foco, habilidades, extensión y dificultad.'}</p>
+                    <h1 class="exam-studio-title">${tExam('welcome.title')}</h1>
+                    <p class="exam-studio-subtitle">${tExam('welcome.subtitle')}</p>
                 </div>
-                <div class="exam-pool-pill" title="${isEn ? 'Content included from selected target lessons' : 'Contenido incluido en las lecciones foco seleccionadas'}">
-                    <span><strong>${pools.focusWords.length}</strong> ${isEn ? 'words' : 'palabras'}</span>
+                <div class="exam-pool-pill" title="${tExam('welcome.poolTooltip')}">
+                    <span><strong>${pools.focusWords.length}</strong> ${tExam('welcome.words', { count: pools.focusWords.length })}</span>
                     <span class="exam-pool-sep">·</span>
-                    <span><strong>${pools.focusStructures.length}</strong> ${isEn ? 'structures' : 'estructuras'}</span>
+                    <span><strong>${pools.focusStructures.length}</strong> ${tExam('welcome.structures', { count: pools.focusStructures.length })}</span>
                 </div>
             </div>
 
             <div class="exam-studio-block">
                 <div class="exam-block-top">
-                    <span class="exam-block-label">${isEn ? '1. Target lessons' : '1. Lecciones foco'}</span>
+                    <span class="exam-block-label">${tExam('welcome.stepLessons')}</span>
                     <div class="exam-block-tools">
                         <label class="switch-label exam-inline-switch">
-                            <span>${isEn ? 'Unassigned (/)' : 'Incluir tarjetas sin lección asignada'}</span>
+                            <span>${tExam('welcome.includeUnassigned')}</span>
                             <span class="switch">
                                 <input type="checkbox" id="exam-toggle-unassigned" ${examPrefs.includeUnassigned ? 'checked' : ''}>
                                 <span class="slider"></span>
                             </span>
                         </label>
                         <button type="button" class="btn btn-ghost btn-sm exam-select-all-btn" id="btn-exam-all-lessons">
-                            ${allSelected ? (isEn ? 'Only latest' : 'Solo última') : (isEn ? 'Select all' : 'Todas')}
+                            ${allSelected ? tExam('welcome.onlyLatest') : tExam('welcome.selectAll')}
                         </button>
                     </div>
                 </div>
@@ -1271,10 +1241,10 @@ const renderExamWelcome = (container) => {
                         const allBookActive = bookNums.length > 0 && bookNums.every(n => examPrefs.selectedLessons.includes(n));
                         const bookName = (typeof I18N !== 'undefined' && typeof I18N.getBookLabel === 'function')
                             ? I18N.getBookLabel(bookNum)
-                            : (isEn ? `Book ${bookNum}` : `Libro ${bookNum}`);
+                            : tExam('common.bookLabel', { num: bookNum });
                         return `
                             <div class="exam-book-row">
-                                <button type="button" class="exam-book-tag ${allBookActive ? 'active' : ''}" data-exam-book="${bookNum}" title="${isEn ? `Toggle all of ${bookName}` : `Seleccionar todo ${bookName}`}">
+                                <button type="button" class="exam-book-tag ${allBookActive ? 'active' : ''}" data-exam-book="${bookNum}" title="${tExam('welcome.toggleBookTooltip', { book: bookName })}">
                                     ${bookName}
                                 </button>
                                 <div class="exam-lesson-pill-list">
@@ -1297,7 +1267,7 @@ const renderExamWelcome = (container) => {
 
             <div class="exam-studio-block">
                 <div class="exam-block-top">
-                    <span class="exam-block-label">${isEn ? '2. Skills to evaluate' : '2. Áreas a evaluar'}</span>
+                    <span class="exam-block-label">${tExam('welcome.stepAreas')}</span>
                 </div>
                 <div class="exam-areas-grid exam-studio-areas" id="exam-areas-grid">
                     ${areasDef.map(area => {
@@ -1308,7 +1278,7 @@ const renderExamWelcome = (container) => {
                                 <span class="exam-skill-body">
                                     <span class="exam-skill-head">
                                         <strong class="exam-skill-title">${area.title}</strong>
-                                        <span class="exam-skill-count">${area.items} ${isEn ? 'qs' : 'preg.'}</span>
+                                        <span class="exam-skill-count">${tExam('welcome.questionsShort', { count: area.items })}</span>
                                     </span>
                                     <span class="exam-skill-desc">${area.desc}</span>
                                 </span>
@@ -1322,37 +1292,37 @@ const renderExamWelcome = (container) => {
             <div class="exam-studio-row-2col">
                 <div class="exam-studio-block">
                     <div class="exam-block-top">
-                        <span class="exam-block-label">${isEn ? '3. Length' : '3. Extensión'}</span>
+                        <span class="exam-block-label">${tExam('welcome.stepLength')}</span>
                     </div>
                     <div class="exam-pill-segmented" id="exam-length-group">
                         <button type="button" class="exam-pill-seg ${mode === 'corto' ? 'active' : ''}" data-length="corto">
-                            <strong>${isEn ? 'Short' : 'Corto'}</strong>
-                            <span>${totalCorto} ${isEn ? 'qs' : 'preg.'}</span>
+                            <strong>${tExam('length.corto')}</strong>
+                            <span>${tExam('welcome.questionsShort', { count: totalCorto })}</span>
                         </button>
                         <button type="button" class="exam-pill-seg ${mode === 'medio' ? 'active' : ''}" data-length="medio">
-                            <strong>${isEn ? 'Medium' : 'Medio'}</strong>
-                            <span>${totalMedio} ${isEn ? 'qs' : 'preg.'}</span>
+                            <strong>${tExam('length.medio')}</strong>
+                            <span>${tExam('welcome.questionsShort', { count: totalMedio })}</span>
                         </button>
                         <button type="button" class="exam-pill-seg ${mode === 'largo' ? 'active' : ''}" data-length="largo">
-                            <strong>${isEn ? 'Long' : 'Largo'}</strong>
-                            <span>${totalLargo} ${isEn ? 'qs' : 'preg.'}</span>
+                            <strong>${tExam('length.largo')}</strong>
+                            <span>${tExam('welcome.questionsShort', { count: totalLargo })}</span>
                         </button>
                     </div>
                 </div>
 
                 <div class="exam-studio-block">
                     <div class="exam-block-top">
-                        <span class="exam-block-label">${isEn ? '4. Difficulty' : '4. Dificultad'}</span>
+                        <span class="exam-block-label">${tExam('welcome.stepDifficulty')}</span>
                     </div>
                     <div class="exam-pill-segmented" id="exam-difficulty-group">
                         <button type="button" class="exam-pill-seg ${examPrefs.difficulty === 'basico' ? 'active' : ''}" data-diff="basico">
-                            <strong>${isEn ? 'Easy' : 'Fácil'}</strong>
+                            <strong>${tExam('difficulty.basico')}</strong>
                         </button>
                         <button type="button" class="exam-pill-seg ${examPrefs.difficulty === 'estandar' ? 'active' : ''}" data-diff="estandar">
-                            <strong>${isEn ? 'Medium' : 'Media'}</strong>
+                            <strong>${tExam('difficulty.estandar')}</strong>
                         </button>
                         <button type="button" class="exam-pill-seg ${examPrefs.difficulty === 'avanzado' ? 'active' : ''}" data-diff="avanzado">
-                            <strong>${isEn ? 'Hard' : 'Difícil'}</strong>
+                            <strong>${tExam('difficulty.avanzado')}</strong>
                         </button>
                     </div>
                 </div>
@@ -1360,9 +1330,9 @@ const renderExamWelcome = (container) => {
 
             <div class="exam-launch-bar">
                 <div class="exam-launch-summary">
-                    <span>${activeAreasCount} ${isEn ? (activeAreasCount === 1 ? 'skill' : 'skills') : (activeAreasCount === 1 ? 'área' : 'áreas')}</span>
+                    <span>${tExam('welcome.activeAreas', { count: activeAreasCount })}</span>
                     <span class="exam-pool-sep">·</span>
-                    <span><strong>${totalQuestions}</strong> ${isEn ? 'questions' : 'preguntas'}</span>
+                    <span><strong>${totalQuestions}</strong> ${tExam('welcome.questions', { count: totalQuestions })}</span>
                     <span class="exam-pool-sep">·</span>
                     <span>${diffLabelMap[examPrefs.difficulty] || ''}</span>
                 </div>
@@ -1370,7 +1340,7 @@ const renderExamWelcome = (container) => {
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
                         <polygon points="5 3 19 12 5 21 5 3"></polygon>
                     </svg>
-                    <span>${isEn ? 'Start Exam' : 'Comenzar Examen'}</span>
+                    <span>${tExam('welcome.startExam')}</span>
                 </button>
             </div>
         </div>
@@ -1389,7 +1359,7 @@ const renderExamWelcome = (container) => {
                 if (allBookActive) {
                     const remaining = examPrefs.selectedLessons.filter(n => !bookNums.includes(n));
                     if (remaining.length === 0) {
-                        showToast(isEn ? 'At least 1 lesson must remain selected.' : 'Debe haber al menos 1 lección seleccionada.', 'warning');
+                        showToast(tExam('toasts.minOneLesson'), 'warning');
                         return;
                     }
                     examPrefs.selectedLessons = remaining;
@@ -1407,10 +1377,7 @@ const renderExamWelcome = (container) => {
             const num = parseInt(pill.dataset.lesson, 10);
             if (examPrefs.selectedLessons.includes(num)) {
                 if (examPrefs.selectedLessons.length <= 1) {
-                    showToast(
-                        isEn ? 'At least 1 lesson must remain selected.' : 'Debe haber al menos 1 lección seleccionada.',
-                        'warning'
-                    );
+                    showToast(tExam('toasts.minOneLesson'), 'warning');
                     return;
                 }
                 examPrefs.selectedLessons = examPrefs.selectedLessons.filter(n => n !== num);
@@ -1446,10 +1413,7 @@ const renderExamWelcome = (container) => {
         examPrefs.areas[areaKey] = !examPrefs.areas[areaKey];
         if (!Object.values(examPrefs.areas).some(Boolean)) {
             examPrefs.areas[areaKey] = true;
-            showToast(
-                isEn ? 'Select at least one area to evaluate.' : 'Selecciona al menos un área a evaluar.',
-                'warning'
-            );
+            showToast(tExam('toasts.minOneArea'), 'warning');
             return;
         }
         saveExamPrefs();
@@ -1476,14 +1440,13 @@ const renderExamWelcome = (container) => {
 };
 
 const renderExamLoading = (container) => {
-    const isEn = isExamEnglish();
     const isEvaluating = examSession.status === 'evaluating';
     const title = isEvaluating
-        ? (isEn ? "Evaluating Exam" : "Evaluando Examen")
-        : (isEn ? "Preparing Custom Exam" : "Preparando Examen");
+        ? tExam('loading.evaluatingTitle')
+        : tExam('loading.preparingTitle');
     const message = examSession.loadingMessage || (isEvaluating
-        ? (isEn ? "The AI teacher is grading your answers..." : "El profesor IA está evaluando tus respuestas...")
-        : (isEn ? "Generating questions..." : "Generando reactivos..."));
+        ? tExam('loading.evaluatingDefault')
+        : tExam('loading.preparingDefault'));
 
     container.innerHTML = `
         <div class="exam-loading-card">
@@ -1495,32 +1458,12 @@ const renderExamLoading = (container) => {
 };
 
 const getPhaseName = (phaseNum) => {
-    const isEn = isExamEnglish();
-    const mapEs = {
-        1: "1. Comprensión Auditiva",
-        2: "2. Escribir Pinyin",
-        3: "3. Completar Frases",
-        4: "4. Selección Múltiple",
-        5: "5. Respuesta Libre",
-        6: "6. Redacción con Palabra",
-        7: "7. Lectura (Verdadero / Falso)",
-        8: "8. Lectura (Opción Múltiple)"
-    };
-    const mapEn = {
-        1: "1. Listening Comprehension",
-        2: "2. Write Pinyin",
-        3: "3. Fill in the Blanks",
-        4: "4. Grammar Multiple Choice",
-        5: "5. Free Response",
-        6: "6. Writing with Word",
-        7: "7. Reading (True / False)",
-        8: "8. Reading (Multiple Choice)"
-    };
-    return (isEn ? mapEn[phaseNum] : mapEs[phaseNum]) || `${phaseNum}`;
+    const key = `phaseNames.${phaseNum}`;
+    const translated = tExam(key);
+    return (translated && translated !== `exam.${key}` && translated !== key) ? translated : `${phaseNum}`;
 };
 
 const renderExamActive = (container) => {
-    const isEn = isExamEnglish();
     const activePhases = examSession.activePhases || [1, 2, 3, 4, 5, 6, 7, 8];
     const currentPhase = activePhases.includes(examSession.currentPhase) ? examSession.currentPhase : activePhases[0];
     examSession.currentPhase = currentPhase;
@@ -1535,12 +1478,12 @@ const renderExamActive = (container) => {
             <div class="exam-active-header">
                 <div class="exam-header-top">
                     <div class="exam-active-title">
-                        <h2>${isEn ? `Exam · L${focusedLessons}` : `Examen · L${focusedLessons}`}</h2>
+                        <h2>${tExam('active.examTitle', { lessons: focusedLessons })}</h2>
                         <span class="exam-phase-indicator">${getPhaseName(currentPhase)}</span>
                     </div>
                     <div class="exam-header-actions">
                         <button class="btn btn-secondary btn-sm" id="btn-cancel-exam">
-                            ${isEn ? 'Leave' : 'Abandonar'}
+                            ${tExam('active.leave')}
                         </button>
                     </div>
                 </div>
@@ -1566,18 +1509,18 @@ const renderExamActive = (container) => {
 
             <div class="exam-active-footer">
                 <button class="btn btn-secondary" id="btn-prev-phase" ${prevPhase === null ? 'disabled' : ''}>
-                    &larr; ${isEn ? 'Previous' : 'Anterior'}
+                    &larr; ${tExam('active.previous')}
                 </button>
                 <div class="exam-footer-info">
                     <span>${getPhaseProgressSummary(currentPhase)}</span>
                 </div>
                 ${nextPhase !== null ? `
                     <button class="btn btn-primary" id="btn-next-phase">
-                        ${isEn ? 'Next' : 'Siguiente'} &rarr;
+                        ${tExam('active.next')} &rarr;
                     </button>
                 ` : `
                     <button class="btn btn-primary btn-submit-exam" id="btn-finish-exam">
-                        ${isEn ? 'Submit and Grade' : 'Finalizar y Calificar'}
+                        ${tExam('active.submitAndGrade')}
                     </button>
                 `}
             </div>
@@ -1661,37 +1604,31 @@ const getPhaseAnsweredStatus = (phaseNum) => {
 };
 
 const getPhaseProgressSummary = (phaseNum) => {
-    const isEn = isExamEnglish();
     const status = getPhaseAnsweredStatus(phaseNum);
-    return isEn ? `Answered: ${status.label}` : `Respondidas: ${status.label}`;
+    return tExam('active.answeredProgress', { label: status.label });
 };
 
 const renderPhaseBody = (phaseNum) => {
     const areaKey = getAreaKeyForPhase(phaseNum);
     if (areaKey) {
         const st = examSession.areaStatus?.[areaKey];
-        const isEn = isExamEnglish();
         if (st === 'loading' || st === 'idle') {
             return `
                 <div class="exam-loading-card" style="margin: 1rem 0;">
                     <div class="exam-spinner"></div>
                     <h3 class="exam-loading-title">${getPhaseName(phaseNum)}</h3>
-                    <p class="exam-loading-text">${isEn
-                        ? 'Generating questions, please wait a moment...'
-                        : 'Generando preguntas, espera un momento...'}</p>
+                    <p class="exam-loading-text">${tExam('active.generatingSection')}</p>
                 </div>
             `;
         }
         if (st === 'error') {
-            const errMsg = isEn
-                ? 'There was a problem generating this section, please try again'
-                : 'Hubo un fallo al generar esta sección, intenta nuevamente';
+            const errMsg = tExam('active.sectionError');
             return `
                 <div class="exam-loading-card" style="margin: 1rem 0;">
                     <h3 class="exam-loading-title">⚠️ ${getPhaseName(phaseNum)}</h3>
                     <p class="exam-loading-text">${errMsg}</p>
                     <button type="button" class="btn btn-primary" id="btn-retry-exam-area" data-area="${areaKey}">
-                        ${isEn ? 'Retry this section' : 'Reintentar esta sección'}
+                        ${tExam('active.retrySection')}
                     </button>
                 </div>
             `;
@@ -1715,7 +1652,6 @@ const renderPhaseBody = (phaseNum) => {
 // FASE 1: Comprensión Auditiva
 // --------------------------------------------------------------------------
 const renderPhase1 = () => {
-    const isEn = isExamEnglish();
     const questions = examSession.data.phase1 || [];
     const playsMap = examSession.userAnswers.phase1_plays || {};
     const answersMap = examSession.userAnswers.phase1 || {};
@@ -1723,10 +1659,8 @@ const renderPhase1 = () => {
     return `
         <div class="phase-container phase-1-container">
             <div class="phase-header-banner">
-                <h3>${isEn ? 'Phase 1: Listening Comprehension' : 'Fase 1: Comprensión Auditiva'}</h3>
-                <p>${isEn
-                    ? 'Listen to each audio (max. 2 replays) and choose the correct answer.'
-                    : 'Escucha cada audio (máx. 2 reproducciones) y elige la respuesta correcta.'}</p>
+                <h3>${tExam('phase1.title')}</h3>
+                <p>${tExam('phase1.instructions')}</p>
             </div>
             <div class="phase-questions-list">
                 ${questions.map((q, idx) => {
@@ -1752,8 +1686,8 @@ const renderPhase1 = () => {
                                         <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
                                     </svg>
                                     <span class="listening-btn-text">${isExhausted
-                                        ? (isEn ? 'No replays left' : 'Sin repeticiones')
-                                        : (isEn ? 'Preloading audio...' : 'Cargando audio...')}</span>
+                                        ? tExam('phase1.noReplays')
+                                        : tExam('phase1.preloadingAudio')}</span>
                                 </button>
                                 <span class="listening-plays-badge ${isExhausted ? 'is-exhausted' : ''}" id="listening-plays-badge-${q.id}">
                                     ${remaining}/${MAX_LISTENING_PLAYS}
@@ -1789,15 +1723,12 @@ const renderPhase1 = () => {
 // FASE 2: Escribir Pinyin (Cards aleatorias, solo Pinyin)
 // --------------------------------------------------------------------------
 const renderPhase2 = () => {
-    const isEn = isExamEnglish();
     const questions = examSession.data.phase2 || [];
     return `
         <div class="phase-container phase-2-container">
             <div class="phase-header-banner">
-                <h3>${isEn ? 'Phase 2: Write Pinyin' : 'Fase 2: Escribir Pinyin'}</h3>
-                <p>${isEn
-                    ? 'Type the Pinyin with tones for each character (use keys 1–5 after a syllable for tone marks).'
-                    : 'Escribe el Pinyin con tonos de cada palabra (usa las teclas 1–5 después de cada sílaba para colocar tildes).'}</p>
+                <h3>${tExam('phase2.title')}</h3>
+                <p>${tExam('phase2.instructions')}</p>
             </div>
             <div class="phase-questions-list">
                 ${questions.map((q, idx) => {
@@ -1815,7 +1746,7 @@ const renderPhase2 = () => {
                                        class="form-control phase2-pinyin-input" 
                                        id="p2-input-${q.id}" 
                                        data-q-id="${q.id}" 
-                                       placeholder="${isEn ? 'Ex: nǐ hǎo' : 'Ej: nǐ hǎo'}" 
+                                       placeholder="${tExam('phase2.placeholder')}" 
                                        value="${typed}" 
                                        autocomplete="off" 
                                        spellcheck="false">
@@ -1832,11 +1763,10 @@ const renderPhase2 = () => {
 // FASE 3: Completar Frases — Drag & Drop + Clic con Banco de Palabras
 // --------------------------------------------------------------------------
 const renderPhase3SentenceWithSlot = (oracion, qId, placedWord) => {
-    const isEn = isExamEnglish();
     const parts = String(oracion || '').split('[ ___ ]');
     const slotHtml = placedWord
-        ? `<span class="phase3-drop-slot filled" data-q-id="${qId}" draggable="true" title="${isEn ? 'Click to return to bank' : 'Clic para devolver al banco'}">${placedWord}</span>`
-        : `<span class="phase3-drop-slot" data-q-id="${qId}" aria-label="${isEn ? 'Drop word here' : 'Soltar palabra aquí'}">&nbsp;</span>`;
+        ? `<span class="phase3-drop-slot filled" data-q-id="${qId}" draggable="true" title="${tExam('phase3.slotReturnTooltip')}">${placedWord}</span>`
+        : `<span class="phase3-drop-slot" data-q-id="${qId}" aria-label="${tExam('phase3.slotDropAria')}">&nbsp;</span>`;
 
     if (parts.length < 2) {
         return `${oracion} ${slotHtml}`;
@@ -1845,7 +1775,6 @@ const renderPhase3SentenceWithSlot = (oracion, qId, placedWord) => {
 };
 
 const renderPhase3 = () => {
-    const isEn = isExamEnglish();
     const questions = examSession.data.phase3?.preguntas || [];
     const bank = examSession.data.phase3?.banco_palabras || [];
     const usedChipIds = new Set(Object.values(examSession.userAnswers.phase3_chips || {}).filter(Boolean));
@@ -1853,10 +1782,8 @@ const renderPhase3 = () => {
     return `
         <div class="phase-container phase-3-container">
             <div class="phase-header-banner">
-                <h3>${isEn ? 'Phase 3: Fill in the Blanks' : 'Fase 3: Completar Frases'}</h3>
-                <p>${isEn
-                    ? 'Drag a word from the bank into each blank, or click a word and then click a blank.'
-                    : 'Arrastra una palabra del banco a cada espacio, o haz clic en una palabra y luego en el espacio.'}</p>
+                <h3>${tExam('phase3.title')}</h3>
+                <p>${tExam('phase3.instructions')}</p>
             </div>
 
             <div class="phase3-word-bank" id="phase3-word-bank">
@@ -1899,15 +1826,12 @@ const renderPhase3 = () => {
 // FASE 4: Selección Múltiple Gramatical
 // --------------------------------------------------------------------------
 const renderPhase4 = () => {
-    const isEn = isExamEnglish();
     const questions = examSession.data.phase4 || [];
     return `
         <div class="phase-container phase-4-container">
             <div class="phase-header-banner">
-                <h3>${isEn ? 'Phase 4: Grammar Multiple Choice' : 'Fase 4: Selección Múltiple'}</h3>
-                <p>${isEn
-                    ? 'Choose the option that grammatically completes each sentence.'
-                    : 'Elige la opción que completa gramaticalmente cada oración.'}</p>
+                <h3>${tExam('phase4.title')}</h3>
+                <p>${tExam('phase4.instructions')}</p>
             </div>
             <div class="phase-questions-list">
                 ${questions.map((q, idx) => {
@@ -1947,15 +1871,12 @@ const renderPhase4 = () => {
 // FASE 5: Respuesta Libre
 // --------------------------------------------------------------------------
 const renderPhase5 = () => {
-    const isEn = isExamEnglish();
     const questions = examSession.data.phase5 || [];
     return `
         <div class="phase-container phase-5-container">
             <div class="phase-header-banner">
-                <h3>${isEn ? 'Phase 5: Free Response' : 'Fase 5: Respuesta Libre'}</h3>
-                <p>${isEn
-                    ? 'Answer each question in Traditional Chinese according to the scenario.'
-                    : 'Responde en chino tradicional a cada pregunta según el escenario.'}</p>
+                <h3>${tExam('phase5.title')}</h3>
+                <p>${tExam('phase5.instructions')}</p>
             </div>
             <div class="phase-questions-list">
                 ${questions.map((q, idx) => {
@@ -1988,15 +1909,12 @@ const renderPhase5 = () => {
 // FASE 6: Redacción con Palabra Obligatoria
 // --------------------------------------------------------------------------
 const renderPhase6 = () => {
-    const isEn = isExamEnglish();
     const questions = examSession.data.phase6?.preguntas || [];
     return `
         <div class="phase-container phase-6-container">
             <div class="phase-header-banner">
-                <h3>${isEn ? 'Phase 6: Writing with Required Word' : 'Fase 6: Redacción con Palabra'}</h3>
-                <p>${isEn
-                    ? 'Answer each question in a complete Traditional Chinese sentence using the required word.'
-                    : 'Responde a cada pregunta en una oración completa usando la palabra obligatoria indicada.'}</p>
+                <h3>${tExam('phase6.title')}</h3>
+                <p>${tExam('phase6.instructions')}</p>
             </div>
 
             <div class="phase-questions-list">
@@ -2016,7 +1934,7 @@ const renderPhase6 = () => {
                                        class="form-control phase6-input" 
                                        id="p6-input-${q.id}" 
                                        data-q-id="${q.id}" 
-                                       placeholder="${isEn ? `Write a sentence using «${q.caracter_asignado}»...` : `Escribe una oración usando «${q.caracter_asignado}»...`}" 
+                                       placeholder="${tExam('phase6.placeholder', { word: q.caracter_asignado })}" 
                                        value="${typed}">
                             </div>
                         </div>
@@ -2031,7 +1949,6 @@ const renderPhase6 = () => {
 // FASE 7: Comprensión Lectora (Verdadero / Falso)
 // --------------------------------------------------------------------------
 const renderPhase7 = () => {
-    const isEn = isExamEnglish();
     const p7 = examSession.data.phase7 || {};
     const story = p7.historia || '';
     const vfList = p7.verdadero_falso || [];
@@ -2039,10 +1956,8 @@ const renderPhase7 = () => {
     return `
         <div class="phase-container phase-7-container">
             <div class="phase-header-banner">
-                <h3>${isEn ? 'Phase 7: Reading Comprehension (True / False)' : 'Fase 7: Comprensión Lectora (Verdadero / Falso)'}</h3>
-                <p>${isEn
-                    ? 'Read the passage and indicate whether each statement is True or False.'
-                    : 'Lee el texto e indica si cada afirmación es Verdadera o Falsa.'}</p>
+                <h3>${tExam('phase7.title')}</h3>
+                <p>${tExam('phase7.instructions')}</p>
             </div>
 
             <div class="phase7-story-card">
@@ -2065,13 +1980,13 @@ const renderPhase7 = () => {
                                         class="btn-vf ${chosen === true ? 'selected-true' : ''}" 
                                         data-vf-id="${q.id}" 
                                         data-val="true">
-                                    ✓ 是 (${isEn ? 'True' : 'Verdadero'})
+                                    ✓ 是 (${tExam('eval.trueLabel')})
                                 </button>
                                 <button type="button" 
                                         class="btn-vf ${chosen === false ? 'selected-false' : ''}" 
                                         data-vf-id="${q.id}" 
                                         data-val="false">
-                                    ✗ 否 (${isEn ? 'False' : 'Falso'})
+                                    ✗ 否 (${tExam('eval.falseLabel')})
                                 </button>
                             </div>
                         </div>
@@ -2086,7 +2001,6 @@ const renderPhase7 = () => {
 // FASE 8: Comprensión Lectora (Opción Múltiple · Historia Nueva)
 // --------------------------------------------------------------------------
 const renderPhase8 = () => {
-    const isEn = isExamEnglish();
     const p8 = examSession.data.phase8 || {};
     const story = p8.historia || '';
     const mcqList = p8.opcion_multiple || [];
@@ -2094,10 +2008,8 @@ const renderPhase8 = () => {
     return `
         <div class="phase-container phase-8-container">
             <div class="phase-header-banner">
-                <h3>${isEn ? 'Phase 8: Reading Comprehension (Multiple Choice)' : 'Fase 8: Comprensión Lectora (Opción Múltiple)'}</h3>
-                <p>${isEn
-                    ? 'Read the new passage and choose the correct answer for each question.'
-                    : 'Lee la nueva historia y elige la respuesta correcta para cada pregunta.'}</p>
+                <h3>${tExam('phase8.title')}</h3>
+                <p>${tExam('phase8.instructions')}</p>
             </div>
 
             <div class="phase7-story-card">
@@ -2275,7 +2187,6 @@ const initPhaseSpecificListeners = (phaseNum, container) => {
     }
 
     if (phaseNum === 1) {
-        const isEn = isExamEnglish();
         const questions = examSession.data.phase1 || [];
         if (!examSession.userAnswers.phase1) examSession.userAnswers.phase1 = {};
         if (!examSession.userAnswers.phase1_plays) examSession.userAnswers.phase1_plays = {};
@@ -2291,10 +2202,10 @@ const initPhaseSpecificListeners = (phaseNum, container) => {
                 if (!playBtn) return;
                 if (remaining <= 0) {
                     playBtn.disabled = true;
-                    if (textEl) textEl.textContent = isEn ? 'No replays left' : 'Sin repeticiones';
+                    if (textEl) textEl.textContent = tExam('phase1.noReplays');
                 } else {
                     playBtn.disabled = false;
-                    if (textEl) textEl.textContent = isEn ? 'Play Audio' : 'Escuchar Audio';
+                    if (textEl) textEl.textContent = tExam('phase1.playAudio');
                 }
             };
 
@@ -2319,7 +2230,7 @@ const initPhaseSpecificListeners = (phaseNum, container) => {
                 }
 
                 playBtn.disabled = true;
-                if (textEl) textEl.textContent = isEn ? 'Playing...' : 'Reproduciendo...';
+                if (textEl) textEl.textContent = tExam('phase1.playing');
 
                 if (window.AppTTS && typeof window.AppTTS.speakSequence === 'function') {
                     await window.AppTTS.speakSequence(q.turnos || [], { rate: 1.0, buttonEl: playBtn });
@@ -2327,10 +2238,10 @@ const initPhaseSpecificListeners = (phaseNum, container) => {
 
                 if (nextRem <= 0) {
                     playBtn.disabled = true;
-                    if (textEl) textEl.textContent = isEn ? 'No replays left' : 'Sin repeticiones';
+                    if (textEl) textEl.textContent = tExam('phase1.noReplays');
                 } else {
                     playBtn.disabled = false;
-                    if (textEl) textEl.textContent = isEn ? 'Replay Audio' : 'Volver a escuchar';
+                    if (textEl) textEl.textContent = tExam('phase1.replayAudio');
                 }
             });
         });
@@ -2446,10 +2357,9 @@ const updateStepperIndicators = () => {
 // PANTALLA DE RESULTADOS (Fases 1..8)
 // --------------------------------------------------------------------------
 const renderExamResults = (container) => {
-    const isEn = isExamEnglish();
     const res = examSession.results;
     if (!res) {
-        container.innerHTML = `<p>${isEn ? 'No results available.' : 'No hay resultados disponibles.'}</p>`;
+        container.innerHTML = `<p>${tExam('results.noResults')}</p>`;
         return;
     }
 
@@ -2462,8 +2372,8 @@ const renderExamResults = (container) => {
         <div class="exam-results-container">
             <div class="exam-score-hero ${isPassing ? 'passing' : 'failing'}">
                 <div class="score-badge">${isPassing
-                    ? (isEn ? "Exam Passed!" : "¡Examen Aprobado!")
-                    : (isEn ? "Needs Practice" : "Requiere Refuerzo")}</div>
+                    ? tExam('results.passedBadge')
+                    : tExam('results.failedBadge')}</div>
                 <div class="score-circle">
                     <span class="score-number">${scores.percentage}%</span>
                     <span class="score-points">${scores.totalPoints} / ${scores.maxPoints} pts</span>
@@ -2471,10 +2381,10 @@ const renderExamResults = (container) => {
                 <p class="score-feedback-text">${aiSummary}</p>
                 <div class="results-actions">
                     <button class="btn btn-primary" id="btn-configure-new-exam">
-                        ${isEn ? 'New Exam' : 'Nuevo examen'}
+                        ${tExam('results.newExam')}
                     </button>
                     <button class="btn btn-secondary" id="btn-review-library">
-                        ${isEn ? 'Go to Library' : 'Ir a la Biblioteca'}
+                        ${tExam('results.goToLibrary')}
                     </button>
                 </div>
             </div>
@@ -2493,11 +2403,11 @@ const renderExamResults = (container) => {
             </div>
 
             <div class="exam-review-section">
-                <h3 class="review-title">${isEn ? 'Detailed Answer Review' : 'Revisión Detallada de Respuestas'}</h3>
+                <h3 class="review-title">${tExam('results.detailedReview')}</h3>
                 <div class="review-tabs">
                     ${activePhases.map((num, idx) => `
                         <button class="review-tab-btn ${idx === 0 ? 'active' : ''}" data-review-phase="${num}">
-                            ${isEn ? `Phase ${num}` : `Fase ${num}`}
+                            ${tExam('common.phaseNumber', { num })}
                         </button>
                     `).join('')}
                 </div>
@@ -2546,7 +2456,6 @@ const renderExamResults = (container) => {
 };
 
 const renderReviewPhaseContent = (phaseNum, details) => {
-    const isEn = isExamEnglish();
     switch (phaseNum) {
         case 1:
             return (details.phase1 || []).map((item, idx) => `
@@ -2554,15 +2463,15 @@ const renderReviewPhaseContent = (phaseNum, details) => {
                     <div class="review-item-header">
                         <span>${idx + 1}. ${item.pregunta}</span>
                         <span class="review-status">${item.isCorrect
-                            ? (isEn ? "✓ Correct (+1)" : "✓ Correcto (+1)")
-                            : (isEn ? "✗ Incorrect (0)" : "✗ Incorrecto (0)")}</span>
+                            ? tExam('review.correctBadge')
+                            : tExam('review.incorrectBadge')}</span>
                     </div>
                     <div class="review-listening-transcript">
                         <div class="review-transcript-header">
-                            <strong>${isEn ? 'Transcript:' : 'Transcripción:'}</strong>
+                            <strong>${tExam('review.transcript')}</strong>
                             <button type="button" class="btn btn-secondary btn-sm review-listening-play-btn" data-review-listening-id="${item.id}">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-                                <span>${isEn ? 'Listen again' : 'Escuchar de nuevo'}</span>
+                                <span>${tExam('review.listenAgain')}</span>
                             </button>
                         </div>
                         ${(item.turnos || []).map(t => `
@@ -2573,8 +2482,8 @@ const renderReviewPhaseContent = (phaseNum, details) => {
                         `).join('')}
                     </div>
                     <div class="review-content-row">
-                        <div>${isEn ? 'Your answer:' : 'Tu respuesta:'} <strong>${item.userAnswer}</strong></div>
-                        <div>${isEn ? 'Correct answer:' : 'Respuesta correcta:'} <strong style="color:var(--accent);">${item.correctAnswer}</strong></div>
+                        <div>${tExam('review.yourAnswer')} <strong>${item.userAnswer}</strong></div>
+                        <div>${tExam('review.correctAnswer')} <strong style="color:var(--accent);">${item.correctAnswer}</strong></div>
                     </div>
                 </div>
             `).join('');
@@ -2585,12 +2494,12 @@ const renderReviewPhaseContent = (phaseNum, details) => {
                     <div class="review-item-header">
                         <span>${idx + 1}. <strong style="font-size:1.2rem; font-family:var(--font-chinese);">${item.hanzi}</strong></span>
                         <span class="review-status">${item.isCorrect
-                            ? (isEn ? "✓ Correct (+1)" : "✓ Correcto (+1)")
-                            : (isEn ? "✗ Incorrect (0)" : "✗ Incorrecto (0)")}</span>
+                            ? tExam('review.correctBadge')
+                            : tExam('review.incorrectBadge')}</span>
                     </div>
                     <div class="review-content-row">
-                        <div>${isEn ? 'Your Pinyin:' : 'Tu Pinyin:'} <code>${item.userAnswer}</code></div>
-                        <div>${isEn ? 'Expected Pinyin:' : 'Pinyin esperado:'} <code>${item.correctAnswer}</code></div>
+                        <div>${tExam('review.yourPinyin')} <code>${item.userAnswer}</code></div>
+                        <div>${tExam('review.expectedPinyin')} <code>${item.correctAnswer}</code></div>
                     </div>
                 </div>
             `).join('');
@@ -2603,8 +2512,8 @@ const renderReviewPhaseContent = (phaseNum, details) => {
                         <span class="review-status">${item.isCorrect ? '✓ +1' : '✗ 0'}</span>
                     </div>
                     <div class="review-content-row">
-                        <div>${isEn ? 'Your answer:' : 'Tu respuesta:'} <strong>${item.userAnswer}</strong></div>
-                        <div>${isEn ? 'Correct answer:' : 'Respuesta correcta:'} <strong style="color:var(--accent);">${item.correctAnswer}</strong></div>
+                        <div>${tExam('review.yourAnswer')} <strong>${item.userAnswer}</strong></div>
+                        <div>${tExam('review.correctAnswer')} <strong style="color:var(--accent);">${item.correctAnswer}</strong></div>
                     </div>
                 </div>
             `).join('');
@@ -2617,8 +2526,8 @@ const renderReviewPhaseContent = (phaseNum, details) => {
                         <span class="review-status">${item.isCorrect ? '✓ +1' : '✗ 0'}</span>
                     </div>
                     <div class="review-content-row">
-                        <div>${isEn ? 'Your choice:' : 'Tu elección:'} <strong>${item.userAnswer}</strong></div>
-                        <div>${isEn ? 'Correct option:' : 'Opción correcta:'} <strong style="color:var(--accent);">${item.correctAnswer}</strong></div>
+                        <div>${tExam('review.yourChoice')} <strong>${item.userAnswer}</strong></div>
+                        <div>${tExam('review.correctOption')} <strong style="color:var(--accent);">${item.correctAnswer}</strong></div>
                     </div>
                 </div>
             `).join('');
@@ -2632,12 +2541,12 @@ const renderReviewPhaseContent = (phaseNum, details) => {
                     </div>
                     <div class="review-q-prompt">${item.pregunta}</div>
                     <div class="review-content-row">
-                        <div>${isEn ? 'Your answer:' : 'Tu respuesta:'} <strong style="font-family:var(--font-chinese);">${item.userAnswer}</strong></div>
+                        <div>${tExam('review.yourAnswer')} <strong style="font-family:var(--font-chinese);">${item.userAnswer}</strong></div>
                     </div>
                     <div class="review-ai-feedback">
-                        <p><strong>${isEn ? 'Feedback:' : 'Comentario:'}</strong> ${item.eval.comentario || (isEn ? 'Evaluated.' : 'Evaluado.')}</p>
+                        <p><strong>${tExam('review.feedback')}</strong> ${item.eval.comentario || tExam('review.evaluatedFallback')}</p>
                         ${item.eval.correccion_sugerida ? `
-                            <p><strong>${isEn ? 'Model answer:' : 'Sugerencia:'}</strong> <span style="font-family:var(--font-chinese); font-size:1.05rem;">${item.eval.correccion_sugerida}</span></p>
+                            <p><strong>${tExam('review.modelAnswer')}</strong> <span style="font-family:var(--font-chinese); font-size:1.05rem;">${item.eval.correccion_sugerida}</span></p>
                         ` : ''}
                     </div>
                 </div>
@@ -2652,12 +2561,12 @@ const renderReviewPhaseContent = (phaseNum, details) => {
                     </div>
                     <div class="review-q-prompt">${item.pregunta}</div>
                     <div class="review-content-row">
-                        <div>${isEn ? 'Your sentence:' : 'Tu oración:'} <strong style="font-family:var(--font-chinese);">${item.userAnswer}</strong></div>
+                        <div>${tExam('review.yourSentence')} <strong style="font-family:var(--font-chinese);">${item.userAnswer}</strong></div>
                     </div>
                     <div class="review-ai-feedback">
-                        <p><strong>${isEn ? 'Feedback:' : 'Comentario:'}</strong> ${item.eval.comentario || (isEn ? 'Evaluated.' : 'Evaluado.')}</p>
+                        <p><strong>${tExam('review.feedback')}</strong> ${item.eval.comentario || tExam('review.evaluatedFallback')}</p>
                         ${item.eval.correccion_sugerida ? `
-                            <p><strong>${isEn ? 'Model answer:' : 'Sugerencia:'}</strong> <span style="font-family:var(--font-chinese); font-size:1.05rem;">${item.eval.correccion_sugerida}</span></p>
+                            <p><strong>${tExam('review.modelAnswer')}</strong> <span style="font-family:var(--font-chinese); font-size:1.05rem;">${item.eval.correccion_sugerida}</span></p>
                         ` : ''}
                     </div>
                 </div>
@@ -2671,8 +2580,8 @@ const renderReviewPhaseContent = (phaseNum, details) => {
                         <span class="review-status">${item.isCorrect ? '✓ +1' : '✗ 0'}</span>
                     </div>
                     <div class="review-content-row">
-                        <div>${isEn ? 'Your answer:' : 'Tu respuesta:'} <strong>${item.userAnswer}</strong></div>
-                        <div>${isEn ? 'Correct answer:' : 'Respuesta correcta:'} <strong style="color:var(--accent);">${item.correctAnswer}</strong></div>
+                        <div>${tExam('review.yourAnswer')} <strong>${item.userAnswer}</strong></div>
+                        <div>${tExam('review.correctAnswer')} <strong style="color:var(--accent);">${item.correctAnswer}</strong></div>
                     </div>
                 </div>
             `).join('');
@@ -2685,8 +2594,8 @@ const renderReviewPhaseContent = (phaseNum, details) => {
                         <span class="review-status">${item.isCorrect ? '✓ +1' : '✗ 0'}</span>
                     </div>
                     <div class="review-content-row">
-                        <div>${isEn ? 'Your choice:' : 'Tu elección:'} <strong>${item.userAnswer}</strong></div>
-                        <div>${isEn ? 'Correct option:' : 'Opción correcta:'} <strong style="color:var(--accent);">${item.correctAnswer}</strong></div>
+                        <div>${tExam('review.yourChoice')} <strong>${item.userAnswer}</strong></div>
+                        <div>${tExam('review.correctOption')} <strong style="color:var(--accent);">${item.correctAnswer}</strong></div>
                     </div>
                 </div>
             `).join('');

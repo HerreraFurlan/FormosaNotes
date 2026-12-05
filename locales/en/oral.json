@@ -1,0 +1,145 @@
+{
+  "liveVoiceActive": "Live voice active",
+  "errorGetReply": "Could not get reply, try again.",
+  "liveUnavailableFallback": "Live voice unavailable — switched to quick turn mode.",
+  "conversationCompleted": "Conversation completed.",
+  "statusSpeaking": "Speaking...",
+  "statusMicMuted": "Microphone muted",
+  "statusListeningNatural": "Listening — speak naturally",
+  "statusListening": "Listening...",
+  "statusReplying": "Replying...",
+  "statusYourTurn": "Your turn",
+  "transcriptPlaceholder": "Transcript will appear here...",
+  "lessonsAll": "All",
+  "lessonsLabel": "Lessons",
+  "durationAriaLabel": "Duration",
+  "durationShort": "1 min · 4 turns",
+  "durationLong": "2 min · 8 turns",
+  "idleTitle": "Quick Random Conversation",
+  "idleDesc": "Practice a live voice conversation (1 to 2 minutes) or turn-by-turn (4 to 8 turns with pauses).",
+  "startLiveBtn": "Start live conversation",
+  "startTurnsBtn": "Start turn-based conversation",
+  "preparingScenario": "Preparing random scenario, please wait...",
+  "hideTextBtn": "Hide text",
+  "showTextBtn": "Show text",
+  "unmuteMicBtn": "Unmute mic",
+  "muteMicBtn": "Mute mic",
+  "endLiveBtn": "End & Review",
+  "endTurnsBtn": "End & Review",
+  "replayBtn": "Replay",
+  "hintBtn": "Hint",
+  "tapToSpeak": "Tap to speak (zh-TW)",
+  "typeReplyBelow": "Type your reply below",
+  "inputPlaceholder": "Speak or type in Traditional Chinese...",
+  "sendBtn": "Send",
+  "summarizingConversation": "Summarizing your conversation...",
+  "verdictNatural": "Natural & Fluent",
+  "verdictAdjust": "Keep Practicing",
+  "verdictClear": "Clear & Understandable",
+  "youSaidLabel": "You said:",
+  "naturalLabel": "Natural:",
+  "listenAriaLabel": "Listen",
+  "viewFullTranscript": "View full transcript ({count})",
+  "scenarios": {
+    "tea_shop": {
+      "title": "At a Taipei Tea Shop",
+      "aiRole": "Friendly tea shop staff",
+      "goal": "Help the customer order a drink."
+    },
+    "first_meet": {
+      "title": "Meeting a New Classmate",
+      "aiRole": "Taiwanese classmate",
+      "goal": "Introduce each other and ask about background."
+    },
+    "coffee_break": {
+      "title": "Coffee Break on Campus",
+      "aiRole": "University friend",
+      "goal": "Chat briefly about drinks and how the day is going."
+    },
+    "family_chat": {
+      "title": "Talking About Family",
+      "aiRole": "Curious Taiwanese friend",
+      "goal": "Chat about family members."
+    },
+    "photo_album": {
+      "title": "Looking at a Phone Photo",
+      "aiRole": "Classmate looking at your photos",
+      "goal": "Ask who is in the photo and what they like."
+    },
+    "weekend_plans": {
+      "title": "Weekend Plans",
+      "aiRole": "Friend inviting you out",
+      "goal": "Decide what to do this weekend."
+    },
+    "hobby_talk": {
+      "title": "Hobbies & Free Time",
+      "aiRole": "Language exchange partner",
+      "goal": "Discover hobbies after class."
+    },
+    "night_market": {
+      "title": "At the Night Market",
+      "aiRole": "Friend strolling through a night market",
+      "goal": "Decide what food or drink to buy."
+    },
+    "seven_eleven": {
+      "title": "Shopping at 7-Eleven",
+      "aiRole": "Convenience store cashier in Taiwan",
+      "goal": "Handle a quick purchase."
+    },
+    "restaurant_order": {
+      "title": "Lunch at a Local Restaurant",
+      "aiRole": "Server at a Taiwanese noodle shop",
+      "goal": "Take a food and drink order."
+    },
+    "spicy_food": {
+      "title": "Recommending Taiwanese Food",
+      "aiRole": "Taiwanese friend recommending dishes",
+      "goal": "Ask about food preferences and recommend a dish."
+    },
+    "directions_mrt": {
+      "title": "Finding the MRT Station",
+      "aiRole": "Helpful passerby in Taipei",
+      "goal": "Give simple directions to the station."
+    },
+    "meeting_time": {
+      "title": "Setting a Time to Study",
+      "aiRole": "Classmate planning a study session",
+      "goal": "Agree on time and place to meet tomorrow."
+    },
+    "daily_routine": {
+      "title": "Class Schedule & Routine",
+      "aiRole": "Friend asking about your schedule",
+      "goal": "Chat about wake-up time and class schedule."
+    },
+    "late_friend": {
+      "title": "Waiting for a Friend",
+      "aiRole": "Friend who just arrived late",
+      "goal": "Apologize and decide where to go next."
+    },
+    "travel_hsr": {
+      "title": "Taking the High-Speed Rail",
+      "aiRole": "Friend planning a trip south",
+      "goal": "Choose transport and places to visit."
+    },
+    "commute_taipei": {
+      "title": "Commuting to School",
+      "aiRole": "Classmate chatting about daily commute",
+      "goal": "Compare MRT, bus, or walking and travel time."
+    },
+    "weather_trip": {
+      "title": "Weather & Outdoor Plans",
+      "aiRole": "Friend checking weather before going out",
+      "goal": "Discuss the weather and adjust plans."
+    },
+    "taiwan_seasons": {
+      "title": "Summer & Winter in Taiwan",
+      "aiRole": "Local friend chatting about seasons",
+      "goal": "Compare Taiwan weather with your home country."
+    },
+    "gift_shopping": {
+      "title": "Buying a Souvenir",
+      "aiRole": "Gift shop clerk in Taiwan",
+      "goal": "Help choose a gift and discuss price."
+    }
+  }
+}

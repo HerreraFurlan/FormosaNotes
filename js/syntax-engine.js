@@ -13,60 +13,73 @@
 
 const SyntaxEngine = (() => {
 
+    const tSyn = (key, params) => (typeof window !== 'undefined' && window.I18N && window.I18N.t)
+        ? window.I18N.t('syntax.' + key, params)
+        : key;
+
+    const getTokenMeaning = (tok) => {
+        if (!tok) return '';
+        if (typeof window !== 'undefined' && window.I18N && window.I18N.getWordMeaning) {
+            const resolved = window.I18N.getWordMeaning(tok);
+            if (resolved) return resolved;
+        }
+        return tok.meaning || tok.espanol || tok.english || '';
+    };
+
     // Mapa auxiliar de caracteres conocidos para enriquecer tokens anónimos o divididos
     const CHAR_FALLBACK_METADATA = {
-        '在': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepPlace', 'locativeVerb'], pinyin: 'zài', espanol: 'En / Estar en', english: 'At / In' },
-        '跟': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepCompany', 'nounLinker'], pinyin: 'gēn', espanol: 'Con', english: 'With' },
-        '給': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepRecipient', 'action'], pinyin: 'gěi', espanol: 'A / Para', english: 'To / For' },
-        '從': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepSource', 'prepTime'], pinyin: 'cóng', espanol: 'Desde', english: 'From' },
-        '到': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepPlace', 'prepTime', 'allowsPostPlace'], pinyin: 'dào', espanol: 'Hasta / A', english: 'To / Until' },
-        '對': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepTarget'], pinyin: 'duì', espanol: 'Hacia / Para', english: 'To / Towards' },
-        '幫': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepBeneficiary', 'action'], pinyin: 'bāng', espanol: 'Ayudar / Para', english: 'For / Help' },
-        '不': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['negation'], pinyin: 'bù', espanol: 'No', english: 'Not' },
-        '沒': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['negation', 'pastNegation'], pinyin: 'méi', espanol: 'No (pasado/tener)', english: 'Did not / Have not' },
-        '很': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['degree'], pinyin: 'hěn', espanol: 'Muy', english: 'Very' },
-        '也': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['scope', 'additive'], pinyin: 'yě', espanol: 'También', english: 'Also' },
-        '都': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['scope', 'all'], pinyin: 'dōu', espanol: 'Todos / Ambos', english: 'All / Both' },
-        '常': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['frequency'], pinyin: 'cháng', espanol: 'A menudo', english: 'Often' },
-        '再': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['frequency', 'repetition'], pinyin: 'zài', espanol: 'De nuevo', english: 'Again' },
-        '真': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['degree'], pinyin: 'zhēn', espanol: 'Realmente', english: 'Really' },
-        '最': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['degree', 'superlative'], pinyin: 'zuì', espanol: 'El más', english: 'Most' },
-        '太': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['degree', 'excessive'], pinyin: 'tài', espanol: 'Demasiado', english: 'Too' },
-        '的': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['structural', 'attributiveDe'], pinyin: 'de', espanol: '(Posesivo / Modificador)', english: '(Possessive / Modifier)' },
-        '得': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['structural', 'complementDe'], pinyin: 'de', espanol: '(Complemento de grado)', english: '(Degree complement)' },
-        '了': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['aspect', 'finalModal'], pinyin: 'le', espanol: '(Aspecto completado)', english: '(Completed aspect)' },
-        '過': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['aspect', 'experiential'], pinyin: 'guò', espanol: '(Experiencia pasada)', english: '(Experiential aspect)' },
-        '嗎': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['finalModal', 'question'], pinyin: 'ma', espanol: '(Pregunta Sí/No)', english: '(Yes/No question)' },
-        '呢': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['finalModal', 'question'], pinyin: 'ne', espanol: '(¿Y...?)', english: '(And what about...?)' },
-        '吧': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['finalModal', 'suggestion'], pinyin: 'ba', espanol: '(Sugerencia)', english: '(Suggestion)' },
-        '啊': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['finalModal', 'emphasis'], pinyin: 'a', espanol: '(Énfasis)', english: '(Emphasis)' },
-        '們': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['pluralSuffix'], pinyin: 'men', espanol: '(Plural)', english: '(Plural)' },
-        '這': { categoria: 'Det', posSymbol: 'Det', semanticTags: ['demonstrative'], pinyin: 'zhè', espanol: 'Este', english: 'This' },
-        '那': { categoria: 'Det', posSymbol: 'Det', semanticTags: ['demonstrative'], pinyin: 'nà', espanol: 'Ese / Aquel', english: 'That' },
-        '哪': { categoria: 'Det', posSymbol: 'Det', semanticTags: ['demonstrative', 'question'], pinyin: 'nǎ', espanol: 'Cuál', english: 'Which' },
-        '每': { categoria: 'Det', posSymbol: 'Det', semanticTags: ['demonstrative', 'distributive'], pinyin: 'měi', espanol: 'Cada', english: 'Every / Each' },
-        '第': { categoria: 'Det', posSymbol: 'Det', semanticTags: ['ordinalPrefix'], pinyin: 'dì', espanol: '(Prefijo ordinal)', english: '(Ordinal prefix)' },
-        '一': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'yī', espanol: 'Uno', english: 'One' },
-        '二': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'èr', espanol: 'Dos (conteo)', english: 'Two (counting)' },
-        '兩': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'liǎng', espanol: 'Dos (con clasificador)', english: 'Two (with measure word)' },
-        '三': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'sān', espanol: 'Tres', english: 'Three' },
-        '四': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'sì', espanol: 'Cuatro', english: 'Four' },
-        '五': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'wǔ', espanol: 'Cinco', english: 'Five' },
-        '六': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'liù', espanol: 'Seis', english: 'Six' },
-        '七': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'qī', espanol: 'Siete', english: 'Seven' },
-        '八': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'bā', espanol: 'Ocho', english: 'Eight' },
-        '九': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'jiǔ', espanol: 'Nueve', english: 'Nine' },
-        '十': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'shí', espanol: 'Diez', english: 'Ten' },
-        '百': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'bǎi', espanol: 'Cien', english: 'Hundred' },
-        '千': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'qiān', espanol: 'Mil', english: 'Thousand' },
-        '萬': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'wàn', espanol: 'Diez mil', english: 'Ten thousand' },
-        '半': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'bàn', espanol: 'Medio / Mitad', english: 'Half' },
-        '幾': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral', 'question'], pinyin: 'jǐ', espanol: 'Cuántos', english: 'How many' },
-        '多少': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral', 'question'], pinyin: 'duōshǎo', espanol: 'Cuánto / Cuántos', english: 'How much / How many' },
-        '個': { categoria: 'M', posSymbol: 'M', semanticTags: ['measure'], pinyin: 'ge', espanol: 'Clasificador general', english: 'General measure word' },
-        '是': { categoria: 'V', posSymbol: 'Vst', verbSubtype: 'Vst', semanticTags: ['state', 'transitiveState', 'copula'], pinyin: 'shì', espanol: 'Ser', english: 'To be' },
-        '有': { categoria: 'V', posSymbol: 'V', verbSubtype: 'V', semanticTags: ['action', 'possession', 'existential'], pinyin: 'yǒu', espanol: 'Tener / Haber', english: 'To have / There is' },
-        '臭': { categoria: 'V', posSymbol: 'Vs', verbSubtype: 'Vs', semanticTags: ['state', 'hasDegree'], pinyin: 'chòu', espanol: 'Oler mal / Apestoso', english: 'Smelly / Stinky' }
+        '在': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepPlace', 'locativeVerb'], pinyin: 'zài' },
+        '跟': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepCompany', 'nounLinker'], pinyin: 'gēn' },
+        '給': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepRecipient', 'action'], pinyin: 'gěi' },
+        '從': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepSource', 'prepTime'], pinyin: 'cóng' },
+        '到': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepPlace', 'prepTime', 'allowsPostPlace'], pinyin: 'dào' },
+        '對': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepTarget'], pinyin: 'duì' },
+        '幫': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepBeneficiary', 'action'], pinyin: 'bāng' },
+        '不': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['negation'], pinyin: 'bù' },
+        '沒': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['negation', 'pastNegation'], pinyin: 'méi' },
+        '很': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['degree'], pinyin: 'hěn' },
+        '也': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['scope', 'additive'], pinyin: 'yě' },
+        '都': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['scope', 'all'], pinyin: 'dōu' },
+        '常': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['frequency'], pinyin: 'cháng' },
+        '再': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['frequency', 'repetition'], pinyin: 'zài' },
+        '真': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['degree'], pinyin: 'zhēn' },
+        '最': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['degree', 'superlative'], pinyin: 'zuì' },
+        '太': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['degree', 'excessive'], pinyin: 'tài' },
+        '的': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['structural', 'attributiveDe'], pinyin: 'de' },
+        '得': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['structural', 'complementDe'], pinyin: 'de' },
+        '了': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['aspect', 'finalModal'], pinyin: 'le' },
+        '過': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['aspect', 'experiential'], pinyin: 'guò' },
+        '嗎': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['finalModal', 'question'], pinyin: 'ma' },
+        '呢': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['finalModal', 'question'], pinyin: 'ne' },
+        '吧': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['finalModal', 'suggestion'], pinyin: 'ba' },
+        '啊': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['finalModal', 'emphasis'], pinyin: 'a' },
+        '們': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['pluralSuffix'], pinyin: 'men' },
+        '這': { categoria: 'Det', posSymbol: 'Det', semanticTags: ['demonstrative'], pinyin: 'zhè' },
+        '那': { categoria: 'Det', posSymbol: 'Det', semanticTags: ['demonstrative'], pinyin: 'nà' },
+        '哪': { categoria: 'Det', posSymbol: 'Det', semanticTags: ['demonstrative', 'question'], pinyin: 'nǎ' },
+        '每': { categoria: 'Det', posSymbol: 'Det', semanticTags: ['demonstrative', 'distributive'], pinyin: 'měi' },
+        '第': { categoria: 'Det', posSymbol: 'Det', semanticTags: ['ordinalPrefix'], pinyin: 'dì' },
+        '一': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'yī' },
+        '二': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'èr' },
+        '兩': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'liǎng' },
+        '三': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'sān' },
+        '四': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'sì' },
+        '五': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'wǔ' },
+        '六': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'liù' },
+        '七': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'qī' },
+        '八': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'bā' },
+        '九': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'jiǔ' },
+        '十': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'shí' },
+        '百': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'bǎi' },
+        '千': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'qiān' },
+        '萬': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'wàn' },
+        '半': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral'], pinyin: 'bàn' },
+        '幾': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral', 'question'], pinyin: 'jǐ' },
+        '多少': { categoria: 'Num', posSymbol: 'Num', semanticTags: ['numeral', 'question'], pinyin: 'duōshǎo' },
+        '個': { categoria: 'M', posSymbol: 'M', semanticTags: ['measure'], pinyin: 'ge' },
+        '是': { categoria: 'V', posSymbol: 'Vst', verbSubtype: 'Vst', semanticTags: ['state', 'transitiveState', 'copula'], pinyin: 'shì' },
+        '有': { categoria: 'V', posSymbol: 'V', verbSubtype: 'V', semanticTags: ['action', 'possession', 'existential'], pinyin: 'yǒu' },
+        '臭': { categoria: 'V', posSymbol: 'Vs', verbSubtype: 'Vs', semanticTags: ['state', 'hasDegree'], pinyin: 'chòu' }
     };
 
     // Listas cerradas y patrones seguros para evitar contaminación por subcadena (ej. 甜點)
@@ -147,6 +160,9 @@ const SyntaxEngine = (() => {
             semanticTags.push('demonstrative');
         }
 
+        const fallbackMeaning = CHAR_FALLBACK_METADATA[hz] ? tSyn('chars.' + hz) : '';
+        const resolvedMeaning = merged.meaning || getTokenMeaning(merged) || fallbackMeaning;
+
         return {
             instanceId: raw.instanceId || (`tok_${index}_${raw.id || hz}`),
             id: merged.id || `anon_${hz}`,
@@ -154,7 +170,8 @@ const SyntaxEngine = (() => {
             tradicional: hz,
             pinyin: merged.pinyin || '',
             zhuyin: merged.zhuyin || '',
-            espanol: merged.espanol || '',
+            meaning: resolvedMeaning,
+            espanol: merged.espanol || resolvedMeaning || '',
             english: merged.english || '',
             categoria: catId,
             posSymbol,
@@ -208,14 +225,16 @@ const SyntaxEngine = (() => {
                     cur.posSymbol = 'M';
                     cur.verbSubtype = null;
                     cur.semanticTags = ['measure'];
-                    cur.espanol = 'Clasificador para tiendas, restaurantes, empresas';
+                    cur.meaning = tSyn('homographs.jiaMeasure');
+                    cur.espanol = cur.meaning;
                 } else {
                     cur.id = 'id_mty003_jia';
                     cur.categoria = 'N';
                     cur.posSymbol = 'N';
                     cur.verbSubtype = null;
                     cur.semanticTags = ['noun', 'place'];
-                    cur.espanol = 'Casa / Familia / Hogar';
+                    cur.meaning = tSyn('homographs.jiaNoun');
+                    cur.espanol = cur.meaning;
                 }
             }
 
@@ -229,7 +248,8 @@ const SyntaxEngine = (() => {
                     cur.verbSubtype = null;
                     cur.pinyin = 'de';
                     cur.semanticTags = ['structural', 'complementDe'];
-                    cur.espanol = 'Partícula de complemento de grado';
+                    cur.meaning = tSyn('homographs.deComplement');
+                    cur.espanol = cur.meaning;
                 } else {
                     cur.id = 'id_l7_dei';
                     cur.categoria = 'V';
@@ -237,7 +257,8 @@ const SyntaxEngine = (() => {
                     cur.verbSubtype = 'Vaux';
                     cur.pinyin = 'děi';
                     cur.semanticTags = ['auxiliary', 'modal'];
-                    cur.espanol = 'Tener que / Deber (obligación)';
+                    cur.meaning = tSyn('homographs.deiAux');
+                    cur.espanol = cur.meaning;
                 }
             }
 
@@ -251,14 +272,16 @@ const SyntaxEngine = (() => {
                     cur.posSymbol = 'M';
                     cur.verbSubtype = null;
                     cur.semanticTags = ['measure', 'timeMeasure', 'time'];
-                    cur.espanol = 'Punto / Hora en punto';
+                    cur.meaning = tSyn('homographs.dianClock');
+                    cur.espanol = cur.meaning;
                 } else {
                     cur.id = 'id_v_dian_order';
                     cur.categoria = 'V';
                     cur.posSymbol = 'V';
                     cur.verbSubtype = 'V';
                     cur.semanticTags = ['action'];
-                    cur.espanol = 'Pedir / Ordenar (comida)';
+                    cur.meaning = tSyn('homographs.dianOrder');
+                    cur.espanol = cur.meaning;
                 }
             }
 
@@ -271,7 +294,8 @@ const SyntaxEngine = (() => {
                     cur.posSymbol = 'Vs';
                     cur.verbSubtype = 'Vs';
                     cur.semanticTags = ['aspect', 'progressive', 'state'];
-                    cur.espanol = 'Estar... (haciendo algo / progresivo)';
+                    cur.meaning = tSyn('homographs.zaiProgressive');
+                    cur.espanol = cur.meaning;
                 } else {
                     // Verificar si después del sintagma de lugar hay otro verbo predicativo en la misma cláusula
                     let hasSubsequentVerb = false;
@@ -291,14 +315,16 @@ const SyntaxEngine = (() => {
                         cur.posSymbol = 'Prep';
                         cur.verbSubtype = null;
                         cur.semanticTags = ['prepPlace'];
-                        cur.espanol = 'En (preposición de lugar)';
+                        cur.meaning = tSyn('homographs.zaiPrep');
+                        cur.espanol = cur.meaning;
                     } else {
                         cur.id = 'id_l6_zai_vst';
                         cur.categoria = 'V';
                         cur.posSymbol = 'Vst';
                         cur.verbSubtype = 'Vst';
                         cur.semanticTags = ['state', 'transitiveState', 'locativeVerb', 'allowsPostPlace'];
-                        cur.espanol = 'Estar en / Quedar en (verbo locativo)';
+                        cur.meaning = tSyn('homographs.zaiLocative');
+                        cur.espanol = cur.meaning;
                     }
                 }
             }
@@ -399,7 +425,7 @@ const SyntaxEngine = (() => {
     };
 
     /**
-     * Etiquetas bilingües de las Cápsulas Sintácticas (Moléculas).
+     * Metadatos de las Cápsulas Sintácticas (Moléculas).
      */
     const CAPSULE_META = {
         TIME_FRAME: {
@@ -409,7 +435,7 @@ const SyntaxEngine = (() => {
             color: '#6366F1',
             bgSoft: 'rgba(99, 102, 241, 0.09)',
             borderColor: 'rgba(99, 102, 241, 0.42)',
-            labels: { es: 'CUÁNDO · MARCO TEMPORAL', en: 'WHEN · TIME FRAME' },
+            labelKey: 'capsules.TIME_FRAME',
             formulaTag: '[Tiempo]'
         },
         LOCATION: {
@@ -419,7 +445,7 @@ const SyntaxEngine = (() => {
             color: '#3B6998',
             bgSoft: 'rgba(59, 105, 152, 0.10)',
             borderColor: 'rgba(59, 105, 152, 0.45)',
-            labels: { es: 'DÓNDE · LUGAR (Prep+N)', en: 'WHERE · LOCATION (Prep+N)' },
+            labelKey: 'capsules.LOCATION',
             formulaTag: '[Prep(在) + Lugar]'
         },
         COMPANY_SCOPE: {
@@ -429,7 +455,7 @@ const SyntaxEngine = (() => {
             color: '#0E7490',
             bgSoft: 'rgba(14, 116, 144, 0.09)',
             borderColor: 'rgba(14, 116, 144, 0.42)',
-            labels: { es: 'CON / A QUIÉN · ÁMBITO', en: 'WITH / TO WHOM · SCOPE' },
+            labelKey: 'capsules.COMPANY_SCOPE',
             formulaTag: '[Prep + N]'
         },
         NOUN_PHRASE: {
@@ -439,7 +465,7 @@ const SyntaxEngine = (() => {
             color: '#8D5B4C',
             bgSoft: 'rgba(141, 91, 76, 0.09)',
             borderColor: 'rgba(141, 91, 76, 0.42)',
-            labels: { es: 'SINTAGMA NOMINAL', en: 'NOUN PHRASE' },
+            labelKey: 'capsules.NOUN_PHRASE',
             formulaTag: '[Det + Num + M + N]'
         },
         VERBAL_COMPLEX: {
@@ -449,7 +475,7 @@ const SyntaxEngine = (() => {
             color: '#D4760A',
             bgSoft: 'rgba(212, 118, 10, 0.10)',
             borderColor: 'rgba(212, 118, 10, 0.45)',
-            labels: { es: 'ACCIÓN · COMPLEJO VERBAL', en: 'ACTION · VERBAL COMPLEX' },
+            labelKey: 'capsules.VERBAL_COMPLEX',
             formulaTag: '[Aux/Adv + V]'
         },
         ASPECTUAL_STATE: {
@@ -459,7 +485,7 @@ const SyntaxEngine = (() => {
             color: '#C2410C',
             bgSoft: 'rgba(194, 65, 12, 0.09)',
             borderColor: 'rgba(194, 65, 12, 0.42)',
-            labels: { es: 'ACCIÓN · ESTADO ASPECTUAL', en: 'ACTION · ASPECTUAL STATE' },
+            labelKey: 'capsules.ASPECTUAL_STATE',
             formulaTag: '[V + Ptc]'
         },
         STATE_DEGREE: {
@@ -469,7 +495,7 @@ const SyntaxEngine = (() => {
             color: '#1E8C5E',
             bgSoft: 'rgba(30, 140, 94, 0.09)',
             borderColor: 'rgba(30, 140, 94, 0.42)',
-            labels: { es: 'ESTADO · GRADO (Adv+Vs)', en: 'STATE · DEGREE (Adv+Vs)' },
+            labelKey: 'capsules.STATE_DEGREE',
             formulaTag: '[Adv + Vs]'
         },
         SEPARABLE_EXPANDED: {
@@ -479,7 +505,7 @@ const SyntaxEngine = (() => {
             color: '#9A3412',
             bgSoft: 'rgba(154, 52, 18, 0.09)',
             borderColor: 'rgba(154, 52, 18, 0.45)',
-            labels: { es: 'V-sep · VERBO SEPARABLE', en: 'V-sep · SEPARABLE VERB' },
+            labelKey: 'capsules.SEPARABLE_EXPANDED',
             formulaTag: '[V-sep expandido]'
         }
     };
@@ -489,10 +515,10 @@ const SyntaxEngine = (() => {
      * Agrupa tokens contiguos válidos en Cápsulas Sintácticas (Moléculas).
      * Soporta consistentemente la cadena Det + Num + M + N.
      * @param {Array<object>} rawTokens
-     * @param {string} [lang='es']
+     * @param {string} [lang]
      * @returns {Array<object>} Lista de Syntagmas (cápsulas de >=2 tokens o átomos individuales)
      */
-    const detectSyntagmas = (rawTokens, lang = 'es') => {
+    const detectSyntagmas = (rawTokens, lang) => {
         const rawNorm = (rawTokens || []).map((t, idx) => normalizeToken(t, idx)).filter(Boolean);
         const tokens = resolveContextualHomographs(rawNorm);
         const syntagmas = [];
@@ -500,7 +526,7 @@ const SyntaxEngine = (() => {
 
         const makeCapsule = (metaKey, slice, customSubformula = null, customLabel = null) => {
             const meta = CAPSULE_META[metaKey];
-            const label = customLabel || (meta.labels[lang] || meta.labels.es);
+            const label = customLabel || tSyn(meta.labelKey);
             return {
                 id: `cap_${metaKey}_${slice[0].index}_${slice[slice.length - 1].index}`,
                 isCapsule: true,
@@ -529,7 +555,7 @@ const SyntaxEngine = (() => {
                 canonicalSlot: slotInfo.slot,
                 slotOrder: slotInfo.order,
                 color: slotInfo.color,
-                label: slotInfo.label[lang] || slotInfo.label.es,
+                label: slotInfo.label,
                 formulaTag: tok.posSymbol || tok.categoria,
                 tokens: [tok],
                 startIndex: tok.index,
@@ -929,7 +955,7 @@ const SyntaxEngine = (() => {
                     if (syn.isCapsule) {
                         syn.bgSoft = 'rgba(46, 120, 183, 0.09)';
                         syn.borderColor = 'rgba(46, 120, 183, 0.42)';
-                        syn.label = lang === 'en' ? 'SUBJECT / TOPIC · NP' : 'SUJETO / TÓPICO · SN';
+                        syn.label = tSyn('capsules.SUBJECT_NP');
                     }
                 } else {
                     syn.canonicalSlot = 'OBJECT';
@@ -938,7 +964,7 @@ const SyntaxEngine = (() => {
                     if (syn.isCapsule) {
                         syn.bgSoft = 'rgba(141, 91, 76, 0.09)';
                         syn.borderColor = 'rgba(141, 91, 76, 0.42)';
-                        syn.label = lang === 'en' ? 'WHAT / OBJECT · NP' : 'QUÉ / OBJETO · SN';
+                        syn.label = tSyn('capsules.OBJECT_NP');
                     }
                 }
             }
@@ -964,36 +990,36 @@ const SyntaxEngine = (() => {
      */
     const inferAtomicSlot = (tok) => {
         if (!tok) {
-            return { slot: 'TOPIC_SUBJ', order: 1, color: '#2E78B7', label: { es: 'TÓPICO', en: 'TOPIC' } };
+            return { slot: 'TOPIC_SUBJ', order: 1, color: '#2E78B7', label: tSyn('atomicSlots.topic') };
         }
         if (isTimeToken(tok)) {
-            return { slot: 'TIME', order: 2, color: '#6366F1', label: { es: 'CUÁNDO', en: 'WHEN' } };
+            return { slot: 'TIME', order: 2, color: '#6366F1', label: tSyn('atomicSlots.when') };
         }
         if (isPOS(tok, 'Prep')) {
             if (tok.tradicional === '在' || tok.tradicional === '到') {
-                return { slot: 'PLACE', order: 4, color: '#3B6998', label: { es: `DÓNDE (${tok.tradicional})`, en: `WHERE (${tok.tradicional})` } };
+                return { slot: 'PLACE', order: 4, color: '#3B6998', label: tSyn('atomicSlots.where', { prep: tok.tradicional }) };
             }
-            return { slot: 'COMPANY', order: 3, color: '#0E7490', label: { es: 'PREPOSICIÓN', en: 'PREPOSITION' } };
+            return { slot: 'COMPANY', order: 3, color: '#0E7490', label: tSyn('atomicSlots.preposition') };
         }
         if (isPOS(tok, 'Adv') || isAuxVerb(tok)) {
-            return { slot: 'ADV_MODAL', order: 5, color: '#0D9488', label: { es: 'MODAL / ADV', en: 'MODAL / ADV' } };
+            return { slot: 'ADV_MODAL', order: 5, color: '#0D9488', label: tSyn('atomicSlots.modalAdv') };
         }
         if (isPOS(tok, 'V') || isStateVerb(tok)) {
             if (isStateVerb(tok)) {
-                return { slot: 'VERB_STATE', order: 6, color: '#C9971A', label: { es: `ESTADO (${tok.posSymbol})`, en: `STATE (${tok.posSymbol})` } };
+                return { slot: 'VERB_STATE', order: 6, color: '#C9971A', label: tSyn('atomicSlots.state', { pos: tok.posSymbol }) };
             }
-            return { slot: 'VERB_STATE', order: 6, color: '#D4760A', label: { es: `ACCIÓN (${tok.posSymbol})`, en: `ACTION (${tok.posSymbol})` } };
+            return { slot: 'VERB_STATE', order: 6, color: '#D4760A', label: tSyn('atomicSlots.action', { pos: tok.posSymbol }) };
         }
         if (isPlaceToken(tok)) {
-            return { slot: 'PLACE', order: 4, color: '#3B6998', label: { es: 'LUGAR', en: 'PLACE' } };
+            return { slot: 'PLACE', order: 4, color: '#3B6998', label: tSyn('atomicSlots.place') };
         }
         if (isPOS(tok, 'Ptc') && hasTag(tok, 'finalModal')) {
-            return { slot: 'FINAL_PTC', order: 8, color: '#7D54B5', label: { es: 'PARTÍCULA FINAL', en: 'FINAL PARTICLE' } };
+            return { slot: 'FINAL_PTC', order: 8, color: '#7D54B5', label: tSyn('atomicSlots.finalParticle') };
         }
         if (isPOS(tok, 'Det') || isPOS(tok, 'Num') || isPOS(tok, 'M')) {
-            return { slot: 'NOUN_PHRASE', order: 1, color: '#B45309', label: { es: tok.posSymbol, en: tok.posSymbol } };
+            return { slot: 'NOUN_PHRASE', order: 1, color: '#B45309', label: tok.posSymbol };
         }
-        return { slot: 'NOUN_PHRASE', order: 1, color: '#2E78B7', label: { es: 'NOMINAL', en: 'NOMINAL' } };
+        return { slot: 'NOUN_PHRASE', order: 1, color: '#2E78B7', label: tSyn('atomicSlots.nominal') };
     };
 
     /**
@@ -1018,10 +1044,10 @@ const SyntaxEngine = (() => {
      * Devuelve diagnósticos heurísticos (Nivel 2) y acciones de auto-corrección magnética.
      * @param {Array<object>} syntagmas
      * @param {Array<object>} rawTokens
-     * @param {string} [lang='es']
+     * @param {string} [lang]
      * @returns {{ isValid: boolean, activeSlots: Array<string>, issues: Array<object> }}
      */
-    const validateSlotOrder = (syntagmas, rawTokens, lang = 'es') => {
+    const validateSlotOrder = (syntagmas, rawTokens, lang) => {
         const rawNorm = (rawTokens || []).map((t, idx) => normalizeToken(t, idx)).filter(Boolean);
         const tokens = resolveContextualHomographs(rawNorm);
         const issues = [];
@@ -1031,7 +1057,6 @@ const SyntaxEngine = (() => {
             (s.tokens || []).forEach(t => { if (t.roleSlot) activeSlotSet.add(t.roleSlot); });
         });
         const activeSlots = Array.from(activeSlotSet);
-        const isEn = lang === 'en';
 
         if (tokens.length === 0) {
             return { isValid: true, activeSlots: [], issues: [] };
@@ -1086,11 +1111,9 @@ const SyntaxEngine = (() => {
                         code: 'PLACE_AFTER_VERB',
                         severity: 'error',
                         offendingTokenIndices: syn.tokens.map(t => t.index),
-                        title: isEn ? 'Spatial Order: Location before Action' : 'Orden Espacial: El lugar va antes de la acción',
-                        message: isEn
-                            ? `In Chinese syntax, the setting [${syn.text}] must be established BEFORE the verb [${mainVerbHz}] (Subject + 在 + Place + Verb).`
-                            : `En mandarín, el escenario de lugar «${syn.text}» se construye ANTES de la acción «${mainVerbHz}» (Sujeto + 在 + Lugar + Verbo).`,
-                        fixLabel: isEn ? `🧲 Snap «${syn.text}» before «${mainVerbHz}»` : `🧲 Imantar «${syn.text}» antes de «${mainVerbHz}»`,
+                        title: tSyn('rules.placeAfterVerb.title'),
+                        message: tSyn('rules.placeAfterVerb.message', { place: syn.text, verb: mainVerbHz }),
+                        fixLabel: tSyn('rules.placeAfterVerb.fixLabel', { place: syn.text, verb: mainVerbHz }),
                         applyFix: (currentList) => moveTokenSlice(currentList, syn.startIndex, syn.endIndex, preVerbalTokenIdx)
                     });
                 }
@@ -1114,11 +1137,9 @@ const SyntaxEngine = (() => {
                         code: 'TIME_AFTER_VERB',
                         severity: 'error',
                         offendingTokenIndices: syn.tokens.map(t => t.index),
-                        title: isEn ? 'Temporal Order: Time Frame before Action' : 'Orden Temporal: El tiempo precede a la acción',
-                        message: isEn
-                            ? `Time expressions like «${syn.text}» never go at the end in Chinese. Place them right after the Subject or at the very beginning.`
-                            : `En chino, el marco temporal «${syn.text}» nunca va al final tras el verbo «${mainVerbHz}». Se coloca al inicio o justo después del sujeto.`,
-                        fixLabel: isEn ? `🧲 Move «${syn.text}» before «${mainVerbHz}»` : `🧲 Imantar «${syn.text}» antes de «${mainVerbHz}»`,
+                        title: tSyn('rules.timeAfterVerb.title'),
+                        message: tSyn('rules.timeAfterVerb.message', { time: syn.text, verb: mainVerbHz }),
+                        fixLabel: tSyn('rules.timeAfterVerb.fixLabel', { time: syn.text, verb: mainVerbHz }),
                         applyFix: (currentList) => moveTokenSlice(currentList, syn.startIndex, syn.endIndex, preVerbalTokenIdx)
                     });
                 }
@@ -1137,11 +1158,9 @@ const SyntaxEngine = (() => {
                         code: 'COMPANY_AFTER_VERB',
                         severity: 'error',
                         offendingTokenIndices: syn.tokens.map(t => t.index),
-                        title: isEn ? 'Prepositional Phrase before Verb' : 'Bloque con Preposición (介詞) antes del Verbo',
-                        message: isEn
-                            ? `Prepositional phrases like «${syn.text}» (with/to someone) must precede the main action «${mainVerbHz}».`
-                            : `En chino, el complemento de compañía o destinatario «${syn.text}» se ubica ANTES del verbo principal «${mainVerbHz}».`,
-                        fixLabel: isEn ? `🧲 Snap «${syn.text}» before «${mainVerbHz}»` : `🧲 Imantar «${syn.text}» antes de «${mainVerbHz}»`,
+                        title: tSyn('rules.companyAfterVerb.title'),
+                        message: tSyn('rules.companyAfterVerb.message', { phrase: syn.text, verb: mainVerbHz }),
+                        fixLabel: tSyn('rules.companyAfterVerb.fixLabel', { phrase: syn.text, verb: mainVerbHz }),
                         applyFix: (currentList) => moveTokenSlice(currentList, syn.startIndex, syn.endIndex, preVerbalTokenIdx)
                     });
                 }
@@ -1160,15 +1179,14 @@ const SyntaxEngine = (() => {
             const hasFinalDe = tokens.slice(k + 2).some(t => t.tradicional === '的');
             const isNegatedCopula = prev && prev.tradicional === '不';
             if (cur.tradicional === '是' && !isNegatedCopula && isStateVerb(nxt) && nxt.tradicional !== '在' && !hasFinalDe && (!afterNxt || afterNxt.tradicional !== '的')) {
+                const nxtMeaning = getTokenMeaning(nxt);
                 issues.push({
                     code: 'COPULA_WITH_VS',
                     severity: 'error',
                     offendingTokenIndices: [k, k + 1],
-                    title: isEn ? `State Verbs (Vs) do not use «是»` : `Los Verbos de Estado (Vs) no usan «是»`,
-                    message: isEn
-                        ? `«${nxt.tradicional}» is a State Verb (${nxt.posSymbol}: 不及物狀態動詞), so it already means "to be ${nxt.english || nxt.espanol}". Replace «是» with degree adverb «很».`
-                        : `«${nxt.tradicional}» es un Verbo de Estado (${nxt.posSymbol}: 不及物狀態動詞) y ya incluye el verbo "ser/estar". En mandarín no se dice «是${nxt.tradicional}», sino «很${nxt.tradicional}».`,
-                    fixLabel: isEn ? `🔄 Replace «是» with «很»` : `🔄 Reemplazar «是» por «很»`,
+                    title: tSyn('rules.copulaWithVs.title'),
+                    message: tSyn('rules.copulaWithVs.message', { word: nxt.tradicional, pos: nxt.posSymbol, meaning: nxtMeaning }),
+                    fixLabel: tSyn('rules.copulaWithVs.fixLabel'),
                     applyFix: (currentList) => {
                         const copy = [...currentList];
                         const henWord = findLibraryWordByHanzi('很') || CHAR_FALLBACK_METADATA['很'];
@@ -1198,18 +1216,22 @@ const SyntaxEngine = (() => {
 
             if (isQuantifier && isDirectNoun) {
                 const suggestedClf = resolvePreferredClassifier(nxt);
-                const posLabel = isPOS(cur, 'Num') ? 'Num · Numeral' : 'Det · Determinante';
+                const posLabel = isPOS(cur, 'Num') ? tSyn('posLabels.num') : tSyn('posLabels.det');
                 issues.push({
                     code: 'DET_WITHOUT_MEASURE',
                     severity: 'error',
                     offendingTokenIndices: [k, k + 1],
-                    title: isEn ? `Missing Measure Word (M · 量詞)` : `Falta el Clasificador (M · 量詞)`,
-                    message: isEn
-                        ? `Between «${cur.tradicional}» (${cur.posSymbol}) and noun «${nxt.tradicional}» (N), Chinese requires a Measure Word (M) following the [Det + Num + M + N] structure, such as «${suggestedClf.tradicional}» (${cur.tradicional}${suggestedClf.tradicional}${nxt.tradicional}).`
-                        : `Entre «${cur.tradicional}» (${posLabel}) y el sustantivo «${nxt.tradicional}» (N) es obligatorio un Clasificador (M · 量詞) según la estructura [Det + Num + M + N], como «${suggestedClf.tradicional}» (${cur.tradicional}${suggestedClf.tradicional}${nxt.tradicional}).`,
-                    fixLabel: isEn
-                        ? `➕ Insert classifier «${suggestedClf.tradicional}» (${suggestedClf.pinyin})`
-                        : `➕ Insertar clasificador «${suggestedClf.tradicional}» (${suggestedClf.pinyin})`,
+                    title: tSyn('rules.detWithoutMeasure.title'),
+                    message: tSyn('rules.detWithoutMeasure.message', {
+                        det: cur.tradicional,
+                        pos: posLabel,
+                        noun: nxt.tradicional,
+                        clf: suggestedClf.tradicional
+                    }),
+                    fixLabel: tSyn('rules.detWithoutMeasure.fixLabel', {
+                        clf: suggestedClf.tradicional,
+                        pinyin: suggestedClf.pinyin
+                    }),
                     applyFix: (currentList) => {
                         const copy = [...currentList];
                         copy.splice(k + 1, 0, suggestedClf);
@@ -1232,11 +1254,9 @@ const SyntaxEngine = (() => {
                     code: 'ADV_AFTER_VERB',
                     severity: 'error',
                     offendingTokenIndices: [k - 1, k],
-                    title: isEn ? `Adverb (Adv) must precede the Verb` : `El Adverbio (Adv · 副詞) siempre va antes del Verbo`,
-                    message: isEn
-                        ? `Adverb «${cur.tradicional}» cannot be placed after verb «${prev.tradicional}». In Chinese, adverbs always modify from the left: «${cur.tradicional}${prev.tradicional}».`
-                        : `El adverbio «${cur.tradicional}» no puede ir después del verbo «${prev.tradicional}». En mandarín los adverbios siempre preceden a la acción o estado: «${cur.tradicional}${prev.tradicional}».`,
-                    fixLabel: isEn ? `🧲 Move «${cur.tradicional}» before «${prev.tradicional}»` : `🧲 Imantar «${cur.tradicional}» antes de «${prev.tradicional}»`,
+                    title: tSyn('rules.advAfterVerb.title'),
+                    message: tSyn('rules.advAfterVerb.message', { adv: cur.tradicional, verb: prev.tradicional }),
+                    fixLabel: tSyn('rules.advAfterVerb.fixLabel', { adv: cur.tradicional, verb: prev.tradicional }),
                     applyFix: (currentList) => moveTokenSlice(currentList, k, k, k - 1)
                 });
             }
@@ -1255,11 +1275,17 @@ const SyntaxEngine = (() => {
                     code: 'VSEP_WITH_EXTERNAL_OBJ',
                     severity: 'warning',
                     offendingTokenIndices: [k, k + 1],
-                    title: isEn ? `Separable Verb (${cur.posSymbol} · 離合詞) already has an inner object` : `Verbo Separable (${cur.posSymbol} · 離合詞) con objeto interno`,
-                    message: isEn
-                        ? `«${cur.tradicional}» is an intransitive separable verb (${sepParts[0]} + ${sepParts[1]}) and cannot take a direct object right after it. Click ⇄ on «${cur.tradicional}» to split it or use a preposition.`
-                        : `«${cur.tradicional}» es un verbo separable intransitivo (${sepParts[0]} + ${sepParts[1]}) y ya incluye su propio objeto interno («${sepParts[1]}»). Puedes dividirlo con el botón ⇄ o usar una preposición antes.`,
-                    fixLabel: isEn ? `⇄ Split «${cur.tradicional}» into «${sepParts[0]} + ${sepParts[1]}»` : `⇄ Separar «${cur.tradicional}» en «${sepParts[0]} + ${sepParts[1]}»`,
+                    title: tSyn('rules.vsepWithExternalObj.title', { pos: cur.posSymbol }),
+                    message: tSyn('rules.vsepWithExternalObj.message', {
+                        word: cur.tradicional,
+                        part1: sepParts[0],
+                        part2: sepParts[1]
+                    }),
+                    fixLabel: tSyn('rules.vsepWithExternalObj.fixLabel', {
+                        word: cur.tradicional,
+                        part1: sepParts[0],
+                        part2: sepParts[1]
+                    }),
                     applyFix: (currentList) => expandSeparableVerbAt(currentList, k)
                 });
             }
@@ -1275,11 +1301,9 @@ const SyntaxEngine = (() => {
                     code: 'FINAL_PTC_MISPLACED',
                     severity: 'error',
                     offendingTokenIndices: [k],
-                    title: isEn ? `Sentence-final Particle (Ptc) must go at the end` : `La partícula modal «${cur.tradicional}» va al final de la oración`,
-                    message: isEn
-                        ? `Modal particle «${cur.tradicional}» transforms the whole sentence and must be placed at the very end.`
-                        : `La partícula modal «${cur.tradicional}» afecta a toda la oración y debe colocarse en el último slot al final.`,
-                    fixLabel: isEn ? `🧲 Move «${cur.tradicional}» to the end` : `🧲 Imantar «${cur.tradicional}» al final`,
+                    title: tSyn('rules.finalPtcMisplaced.title', { ptc: cur.tradicional }),
+                    message: tSyn('rules.finalPtcMisplaced.message', { ptc: cur.tradicional }),
+                    fixLabel: tSyn('rules.finalPtcMisplaced.fixLabel', { ptc: cur.tradicional }),
                     applyFix: (currentList) => moveTokenSlice(currentList, k, k, currentList.length)
                 });
             }
@@ -1296,11 +1320,9 @@ const SyntaxEngine = (() => {
                     code: 'BU_WITH_YOU',
                     severity: 'error',
                     offendingTokenIndices: [k, k + 1],
-                    title: isEn ? `«有» is never negated with «不»` : `El verbo «有» nunca se niega con «不»`,
-                    message: isEn
-                        ? `In Mandarin, possession/existence «${nxt.tradicional}» is always negated with «沒» (沒有), never «*不${nxt.tradicional}».`
-                        : `En mandarín, el verbo «${nxt.tradicional}» se niega exclusivamente con «沒» («沒有»), nunca con «*不${nxt.tradicional}».`,
-                    fixLabel: isEn ? `🔄 Replace «不» with «沒»` : `🔄 Reemplazar «不» por «沒»`,
+                    title: tSyn('rules.buWithYou.title'),
+                    message: tSyn('rules.buWithYou.message', { word: nxt.tradicional }),
+                    fixLabel: tSyn('rules.buWithYou.fixLabel'),
                     applyFix: (currentList) => {
                         const copy = [...currentList];
                         const meiWord = findLibraryWordByHanzi('沒') || CHAR_FALLBACK_METADATA['沒'];
@@ -1325,11 +1347,9 @@ const SyntaxEngine = (() => {
                     code: 'ER_BEFORE_MEASURE',
                     severity: 'error',
                     offendingTokenIndices: [k, k + 1],
-                    title: isEn ? `Use «兩» instead of «二» before Measure Words` : `Usa «兩» en lugar de «二» ante Clasificadores (M)`,
-                    message: isEn
-                        ? `Before a Measure Word like «${nxt.tradicional}», the quantity 2 must be «兩» («兩${nxt.tradicional}»), not «*二${nxt.tradicional}».`
-                        : `Delante de un clasificador como «${nxt.tradicional}» (M), la cantidad 2 se expresa siempre con «兩» («兩${nxt.tradicional}»), nunca «*二${nxt.tradicional}».`,
-                    fixLabel: isEn ? `🔄 Replace «二» with «兩»` : `🔄 Reemplazar «二» por «兩»`,
+                    title: tSyn('rules.erBeforeMeasure.title'),
+                    message: tSyn('rules.erBeforeMeasure.message', { measure: nxt.tradicional }),
+                    fixLabel: tSyn('rules.erBeforeMeasure.fixLabel'),
                     applyFix: (currentList) => {
                         const copy = [...currentList];
                         const liangWord = findLibraryWordByHanzi('兩') || CHAR_FALLBACK_METADATA['兩'];
@@ -1348,11 +1368,9 @@ const SyntaxEngine = (() => {
                 code: 'DOU_BEFORE_SUBJECT',
                 severity: 'error',
                 offendingTokenIndices: [0, 1],
-                title: isEn ? `Scope Adverb «都» must follow the Subject` : `El adverbio «都» debe ir después del Sujeto`,
-                message: isEn
-                    ? `«都» (all/both) totalizes the element to its LEFT. Place the subject «${tokens[1].tradicional}» before «都» («${tokens[1].tradicional}都...»).`
-                    : `«都» (todos/ambos) cuantifica a los elementos que están a su IZQUIERDA. Coloca el sujeto «${tokens[1].tradicional}» antes de «都» («${tokens[1].tradicional}都...»).`,
-                fixLabel: isEn ? `🧲 Move «都» after «${tokens[1].tradicional}»` : `🧲 Imantar «都» después de «${tokens[1].tradicional}»`,
+                title: tSyn('rules.douBeforeSubject.title'),
+                message: tSyn('rules.douBeforeSubject.message', { subject: tokens[1].tradicional }),
+                fixLabel: tSyn('rules.douBeforeSubject.fixLabel', { subject: tokens[1].tradicional }),
                 applyFix: (currentList) => moveTokenSlice(currentList, 0, 0, 2)
             });
         }
@@ -1365,11 +1383,9 @@ const SyntaxEngine = (() => {
                     code: 'ADVERB_ORDER_ERROR',
                     severity: 'error',
                     offendingTokenIndices: [k, k + 1],
-                    title: isEn ? `Adverb Hierarchy: «${nxt.tradicional}» precedes «${cur.tradicional}»` : `Jerarquía Adverbial: «${nxt.tradicional}» va antes que «${cur.tradicional}»`,
-                    message: isEn
-                        ? `In Mandarin adverbial order, «${nxt.tradicional}» must precede «${cur.tradicional}» («${nxt.tradicional}${cur.tradicional}», not «*${cur.tradicional}${nxt.tradicional}»).`
-                        : `En la jerarquía de adverbios del mandarín, «${nxt.tradicional}» siempre precede a «${cur.tradicional}» («${nxt.tradicional}${cur.tradicional}», nunca «*${cur.tradicional}${nxt.tradicional}»).`,
-                    fixLabel: isEn ? `🔄 Swap to «${nxt.tradicional}${cur.tradicional}»` : `🔄 Invertir a «${nxt.tradicional}${cur.tradicional}»`,
+                    title: tSyn('rules.adverbOrderError.title', { first: nxt.tradicional, second: cur.tradicional }),
+                    message: tSyn('rules.adverbOrderError.message', { first: nxt.tradicional, second: cur.tradicional }),
+                    fixLabel: tSyn('rules.adverbOrderError.fixLabel', { first: nxt.tradicional, second: cur.tradicional }),
                     applyFix: (currentList) => moveTokenSlice(currentList, k + 1, k + 1, k)
                 });
             }
@@ -1397,11 +1413,9 @@ const SyntaxEngine = (() => {
                     code: 'A_NOT_A_WITH_MA',
                     severity: 'error',
                     offendingTokenIndices: aNotAIndices,
-                    title: isEn ? `Redundant Question: Do not combine A-not-A with «嗎»` : `Doble pregunta: No combines A-not-A con «嗎»`,
-                    message: isEn
-                        ? `An A-not-A structure (like «是不是» or «V不V») is already a question and cannot take final particle «嗎».`
-                        : `La estructura A-not-A (como «是不是», «要不要» o «V不V») ya es una pregunta por sí misma y no admite la partícula «嗎» al final.`,
-                    fixLabel: isEn ? `🗑️ Remove redundant «嗎»` : `🗑️ Eliminar «嗎» redundante`,
+                    title: tSyn('rules.aNotAWithMa.title'),
+                    message: tSyn('rules.aNotAWithMa.message'),
+                    fixLabel: tSyn('rules.aNotAWithMa.fixLabel'),
                     applyFix: (currentList) => currentList.slice(0, -1)
                 });
             }
@@ -1421,11 +1435,9 @@ const SyntaxEngine = (() => {
                     code: 'HE_LINKING_VERBS',
                     severity: 'error',
                     offendingTokenIndices: [k],
-                    title: isEn ? `Conjunction «和» only links Nouns, never Verbs` : `La conjunción «和» solo une sustantivos, nunca verbos`,
-                    message: isEn
-                        ? `In Chinese, «和» can only connect nouns/pronouns (A 和 B). To link two verb phrases, use adverb «也» before the second verb.`
-                        : `En mandarín, «和» solo conecta sustantivos o pronombres. Para unir dos acciones o predicados verbales, usa el adverbio «也» antes del segundo verbo.`,
-                    fixLabel: isEn ? `🔄 Replace «和» with «也»` : `🔄 Reemplazar «和» por «也»`,
+                    title: tSyn('rules.heLinkingVerbs.title'),
+                    message: tSyn('rules.heLinkingVerbs.message'),
+                    fixLabel: tSyn('rules.heLinkingVerbs.fixLabel'),
                     applyFix: (currentList) => {
                         const copy = [...currentList];
                         const yeWord = findLibraryWordByHanzi('也') || CHAR_FALLBACK_METADATA['也'];
@@ -1447,11 +1459,9 @@ const SyntaxEngine = (() => {
                     code: 'PROGRESSIVE_ZAI_WITH_VS',
                     severity: 'error',
                     offendingTokenIndices: [k, k + 1],
-                    title: isEn ? `Progressive «在» cannot modify State Verbs (Vs)` : `El progresivo «在» no se usa con Verbos de Estado (Vs)`,
-                    message: isEn
-                        ? `State verb «${nxt.tradicional}» (${nxt.posSymbol}) describes a quality/state, not an ongoing action. Use degree adverb «很» instead of «在».`
-                        : `«${nxt.tradicional}» (${nxt.posSymbol}) es un verbo de estado estático, no una acción en progreso. Usa «很${nxt.tradicional}» en lugar de «*在${nxt.tradicional}».`,
-                    fixLabel: isEn ? `🔄 Replace «在» with «很»` : `🔄 Reemplazar «在» por «很»`,
+                    title: tSyn('rules.progressiveZaiWithVs.title'),
+                    message: tSyn('rules.progressiveZaiWithVs.message', { word: nxt.tradicional, pos: nxt.posSymbol }),
+                    fixLabel: tSyn('rules.progressiveZaiWithVs.fixLabel'),
                     applyFix: (currentList) => {
                         const copy = [...currentList];
                         const henWord = findLibraryWordByHanzi('很') || CHAR_FALLBACK_METADATA['很'];
@@ -1475,11 +1485,9 @@ const SyntaxEngine = (() => {
                     code: 'REVERSED_TIME_HIERARCHY',
                     severity: 'error',
                     offendingTokenIndices: [k, k + 1],
-                    title: isEn ? `Time Hierarchy: Larger unit must precede smaller unit` : `Jerarquía Temporal: De la unidad mayor a la menor`,
-                    message: isEn
-                        ? `Chinese time expressions strictly follow the Macro-to-Micro order: «${nxt.tradicional}» (larger) must come before «${cur.tradicional}» (smaller).`
-                        : `En chino el tiempo sigue estrictamente el orden Mayor → Menor: «${nxt.tradicional}» debe ir antes que «${cur.tradicional}» («${nxt.tradicional}${cur.tradicional}»).`,
-                    fixLabel: isEn ? `🔄 Swap to «${nxt.tradicional}${cur.tradicional}»` : `🔄 Ordenar como «${nxt.tradicional}${cur.tradicional}»`,
+                    title: tSyn('rules.reversedTimeHierarchy.title'),
+                    message: tSyn('rules.reversedTimeHierarchy.message', { larger: nxt.tradicional, smaller: cur.tradicional }),
+                    fixLabel: tSyn('rules.reversedTimeHierarchy.fixLabel', { larger: nxt.tradicional, smaller: cur.tradicional }),
                     applyFix: (currentList) => moveTokenSlice(currentList, k + 1, k + 1, k)
                 });
             }
@@ -1498,11 +1506,9 @@ const SyntaxEngine = (() => {
                         code: 'BI_WITH_DEGREE_ADV',
                         severity: 'error',
                         offendingTokenIndices: [k, k + 1],
-                        title: isEn ? `Do not use «${cur.tradicional}» in «比» comparisons` : `No uses «${cur.tradicional}» en comparaciones con «比»`,
-                        message: isEn
-                            ? `In a «比» comparison (A 比 B + Vs), degree adverbs like «${cur.tradicional}» cannot precede «${nxt.tradicional}». Use «${nxt.tradicional}» directly or «${nxt.tradicional}得多 / ${nxt.tradicional}一點».`
-                            : `En la estructura comparativa «A 比 B + Vs», no se colocan adverbios de grado absoluto como «${cur.tradicional}» antes de «${nxt.tradicional}». Usa «${nxt.tradicional}» directamente.`,
-                        fixLabel: isEn ? `🗑️ Remove «${cur.tradicional}»` : `🗑️ Eliminar «${cur.tradicional}»`,
+                        title: tSyn('rules.biWithDegreeAdv.title', { adv: cur.tradicional }),
+                        message: tSyn('rules.biWithDegreeAdv.message', { adv: cur.tradicional, state: nxt.tradicional }),
+                        fixLabel: tSyn('rules.biWithDegreeAdv.fixLabel', { adv: cur.tradicional }),
                         applyFix: (currentList) => currentList.filter((_, idx) => idx !== k)
                     });
                 }
@@ -1520,11 +1526,9 @@ const SyntaxEngine = (() => {
                     code: 'BU_BEFORE_BIJIAO',
                     severity: 'error',
                     offendingTokenIndices: [k, k + 1],
-                    title: isEn ? `Order with «比較»: «比較${cur.tradicional}», not «*${cur.tradicional}比較»` : `Orden con «比較»: se dice «比較${cur.tradicional}», no «*${cur.tradicional}比較»`,
-                    message: isEn
-                        ? `When negating a «比較» comparison, «比較» precedes the negation: «比較${cur.tradicional} + Vs» (relatively not...), never «*${cur.tradicional}比較».`
-                        : `Al negar con el adverbio comparativo «比較», éste siempre precede a la negación: «比較${cur.tradicional}...», nunca «*${cur.tradicional}比較».`,
-                    fixLabel: isEn ? `🔄 Swap to «比較${cur.tradicional}»` : `🔄 Invertir a «比較${cur.tradicional}»`,
+                    title: tSyn('rules.buBeforeBijiao.title', { neg: cur.tradicional }),
+                    message: tSyn('rules.buBeforeBijiao.message', { neg: cur.tradicional }),
+                    fixLabel: tSyn('rules.buBeforeBijiao.fixLabel', { neg: cur.tradicional }),
                     applyFix: (currentList) => moveTokenSlice(currentList, k + 1, k + 1, k)
                 });
             }
@@ -1543,16 +1547,15 @@ const SyntaxEngine = (() => {
      * Soporta el flujo completo Det + Num + M + N.
      * @param {object} draggedWord
      * @param {Array<object>} currentRawTokens
-     * @param {string} [lang='es']
+     * @param {string} [lang]
      * @returns {Array<{ targetTokenIndex: number, slotId: string, label: string, color: string, reason: string }>}
      */
-    const computeGhostSlots = (draggedWord, currentRawTokens, lang = 'es') => {
+    const computeGhostSlots = (draggedWord, currentRawTokens, lang) => {
         if (!draggedWord) return [];
         const tok = normalizeToken(draggedWord, -1);
         const rawNorm = (currentRawTokens || []).map((t, idx) => normalizeToken(t, idx)).filter(Boolean);
         const tokens = resolveContextualHomographs(rawNorm);
         const syntagmas = detectSyntagmas(tokens, lang);
-        const isEn = lang === 'en';
         const ghosts = [];
 
         const firstVerbSyn = syntagmas.find(s => s.canonicalSlot === 'VERB_STATE');
@@ -1565,14 +1568,14 @@ const SyntaxEngine = (() => {
             ghosts.push({
                 targetTokenIndex: afterSubjTokenIdx,
                 slotId: 'TIME',
-                label: isEn ? '+ WHEN (Before Action)' : '+ CUÁNDO (Antes del Verbo)',
+                label: tSyn('ghosts.whenBeforeAction'),
                 color: '#6366F1'
             });
             if (afterSubjTokenIdx > 0) {
                 ghosts.push({
                     targetTokenIndex: 0,
                     slotId: 'TIME',
-                    label: isEn ? '+ TOPIC TIME (Start)' : '+ TÓPICO TEMPORAL (Inicio)',
+                    label: tSyn('ghosts.topicTimeStart'),
                     color: '#6366F1'
                 });
             }
@@ -1586,8 +1589,8 @@ const SyntaxEngine = (() => {
                 targetTokenIndex: idx,
                 slotId: (tok.tradicional === '在' || tok.tradicional === '到') ? 'PLACE' : 'COMPANY',
                 label: (tok.tradicional === '在' || tok.tradicional === '到')
-                    ? (isEn ? `+ WHERE (${tok.tradicional} + Place)` : `+ DÓNDE (${tok.tradicional} + Lugar)`)
-                    : (isEn ? `+ SCOPE (${tok.tradicional} + N)` : `+ ÁMBITO (${tok.tradicional} + N)`),
+                    ? tSyn('ghosts.wherePrep', { prep: tok.tradicional })
+                    : tSyn('ghosts.scopePrep', { prep: tok.tradicional }),
                 color: (tok.tradicional === '在' || tok.tradicional === '到') ? '#3B6998' : '#0E7490'
             });
             return ghosts;
@@ -1600,14 +1603,14 @@ const SyntaxEngine = (() => {
                 ghosts.push({
                     targetTokenIndex: zaiIdx + 1,
                     slotId: 'PLACE',
-                    label: isEn ? '+ FUSE LOCATION (在 + Place)' : '+ FUSIONAR LUGAR (在 + Lugar)',
+                    label: tSyn('ghosts.fuseLocation'),
                     color: '#3B6998'
                 });
             }
             ghosts.push({
                 targetTokenIndex: tokens.length,
                 slotId: firstVerbSyn ? 'OBJECT' : 'PLACE',
-                label: isEn ? '+ DESTINATION / PLACE' : '+ DESTINO / LUGAR',
+                label: tSyn('ghosts.destinationPlace'),
                 color: firstVerbSyn ? '#8D5B4C' : '#3B6998'
             });
             return ghosts;
@@ -1621,7 +1624,7 @@ const SyntaxEngine = (() => {
                 ghosts.push({
                     targetTokenIndex: detIdx + 1,
                     slotId: isObj ? 'OBJECT' : 'TOPIC_SUBJ',
-                    label: isEn ? '+ FUSE NUMERAL (Det + Num)' : '+ FUSIONAR NUMERAL (Det + Num)',
+                    label: tSyn('ghosts.fuseNumeral'),
                     color: '#D97706'
                 });
             }
@@ -1630,14 +1633,14 @@ const SyntaxEngine = (() => {
                 ghosts.push({
                     targetTokenIndex: mIdx,
                     slotId: firstVerbSyn && mIdx > firstVerbTokenIdx ? 'OBJECT' : 'TOPIC_SUBJ',
-                    label: isEn ? '+ QUANTITY BEFORE M (Num + M)' : '+ CANTIDAD ANTES DE M (Num + M)',
+                    label: tSyn('ghosts.quantityBeforeM'),
                     color: '#D97706'
                 });
             }
             ghosts.push({
                 targetTokenIndex: tokens.length,
                 slotId: firstVerbSyn ? 'OBJECT' : 'TOPIC_SUBJ',
-                label: isEn ? '+ NUMERAL (Num)' : '+ NUMERAL (Num)',
+                label: tSyn('ghosts.numeral'),
                 color: '#D97706'
             });
             return ghosts;
@@ -1657,14 +1660,14 @@ const SyntaxEngine = (() => {
                 ghosts.push({
                     targetTokenIndex: quantIdx + 1,
                     slotId: isObj ? 'OBJECT' : 'TOPIC_SUBJ',
-                    label: isEn ? '+ FUSE MEASURE (Det/Num + M)' : '+ FUSIONAR CLASIFICADOR (Det/Num + M)',
+                    label: tSyn('ghosts.fuseMeasure'),
                     color: isObj ? '#8D5B4C' : '#2E78B7'
                 });
             } else {
                 ghosts.push({
                     targetTokenIndex: tokens.length,
                     slotId: firstVerbSyn ? 'OBJECT' : 'TOPIC_SUBJ',
-                    label: isEn ? '+ MEASURE (M)' : '+ CLASIFICADOR (M)',
+                    label: tSyn('ghosts.measure'),
                     color: firstVerbSyn ? '#8D5B4C' : '#2E78B7'
                 });
             }
@@ -1676,7 +1679,7 @@ const SyntaxEngine = (() => {
             ghosts.push({
                 targetTokenIndex: firstVerbTokenIdx,
                 slotId: 'ADV_MODAL',
-                label: isEn ? '+ MODIFY ACTION/STATE' : '+ MODIFICAR ACCIÓN / ESTADO',
+                label: tSyn('ghosts.modifyActionState'),
                 color: '#0D9488'
             });
             return ghosts;
@@ -1688,8 +1691,8 @@ const SyntaxEngine = (() => {
                 targetTokenIndex: tokens.length,
                 slotId: 'VERB_STATE',
                 label: isStateVerb(tok)
-                    ? (isEn ? `+ STATE (${tok.posSymbol})` : `+ ESTADO (${tok.posSymbol})`)
-                    : (isEn ? `+ ACTION (${tok.posSymbol})` : `+ ACCIÓN (${tok.posSymbol})`),
+                    ? tSyn('ghosts.statePos', { pos: tok.posSymbol })
+                    : tSyn('ghosts.actionPos', { pos: tok.posSymbol }),
                 color: '#D4760A'
             });
             return ghosts;
@@ -1700,7 +1703,7 @@ const SyntaxEngine = (() => {
             ghosts.push({
                 targetTokenIndex: tokens.length,
                 slotId: 'FINAL_PTC',
-                label: isEn ? '+ PARTICLE (Ptc)' : '+ PARTÍCULA (Ptc)',
+                label: tSyn('ghosts.particle'),
                 color: '#7D54B5'
             });
             return ghosts;
@@ -1720,7 +1723,7 @@ const SyntaxEngine = (() => {
             ghosts.push({
                 targetTokenIndex: lastMeasureIdx + 1,
                 slotId: isObj ? 'OBJECT' : 'TOPIC_SUBJ',
-                label: isEn ? '+ COMPLETE NP ([Det+Num+M] + N)' : '+ COMPLETAR SN ([Det+Num+M] + N)',
+                label: tSyn('ghosts.completeNp'),
                 color: isObj ? '#8D5B4C' : '#2E78B7'
             });
         }
@@ -1729,7 +1732,7 @@ const SyntaxEngine = (() => {
             ghosts.push({
                 targetTokenIndex: 0,
                 slotId: 'TOPIC_SUBJ',
-                label: isEn ? '+ WHO / SUBJECT' : '+ QUIÉN / SUJETO',
+                label: tSyn('ghosts.whoSubject'),
                 color: '#2E78B7'
             });
         }
@@ -1738,8 +1741,8 @@ const SyntaxEngine = (() => {
                 targetTokenIndex: tokens.length,
                 slotId: firstVerbSyn ? 'OBJECT' : 'TOPIC_SUBJ',
                 label: firstVerbSyn
-                    ? (isEn ? '+ WHAT / OBJECT' : '+ QUÉ / OBJETO')
-                    : (isEn ? '+ SUBJECT / NOUN' : '+ SUJETO / SUSTANTIVO'),
+                    ? tSyn('ghosts.whatObject')
+                    : tSyn('ghosts.subjectNoun'),
                 color: firstVerbSyn ? '#8D5B4C' : '#2E78B7'
             });
         }
@@ -1762,13 +1765,17 @@ const SyntaxEngine = (() => {
         const pyHead = pyParts[0] || target.pinyin || '';
         const pyObj = pyParts.slice(1).join(' ') || '';
         const splitGroupId = `split_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const baseMeaning = getTokenMeaning(target);
+        const headMeaning = tSyn('sepVerb.head', { meaning: baseMeaning });
+        const objMeaning = tSyn('sepVerb.obj', { meaning: baseMeaning });
 
         const headAtom = {
             id: `sep_head_${target.id}_${splitGroupId}`,
             tradicional: parts[0],
             pinyin: pyHead,
-            espanol: `${target.espanol} (verbo)`,
-            english: `${target.english || target.espanol} (verb)`,
+            meaning: headMeaning,
+            espanol: headMeaning,
+            english: headMeaning,
             categoria: 'V',
             posSymbol: 'V',
             verbSubtype: 'V',
@@ -1782,8 +1789,9 @@ const SyntaxEngine = (() => {
             id: `sep_obj_${target.id}_${splitGroupId}`,
             tradicional: parts[1],
             pinyin: pyObj,
-            espanol: `${target.espanol} (objeto interno)`,
-            english: `${target.english || target.espanol} (inner object)`,
+            meaning: objMeaning,
+            espanol: objMeaning,
+            english: objMeaning,
             categoria: 'N',
             posSymbol: 'N',
             isSplitVerbObject: true,

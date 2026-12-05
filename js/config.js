@@ -16,8 +16,9 @@ const LESSON_COUNT = 9;
 const APP_CONFIG = {
     app: {
         name: 'Formosa Notes',
-        version: '4.4.1',
-        dataVersion: '4.4.1',
+        version: '5.0.0',
+        dataVersion: '5.0.0',
+        coreDataPath: 'data/core.json',
         // IDs de tarjetas semilla eliminadas: se purgan del localStorage al migrar
         removedSeedIds: [
             'id_n_yundong_sport',
@@ -33,28 +34,32 @@ const APP_CONFIG = {
     },
 
     // =====================================================
-    // 1. IDIOMAS SOPORTADOS (Lazy Load de datasets)
+    // 1. IDIOMAS SOPORTADOS (i18n v2 — Modular JSON + Overlays)
     // =====================================================
     languages: {
         default: 'es',
+        fallback: 'es',
         storageKey: 'appchino_lang',
+        uiNamespaces: ['ui', 'exam', 'oral', 'syntax', 'ai'],
         available: {
             es: {
                 code: 'es',
+                bcp47: 'es-ES',
+                dir: 'ltr',
                 name: 'Español',
                 flag: '🇪🇸',
-                dataScript: 'js/data.js',
-                globalVar: 'SEED_DATA',
-                dbKey: 'appchino_db',
+                localesDir: 'locales/es',
+                contentPath: 'locales/es/content.json',
                 aiLangName: 'español'
             },
             en: {
                 code: 'en',
+                bcp47: 'en-US',
+                dir: 'ltr',
                 name: 'English',
                 flag: '🇺🇸',
-                dataScript: 'js/data_en.js',
-                globalVar: 'SEED_DATA_EN',
-                dbKey: 'appchino_db_en',
+                localesDir: 'locales/en',
+                contentPath: 'locales/en/content.json',
                 aiLangName: 'English'
             }
         }
@@ -69,11 +74,7 @@ const APP_CONFIG = {
             {
                 id: '1',
                 number: 1,
-                shortLabel: 'B1',
-                labels: {
-                    es: 'Libro 1',
-                    en: 'Book 1'
-                }
+                shortLabel: 'B1'
             }
         ]
     },
@@ -90,11 +91,7 @@ const APP_CONFIG = {
                 id: String(num),
                 book: 1,
                 number: num,
-                shortLabel: `B1L${num}`,
-                labels: {
-                    es: `Lección ${num}`,
-                    en: `Lesson ${num}`
-                }
+                shortLabel: `B1L${num}`
             };
         })
     },
@@ -116,11 +113,7 @@ const APP_CONFIG = {
             badgeTextColor: '#1E5A8A',
             pdfColor: '#2E78B7',
             isClassifier: false,
-            allowsClassifier: true,
-            labels: {
-                es: { singular: 'N · Sustantivo', plural: 'N · Sustantivos', short: 'N · Sustantivo' },
-                en: { singular: 'N · Noun', plural: 'N · Nouns', short: 'N · Noun' }
-            }
+            allowsClassifier: true
         },
         {
             id: 'V',
@@ -135,11 +128,7 @@ const APP_CONFIG = {
             badgeTextColor: '#B45309',
             pdfColor: '#D4760A',
             isClassifier: false,
-            allowsClassifier: false,
-            labels: {
-                es: { singular: 'V · Verbo', plural: 'V · Verbos', short: 'V · Verbo' },
-                en: { singular: 'V · Verb', plural: 'V · Verbs', short: 'V · Verb' }
-            }
+            allowsClassifier: false
         },
         {
             id: 'Adv',
@@ -154,11 +143,7 @@ const APP_CONFIG = {
             badgeTextColor: '#047857',
             pdfColor: '#1E8C5E',
             isClassifier: false,
-            allowsClassifier: false,
-            labels: {
-                es: { singular: 'Adv · Adverbio', plural: 'Adv · Adverbios', short: 'Adv · Adverbio' },
-                en: { singular: 'Adv · Adverb', plural: 'Adv · Adverbs', short: 'Adv · Adverb' }
-            }
+            allowsClassifier: false
         },
         {
             id: 'Conj',
@@ -173,11 +158,7 @@ const APP_CONFIG = {
             badgeTextColor: '#0E7490',
             pdfColor: '#0E7490',
             isClassifier: false,
-            allowsClassifier: false,
-            labels: {
-                es: { singular: 'Conj · Conjunción', plural: 'Conj · Conjunciones', short: 'Conj · Conjunción' },
-                en: { singular: 'Conj · Conjunction', plural: 'Conj · Conjunctions', short: 'Conj · Conjunction' }
-            }
+            allowsClassifier: false
         },
         {
             id: 'Prep',
@@ -192,11 +173,7 @@ const APP_CONFIG = {
             badgeTextColor: '#4338CA',
             pdfColor: '#4F46E5',
             isClassifier: false,
-            allowsClassifier: false,
-            labels: {
-                es: { singular: 'Prep · Preposición', plural: 'Prep · Preposiciones', short: 'Prep · Preposición' },
-                en: { singular: 'Prep · Preposition', plural: 'Prep · Prepositions', short: 'Prep · Preposition' }
-            }
+            allowsClassifier: false
         },
         {
             id: 'M',
@@ -211,11 +188,7 @@ const APP_CONFIG = {
             badgeTextColor: '#734638',
             pdfColor: '#8D5B4C',
             isClassifier: true,
-            allowsClassifier: false,
-            labels: {
-                es: { singular: 'M · Clasificador', plural: 'M · Clasificadores', short: 'M · Clasificador' },
-                en: { singular: 'M · Measure Word', plural: 'M · Measure Words', short: 'M · Measure Word' }
-            }
+            allowsClassifier: false
         },
         {
             id: 'Ptc',
@@ -230,11 +203,7 @@ const APP_CONFIG = {
             badgeTextColor: '#6B3FA0',
             pdfColor: '#7D54B5',
             isClassifier: false,
-            allowsClassifier: false,
-            labels: {
-                es: { singular: 'Ptc · Partícula', plural: 'Ptc · Partículas', short: 'Ptc · Partícula' },
-                en: { singular: 'Ptc · Particle', plural: 'Ptc · Particles', short: 'Ptc · Particle' }
-            }
+            allowsClassifier: false
         },
         {
             id: 'Det',
@@ -249,11 +218,7 @@ const APP_CONFIG = {
             badgeTextColor: '#92400E',
             pdfColor: '#B45309',
             isClassifier: false,
-            allowsClassifier: false,
-            labels: {
-                es: { singular: 'Det · Determinante', plural: 'Det · Determinantes', short: 'Det · Determinante' },
-                en: { singular: 'Det · Determiner', plural: 'Det · Determiners', short: 'Det · Determiner' }
-            }
+            allowsClassifier: false
         },
         {
             id: 'Num',
@@ -268,11 +233,7 @@ const APP_CONFIG = {
             badgeTextColor: '#92400E',
             pdfColor: '#D97706',
             isClassifier: false,
-            allowsClassifier: false,
-            labels: {
-                es: { singular: 'Num · Numeral', plural: 'Num · Numerales', short: 'Num · Numeral' },
-                en: { singular: 'Num · Numeral', plural: 'Num · Numerals', short: 'Num · Numeral' }
-            }
+            allowsClassifier: false
         },
         {
             id: 'Phr',
@@ -287,11 +248,7 @@ const APP_CONFIG = {
             badgeTextColor: '#A82825',
             pdfColor: '#C83E3B',
             isClassifier: false,
-            allowsClassifier: false,
-            labels: {
-                es: { singular: 'Frase', plural: 'Frases', short: 'Frase' },
-                en: { singular: 'Phrase', plural: 'Phrases', short: 'Phrase' }
-            }
+            allowsClassifier: false
         }
     ],
 
@@ -299,234 +256,32 @@ const APP_CONFIG = {
     // 3B. SUBCLASIFICACIÓN DE VERBOS (12 Subtipos)
     // =====================================================
     verbSubtypes: {
-        'V': {
-            symbol: 'V',
-            type: 'action',
-            transitive: true,
-            separable: false,
-            takesDegreeAdv: false,
-            color: '#D4760A',
-            shortLabels: { es: 'Verbo', en: 'Verb' },
-            labels: {
-                es: 'Verbo de acción transitivo',
-                en: 'Transitive action verb'
-            }
-        },
-        'Vi': {
-            symbol: 'Vi',
-            type: 'action',
-            transitive: false,
-            separable: false,
-            takesDegreeAdv: false,
-            color: '#E07A1F',
-            shortLabels: { es: 'Verbo intransitivo', en: 'Intransitive Verb' },
-            labels: {
-                es: 'Verbo de acción intransitivo',
-                en: 'Intransitive action verb'
-            }
-        },
-        'V-sep': {
-            symbol: 'V-sep',
-            type: 'action',
-            transitive: false,
-            separable: true,
-            takesDegreeAdv: false,
-            color: '#C2410C',
-            shortLabels: { es: 'Verbo separable', en: 'Separable Verb' },
-            labels: {
-                es: 'Verbo de acción separable',
-                en: 'Separable action verb'
-            }
-        },
-        'Vs': {
-            symbol: 'Vs',
-            type: 'state',
-            transitive: false,
-            separable: false,
-            takesDegreeAdv: true,
-            color: '#C9971A',
-            shortLabels: { es: 'Verbo de estado', en: 'State Verb' },
-            labels: {
-                es: 'Verbo de estado intransitivo',
-                en: 'Intransitive state verb'
-            }
-        },
-        'Vst': {
-            symbol: 'Vst',
-            type: 'state',
-            transitive: true,
-            separable: false,
-            takesDegreeAdv: true,
-            color: '#B45309',
-            shortLabels: { es: 'Verbo de estado tr.', en: 'Trans. State Verb' },
-            labels: {
-                es: 'Verbo de estado transitivo',
-                en: 'Transitive state verb'
-            }
-        },
-        'Vs-attr': {
-            symbol: 'Vs-attr',
-            type: 'state',
-            transitive: false,
-            separable: false,
-            attributiveOnly: true,
-            takesDegreeAdv: false,
-            color: '#A16207',
-            shortLabels: { es: 'Estado atributivo', en: 'Attributive State' },
-            labels: {
-                es: 'Verbo de estado solo atributivo',
-                en: 'Attributive-only state verb'
-            }
-        },
-        'Vs-pred': {
-            symbol: 'Vs-pred',
-            type: 'state',
-            transitive: false,
-            separable: false,
-            predicativeOnly: true,
-            takesDegreeAdv: true,
-            color: '#CA8A04',
-            shortLabels: { es: 'Estado predicativo', en: 'Predicative State' },
-            labels: {
-                es: 'Verbo de estado solo predicativo',
-                en: 'Predicative-only state verb'
-            }
-        },
-        'Vs-sep': {
-            symbol: 'Vs-sep',
-            type: 'state',
-            transitive: false,
-            separable: true,
-            takesDegreeAdv: true,
-            color: '#9A3412',
-            shortLabels: { es: 'Estado separable', en: 'Separable State' },
-            labels: {
-                es: 'Verbo de estado separable',
-                en: 'Separable state verb'
-            }
-        },
-        'Vaux': {
-            symbol: 'Vaux',
-            type: 'auxiliary',
-            transitive: false,
-            separable: false,
-            takesDegreeAdv: true,
-            color: '#0D9488',
-            shortLabels: { es: 'Verbo auxiliar', en: 'Auxiliary Verb' },
-            labels: {
-                es: 'Verbo auxiliar / modal',
-                en: 'Auxiliary / modal verb'
-            }
-        },
-        'Vp': {
-            symbol: 'Vp',
-            type: 'process',
-            transitive: false,
-            separable: false,
-            takesDegreeAdv: false,
-            color: '#9333EA',
-            shortLabels: { es: 'Verbo de proceso', en: 'Process Verb' },
-            labels: {
-                es: 'Verbo de proceso intransitivo',
-                en: 'Intransitive process verb'
-            }
-        },
-        'Vpt': {
-            symbol: 'Vpt',
-            type: 'process',
-            transitive: true,
-            separable: false,
-            takesDegreeAdv: false,
-            color: '#7E22CE',
-            shortLabels: { es: 'Proceso transitivo', en: 'Trans. Process Verb' },
-            labels: {
-                es: 'Verbo de proceso transitivo',
-                en: 'Transitive process verb'
-            }
-        },
-        'Vp-sep': {
-            symbol: 'Vp-sep',
-            type: 'process',
-            transitive: false,
-            separable: true,
-            takesDegreeAdv: false,
-            color: '#6B21A8',
-            shortLabels: { es: 'Proceso separable', en: 'Separable Process' },
-            labels: {
-                es: 'Verbo de proceso separable',
-                en: 'Separable process verb'
-            }
-        }
+        'V':       { symbol: 'V',       type: 'action',    transitive: true,  separable: false, takesDegreeAdv: false, color: '#D4760A' },
+        'Vi':      { symbol: 'Vi',      type: 'action',    transitive: false, separable: false, takesDegreeAdv: false, color: '#E07A1F' },
+        'V-sep':   { symbol: 'V-sep',   type: 'action',    transitive: false, separable: true,  takesDegreeAdv: false, color: '#C2410C' },
+        'Vs':      { symbol: 'Vs',      type: 'state',     transitive: false, separable: false, takesDegreeAdv: true,  color: '#C9971A' },
+        'Vst':     { symbol: 'Vst',     type: 'state',     transitive: true,  separable: false, takesDegreeAdv: true,  color: '#B45309' },
+        'Vs-attr': { symbol: 'Vs-attr', type: 'state',     transitive: false, separable: false, attributiveOnly: true, takesDegreeAdv: false, color: '#A16207' },
+        'Vs-pred': { symbol: 'Vs-pred', type: 'state',     transitive: false, separable: false, predicativeOnly: true, takesDegreeAdv: true,  color: '#CA8A04' },
+        'Vs-sep':  { symbol: 'Vs-sep',  type: 'state',     transitive: false, separable: true,  takesDegreeAdv: true,  color: '#9A3412' },
+        'Vaux':    { symbol: 'Vaux',    type: 'auxiliary', transitive: false, separable: false, takesDegreeAdv: true,  color: '#0D9488' },
+        'Vp':      { symbol: 'Vp',      type: 'process',   transitive: false, separable: false, takesDegreeAdv: false, color: '#9333EA' },
+        'Vpt':     { symbol: 'Vpt',     type: 'process',   transitive: true,  separable: false, takesDegreeAdv: false, color: '#7E22CE' },
+        'Vp-sep':  { symbol: 'Vp-sep',  type: 'process',   transitive: false, separable: true,  takesDegreeAdv: false, color: '#6B21A8' }
     },
 
     // =====================================================
     // 3C. SLOTS CANÓNICOS SVO CHINO & SINTAGMAS MAGNÉTICOS
     // =====================================================
     canonicalSlots: [
-        {
-            id: 'TOPIC_SUBJ',
-            order: 1,
-            color: '#2E78B7',
-            bgSoft: '#EEF5FB',
-            labels: { es: 'QUIÉN / TÓPICO', en: 'WHO / TOPIC' },
-            shortLabels: { es: 'Tópico / Sujeto', en: 'Topic / Subject' }
-        },
-        {
-            id: 'TIME',
-            order: 2,
-            color: '#6366F1',
-            bgSoft: '#EEF2FF',
-            labels: { es: 'CUÁNDO', en: 'WHEN' },
-            shortLabels: { es: 'Tiempo', en: 'Time' }
-        },
-        {
-            id: 'COMPANY',
-            order: 3,
-            color: '#0E7490',
-            bgSoft: '#ECFEFF',
-            labels: { es: 'CON / A QUIÉN', en: 'WITH / TO WHOM' },
-            shortLabels: { es: 'Ámbito (Prep)', en: 'Scope (Prep)' }
-        },
-        {
-            id: 'PLACE',
-            order: 4,
-            color: '#3B6998',
-            bgSoft: '#EBF3FA',
-            labels: { es: 'DÓNDE', en: 'WHERE' },
-            shortLabels: { es: 'Lugar (Prep+N)', en: 'Location (Prep+N)' }
-        },
-        {
-            id: 'ADV_MODAL',
-            order: 5,
-            color: '#0D9488',
-            bgSoft: '#F0FDFA',
-            labels: { es: 'MODAL / NEG', en: 'MODAL / NEG' },
-            shortLabels: { es: 'Negación / Modal', en: 'Neg / Modal' }
-        },
-        {
-            id: 'VERB_STATE',
-            order: 6,
-            color: '#D4760A',
-            bgSoft: '#FEF6EB',
-            labels: { es: 'ACCIÓN / ESTADO', en: 'ACTION / STATE' },
-            shortLabels: { es: 'Verbo / Estado (Vs)', en: 'Verb / State (Vs)' }
-        },
-        {
-            id: 'OBJECT',
-            order: 7,
-            color: '#8D5B4C',
-            bgSoft: '#F7F1EF',
-            labels: { es: 'QUÉ / OBJETO', en: 'WHAT / OBJECT' },
-            shortLabels: { es: 'Objeto / Compl.', en: 'Object / Comp.' }
-        },
-        {
-            id: 'FINAL_PTC',
-            order: 8,
-            color: '#7D54B5',
-            bgSoft: '#F5EFFB',
-            labels: { es: 'PARTÍCULA FINAL', en: 'FINAL PARTICLE' },
-            shortLabels: { es: 'Partícula (Ptc)', en: 'Particle (Ptc)' }
-        }
+        { id: 'TOPIC_SUBJ', order: 1, color: '#2E78B7', bgSoft: '#EEF5FB' },
+        { id: 'TIME',       order: 2, color: '#6366F1', bgSoft: '#EEF2FF' },
+        { id: 'COMPANY',    order: 3, color: '#0E7490', bgSoft: '#ECFEFF' },
+        { id: 'PLACE',      order: 4, color: '#3B6998', bgSoft: '#EBF3FA' },
+        { id: 'ADV_MODAL',  order: 5, color: '#0D9488', bgSoft: '#F0FDFA' },
+        { id: 'VERB_STATE', order: 6, color: '#D4760A', bgSoft: '#FEF6EB' },
+        { id: 'OBJECT',     order: 7, color: '#8D5B4C', bgSoft: '#F7F1EF' },
+        { id: 'FINAL_PTC',  order: 8, color: '#7D54B5', bgSoft: '#F5EFFB' }
     ],
 
     // Mapeo de compatibilidad para categorías antiguas
@@ -556,11 +311,7 @@ const APP_CONFIG = {
             color: '#C2527A',
             bgLight: '#F9E0EA',
             badgeTextColor: '#C2527A',
-            pdfColor: '#C2527A',
-            labels: {
-                es: { singular: 'Estructura', plural: 'Estructuras' },
-                en: { singular: 'Structure', plural: 'Structures' }
-            }
+            pdfColor: '#C2527A'
         }
     },
 
@@ -736,29 +487,51 @@ APP_CONFIG.getVerbSubtypeInfo = (subtype) => {
 };
 
 /**
- * Obtiene la etiqueta traducida de una categoría.
+ * Obtiene la etiqueta traducida de una categoría desde I18N (locales/{lang}/ui.json).
  * @param {string} catId
- * @param {string} [lang='es']
+ * @param {string} [_lang]
  * @param {boolean} [plural=false]
  * @returns {string}
  */
-APP_CONFIG.getCategoryLabel = (catId, lang = 'es', plural = false) => {
+APP_CONFIG.getCategoryLabel = (catId, _lang = null, plural = false) => {
     const cat = APP_CONFIG.getCategory(catId);
-    if (!cat || !cat.labels) return catId;
-    const langLabels = cat.labels[lang] || cat.labels[APP_CONFIG.languages.default] || {};
-    return plural ? (langLabels.plural || langLabels.singular || catId) : (langLabels.short || langLabels.singular || catId);
+    const id = cat ? cat.id : catId;
+    if (typeof window !== 'undefined' && window.I18N && typeof window.I18N.t === 'function') {
+        const key = `config.categories.${id}.${plural ? 'plural' : 'short'}`;
+        const val = window.I18N.t(key);
+        if (val && val !== key) return val;
+    }
+    return id;
+};
+
+/**
+ * Obtiene la etiqueta traducida de un slot canónico SVO desde I18N.
+ * @param {string} slotId
+ * @param {boolean} [short=true]
+ * @returns {string}
+ */
+APP_CONFIG.getCanonicalSlotLabel = (slotId, short = true) => {
+    if (!slotId) return '';
+    if (typeof window !== 'undefined' && window.I18N && typeof window.I18N.t === 'function') {
+        const key = `config.canonicalSlots.${slotId}.${short ? 'short' : 'label'}`;
+        const val = window.I18N.t(key);
+        if (val && val !== key) return val;
+    }
+    return slotId;
 };
 
 /**
  * Obtiene la etiqueta corta para la insignia de la tarjeta (ej. "Vs · Verbo de estado" o "N · Sustantivo").
  * @param {object} word
- * @param {string} [lang='es']
- * @returns {{ code: string, label: string, shortLabel: string, tooltip: string, color: string }}
+ * @returns {{ code: string, label: string, shortLabel: string, tooltip: string, color: string, isSeparable: boolean }}
  */
-APP_CONFIG.getWordPOSBadgeInfo = (word, lang = 'es') => {
-    if (!word) return { code: 'N', label: 'N', shortLabel: 'N', tooltip: '', color: '#2E78B7' };
+APP_CONFIG.getWordPOSBadgeInfo = (word) => {
+    if (!word) return { code: 'N', label: 'N', shortLabel: 'N', tooltip: '', color: '#2E78B7', isSeparable: false };
     const catId = APP_CONFIG.normalizeCategoryId(word.categoria);
     const cat = APP_CONFIG.getCategory(catId) || APP_CONFIG.categories[0];
+    const tFn = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.t === 'function')
+        ? window.I18N.t
+        : (k) => k;
 
     const subtypeKey = (word.posSymbol && APP_CONFIG.verbSubtypes[word.posSymbol])
         ? word.posSymbol
@@ -766,8 +539,12 @@ APP_CONFIG.getWordPOSBadgeInfo = (word, lang = 'es') => {
 
     if (catId === 'V' && subtypeKey && APP_CONFIG.verbSubtypes[subtypeKey]) {
         const sub = APP_CONFIG.verbSubtypes[subtypeKey];
-        const shortName = (sub.shortLabels && sub.shortLabels[lang]) || (sub.labels && sub.labels[lang]) || sub.symbol;
-        const tooltip = (sub.labels && sub.labels[lang]) || shortName;
+        const shortKey = `config.verbSubtypes.${sub.symbol}.short`;
+        const fullKey = `config.verbSubtypes.${sub.symbol}.full`;
+        const shortVal = tFn(shortKey);
+        const fullVal = tFn(fullKey);
+        const shortName = shortVal !== shortKey ? shortVal : sub.symbol;
+        const tooltip = fullVal !== fullKey ? fullVal : shortName;
         return {
             code: sub.symbol,
             label: `${sub.symbol} · ${shortName}`,
@@ -778,7 +555,9 @@ APP_CONFIG.getWordPOSBadgeInfo = (word, lang = 'es') => {
         };
     }
 
-    const shortText = cat.labels?.[lang]?.short || cat.labels?.[lang]?.singular || cat.symbol;
+    const catKey = `config.categories.${cat.id}.short`;
+    const catVal = tFn(catKey);
+    const shortText = catVal !== catKey ? catVal : cat.symbol;
     return {
         code: word.posSymbol || cat.symbol,
         label: shortText,
@@ -822,9 +601,6 @@ APP_CONFIG.registerLesson = (lessonIdOrNum, meta = {}) => {
 
     const num = Number.isFinite(parsedNum) ? parsedNum : (APP_CONFIG.lessons.items.length + 1);
     const shortLabel = meta.shortLabel || `B${book}L${num}`;
-    const labels = meta.labels || (book > 1
-        ? { es: `Libro ${book} · Lección ${num}`, en: `Book ${book} · Lesson ${num}` }
-        : { es: `Lección ${num}`, en: `Lesson ${num}` });
 
     // Ensure book exists in APP_CONFIG.books.items
     if (APP_CONFIG.books && Array.isArray(APP_CONFIG.books.items)) {
@@ -832,14 +608,13 @@ APP_CONFIG.registerLesson = (lessonIdOrNum, meta = {}) => {
             APP_CONFIG.books.items.push({
                 id: String(book),
                 number: book,
-                shortLabel: `B${book}`,
-                labels: { es: `Libro ${book}`, en: `Book ${book}` }
+                shortLabel: `B${book}`
             });
             APP_CONFIG.books.items.sort((a, b) => a.number - b.number);
         }
     }
 
-    const newItem = { id, book, number: num, shortLabel, labels };
+    const newItem = { id, book, number: num, shortLabel };
     APP_CONFIG.lessons.items.push(newItem);
     APP_CONFIG.lessons.items.sort((a, b) => {
         const bookDiff = (a.book || 1) - (b.book || 1);
@@ -883,9 +658,9 @@ APP_CONFIG.getAvailableLessons = () => {
 };
 
 /**
- * Sincroniza dinámicamente `APP_CONFIG.lessons.items` a partir de palabras, estructuras y paquetes personalizados.
+ * Sincroniza dinámicamente `APP_CONFIG.lessons.items` a partir de palabras y estructuras.
  */
-APP_CONFIG.syncLessonsFromData = (words = [], structures = [], customPacks = []) => {
+APP_CONFIG.syncLessonsFromData = (words = [], structures = []) => {
     let added = false;
     const registerIfNew = (val, meta = {}) => {
         if (val === undefined || val === null || val === '') return;
@@ -903,17 +678,6 @@ APP_CONFIG.syncLessonsFromData = (words = [], structures = [], customPacks = [])
     (structures || []).forEach(s => {
         if (s && s.leccion !== undefined && s.leccion !== null && s.leccion !== '') {
             registerIfNew(s.leccion, { book: s.libro || s.book || 1 });
-        }
-    });
-    (customPacks || []).forEach(pack => {
-        if (pack && pack.lesson !== undefined && pack.lesson !== null) {
-            const book = Number(pack.book) || 1;
-            const id = book > 1 ? `B${book}L${pack.lesson}` : String(pack.lesson);
-            registerIfNew(id, {
-                book,
-                number: Number(pack.lesson),
-                labels: pack.label || pack.labels
-            });
         }
     });
 
@@ -1059,7 +823,7 @@ const PDF_COLORS = {};
 
 APP_CONFIG.categories.forEach(cat => {
     CATEGORY_COLORS[cat.id] = `var(${cat.cssVar}, ${cat.color})`;
-    CATEGORY_LABELS[cat.id] = cat.labels.es.short || cat.labels.es.singular;
+    CATEGORY_LABELS[cat.id] = cat.symbol;
     PDF_COLORS[cat.id] = cat.pdfColor || cat.color;
 });
 
@@ -1067,14 +831,14 @@ Object.entries(APP_CONFIG.legacyCategoryMap).forEach(([oldKey, newId]) => {
     const cat = APP_CONFIG.categories.find(c => c.id === newId);
     if (cat) {
         CATEGORY_COLORS[oldKey] = `var(${cat.cssVar}, ${cat.color})`;
-        CATEGORY_LABELS[oldKey] = cat.labels.es.short || cat.labels.es.singular;
+        CATEGORY_LABELS[oldKey] = cat.symbol;
         PDF_COLORS[oldKey] = cat.pdfColor || cat.color;
     }
 });
 
 Object.values(APP_CONFIG.metaCategories).forEach(meta => {
     CATEGORY_COLORS[meta.id] = `var(${meta.cssVar}, ${meta.color})`;
-    CATEGORY_LABELS[meta.id] = meta.labels.es.singular;
+    CATEGORY_LABELS[meta.id] = meta.id;
     PDF_COLORS[meta.id] = meta.pdfColor || meta.color;
 });
 

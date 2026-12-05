@@ -19,7 +19,6 @@
 (() => {
     const SRS_STORAGE_KEY = 'appchino_srs_v2';
     const LEGACY_PROGRESS_KEY = 'appchino_study_progress_v1';
-    const CUSTOM_PACKS_KEY = 'appchino_custom_packs_v1';
 
     const MS_PER_MINUTE = 60 * 1000;
     const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -270,7 +269,7 @@
         };
     };
 
-    const formatIntervalShort = (intervalDays, isEn = false) => {
+    const formatIntervalShort = (intervalDays) => {
         if (!intervalDays || intervalDays <= 0) {
             return '10m';
         }
@@ -278,7 +277,9 @@
             return `${intervalDays}d`;
         }
         const months = Math.round((intervalDays / 30) * 10) / 10;
-        return isEn ? `${months}mo` : `${months}mes`;
+        return (typeof window !== 'undefined' && window.I18N && window.I18N.t)
+            ? window.I18N.t('srsIntervalMonths', { months })
+            : `${months}mes`;
     };
 
     const getCardSkillState = (wordId, skill = 'production') => {
@@ -296,13 +297,13 @@
         return st.dueAt <= now;
     };
 
-    const previewNextIntervals = (wordId, skill = 'production', isEn = false) => {
+    const previewNextIntervals = (wordId, skill = 'production') => {
         const cur = getCardSkillState(wordId, skill);
         const now = Date.now();
         return {
-            again: formatIntervalShort(computeNextState(cur, 'again', now).intervalDays, isEn),
-            hesitated: formatIntervalShort(computeNextState(cur, 'hesitated', now).intervalDays, isEn),
-            mastered: formatIntervalShort(computeNextState(cur, 'mastered', now).intervalDays, isEn)
+            again: formatIntervalShort(computeNextState(cur, 'again', now).intervalDays),
+            hesitated: formatIntervalShort(computeNextState(cur, 'hesitated', now).intervalDays),
+            mastered: formatIntervalShort(computeNextState(cur, 'mastered', now).intervalDays)
         };
     };
 
@@ -452,12 +453,11 @@
 
     const exportFullBackup = () => {
         const store = loadStore();
-        const customPacks = safeReadJSON(CUSTOM_PACKS_KEY, []);
 
         const payload = {
             app: 'Formosa Notes',
             backupSchemaVersion: 2,
-            appVersion: (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.app?.version) || '2.0.0',
+            appVersion: (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.app?.version) || '5.0.0',
             exportedAt: new Date().toISOString(),
             preferences: {
                 lang: localStorage.getItem('appchino_lang') || 'es',
@@ -473,8 +473,7 @@
                 },
                 exam: safeReadJSON('appchino_exam_prefs_v3', null)
             },
-            srs: store,
-            customPacks: Array.isArray(customPacks) ? customPacks : []
+            srs: store
         };
 
         return JSON.stringify(payload, null, 2);
@@ -498,7 +497,8 @@
                 // Restore preferences safely (never touch Gemini API key)
                 if (parsed.preferences && typeof parsed.preferences === 'object') {
                     const p = parsed.preferences;
-                    if (p.lang === 'es' || p.lang === 'en') {
+                    const availableLangs = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.languages?.available) || { es: true, en: true };
+                    if (typeof p.lang === 'string' && availableLangs[p.lang]) {
                         localStorage.setItem('appchino_lang', p.lang);
                     }
                     if (typeof p.chineseFont === 'string') {
@@ -520,24 +520,11 @@
                     }
                 }
 
-                // Restore custom lesson packs if present
-                if (Array.isArray(parsed.customPacks)) {
-                    localStorage.setItem(CUSTOM_PACKS_KEY, JSON.stringify(parsed.customPacks));
-                    if (typeof invalidateStorageCache === 'function') invalidateStorageCache();
-                }
-
                 return {
                     ok: true,
                     type: 'v2_backup',
-                    cardsCount: Object.keys(nextStore.cards).length,
-                    packsCount: Array.isArray(parsed.customPacks) ? parsed.customPacks.length : 0
+                    cardsCount: Object.keys(nextStore.cards).length
                 };
-            }
-
-            // Backward compatibility: legacy full DB JSON export ({ meta: { version }, palabras: [...] })
-            if (parsed.meta && parsed.meta.version && typeof importData === 'function') {
-                const ok = importData(jsonString);
-                return ok ? { ok: true, type: 'legacy_db' } : { ok: false, error: 'legacy_import_failed' };
             }
 
             return { ok: false, error: 'unknown_schema' };

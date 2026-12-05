@@ -17,29 +17,23 @@
     const isSupported = () => Boolean(SpeechRecognitionCtor);
     const isListening = () => listening;
 
-    const mapErrorToMessage = (errorCode, isEn = false) => {
+    const tr = (key, fallback) => (typeof window !== 'undefined' && window.I18N && window.I18N.t)
+        ? window.I18N.t(key)
+        : fallback;
+
+    const mapErrorToMessage = (errorCode) => {
         switch (errorCode) {
             case 'not-allowed':
             case 'service-not-allowed':
-                return isEn
-                    ? 'Microphone permission denied. Allow microphone access or type your answer.'
-                    : 'Permiso de micrófono denegado. Habilita el micrófono o escribe tu respuesta.';
+                return tr('sttErrNotAllowed', 'Permiso de micrófono denegado.');
             case 'no-speech':
-                return isEn
-                    ? 'No speech detected. Try speaking closer to the mic or type your answer.'
-                    : 'No se detectó voz. Intenta hablar más cerca o escribe tu respuesta.';
+                return tr('sttErrNoSpeech', 'No se detectó voz.');
             case 'audio-capture':
-                return isEn
-                    ? 'No microphone found on this device.'
-                    : 'No se encontró ningún micrófono en este dispositivo.';
+                return tr('sttErrAudioCapture', 'No se encontró ningún micrófono.');
             case 'network':
-                return isEn
-                    ? 'Voice recognition requires an active internet connection.'
-                    : 'El reconocimiento de voz requiere conexión a internet.';
+                return tr('sttErrNetwork', 'El reconocimiento de voz requiere conexión a internet.');
             default:
-                return isEn
-                    ? 'Voice input stopped. You can retry or type your answer.'
-                    : 'Se detuvo la captura de voz. Puedes reintentar o escribir tu respuesta.';
+                return tr('sttErrDefault', 'Se detuvo la captura de voz.');
         }
     };
 
@@ -68,15 +62,9 @@
      * @param {object} opts
      */
     const start = (opts = {}) => {
-        const isEn = (typeof window !== 'undefined' && window.I18N && window.I18N.getLanguage)
-            ? window.I18N.getLanguage() === 'en'
-            : false;
-
         if (!SpeechRecognitionCtor) {
             if (typeof opts.onError === 'function') {
-                opts.onError('not-supported', isEn
-                    ? 'Voice recognition is not supported in this browser. Use the text input below.'
-                    : 'Este navegador no soporta reconocimiento de voz. Usa el campo de texto.');
+                opts.onError('not-supported', tr('sttErrNotSupported', 'Este navegador no soporta reconocimiento de voz.'));
             }
             return false;
         }
@@ -126,7 +114,7 @@
                 listening = false;
                 if (event.error === 'aborted') return;
                 if (typeof opts.onError === 'function') {
-                    opts.onError(event.error, mapErrorToMessage(event.error, isEn));
+                    opts.onError(event.error, mapErrorToMessage(event.error));
                 }
             };
 
@@ -143,7 +131,7 @@
             listening = false;
             activeRecognition = null;
             if (typeof opts.onError === 'function') {
-                opts.onError('start-failed', mapErrorToMessage('unknown', isEn));
+                opts.onError('start-failed', mapErrorToMessage('unknown'));
             }
             return false;
         }

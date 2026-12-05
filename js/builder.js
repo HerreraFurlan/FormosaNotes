@@ -97,8 +97,8 @@ const splitSeparableTokenInBuilder = (index) => {
     renderMagneticCanvas({ animateCollision: false });
     const lang = (window.I18N && window.I18N.getLanguage) ? window.I18N.getLanguage() : 'es';
     showToast(
-        lang === 'en'
-            ? 'Separable verb split! You can now drop particles (了, 過) or classifiers between its two parts.'
+        (window.I18N && window.I18N.t)
+            ? window.I18N.t('builderToastVerbSplit')
             : '¡Verbo separable dividido! Ahora puedes arrastrar partículas (了, 過) o clasificadores entre sus dos partes.',
         'info'
     );
@@ -148,7 +148,9 @@ const renderSVOSlotBar = (activeSlots = [], ghostSlots = []) => {
     slotBar.innerHTML = APP_CONFIG.canonicalSlots.map((slot, idx) => {
         const isActive = activeSet.has(slot.id);
         const isGhostTarget = ghostSlotIds.has(slot.id);
-        const label = (slot.shortLabels && slot.shortLabels[lang]) || slot.labels[lang] || slot.id;
+        const label = (typeof APP_CONFIG.getCanonicalSlotLabel === 'function')
+            ? APP_CONFIG.getCanonicalSlotLabel(slot.id, true)
+            : slot.id;
         return `
             <div class="svo-slot-pill ${isActive ? 'is-active' : ''} ${isGhostTarget ? 'is-ghost-target' : ''}"
                  style="--slot-color: ${slot.color}; --slot-bg: ${slot.bgSoft};">

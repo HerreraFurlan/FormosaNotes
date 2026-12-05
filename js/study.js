@@ -10,7 +10,6 @@
  */
 
 const STUDY_MODE_STORAGE_KEY = 'appchino_study_mode_v2';
-const STUDY_AUDIO_RATE_KEY = 'appchino_study_audio_rate_v1';
 const STUDY_SHOW_CAT_KEY = 'appchino_study_show_cat_v2';
 const STUDY_SHOW_NOTES_KEY = 'appchino_study_show_notes_v2';
 const STUDY_SHOW_RADS_KEY = 'appchino_study_show_rads_v2';
@@ -27,7 +26,7 @@ let currentStudyLessons = ['todas'];
 let studyOnlyUnmastered = false; // Acts as "Pendientes (SRS Due)" filter
 let studyProgress = {}; // Legacy fallback if AppSRS is unavailable
 
-const getActiveStudySkill = () => (currentStudyMode === 'oido' ? 'listening' : 'production');
+const getActiveStudySkill = () => 'production';
 
 // Backward compatibility properties
 Object.defineProperty(window, 'currentStudyFilter', {
@@ -39,9 +38,8 @@ Object.defineProperty(window, 'currentStudyLessonFilter', {
     set: (val) => { currentStudyLessons = val ? [val] : ['todas']; }
 });
 
-// Modes: 'oido' | 'caracteres' | 'pronunciacion' | 'definicion'
-let currentStudyMode = 'oido';
-let studyAudioRate = 1; // 0.75 | 1 | 1.15
+// Modes: 'caracteres' | 'pronunciacion' | 'definicion'
+let currentStudyMode = 'caracteres';
 let studyShowCategory = true;
 let studyShowNotes = true;
 let studyShowRadicals = true;
@@ -123,13 +121,10 @@ const getStudyProgressCounts = () => {
 const loadStudyPreferences = () => {
     try {
         const savedMode = localStorage.getItem(STUDY_MODE_STORAGE_KEY);
-        if (['oido', 'caracteres', 'pronunciacion', 'definicion'].includes(savedMode)) {
+        if (['caracteres', 'pronunciacion', 'definicion'].includes(savedMode)) {
             currentStudyMode = savedMode;
-        }
-
-        const savedRate = parseFloat(localStorage.getItem(STUDY_AUDIO_RATE_KEY));
-        if ([0.75, 1, 1.15].includes(savedRate)) {
-            studyAudioRate = savedRate;
+        } else if (savedMode === 'oido') {
+            currentStudyMode = 'pronunciacion';
         }
 
         const savedCat = localStorage.getItem(STUDY_SHOW_CAT_KEY);
@@ -190,7 +185,6 @@ const loadStudyPreferences = () => {
 const saveStudyPreferences = () => {
     try {
         localStorage.setItem(STUDY_MODE_STORAGE_KEY, currentStudyMode);
-        localStorage.setItem(STUDY_AUDIO_RATE_KEY, String(studyAudioRate));
         localStorage.setItem(STUDY_SHOW_CAT_KEY, String(studyShowCategory));
         localStorage.setItem(STUDY_SHOW_NOTES_KEY, String(studyShowNotes));
         localStorage.setItem(STUDY_SHOW_RADS_KEY, String(studyShowRadicals));
@@ -239,25 +233,19 @@ const initStudyMode = (lessonsArg, legacyLessonsArg) => {
 
     studyIndex = 0;
     updateStudyToolbarUI();
-    renderStudyCard();
+    renderStudyCard({ autoPlay: false });
 };
 
 /**
- * Switches the study modality ('oido' | 'caracteres' | 'pronunciacion' | 'definicion').
+ * Switches the study modality ('caracteres' | 'pronunciacion' | 'definicion').
  * @param {string} mode
  */
 const setStudyMode = (mode) => {
-    if (['oido', 'caracteres', 'pronunciacion', 'definicion'].includes(mode)) {
-        const prevSkill = getActiveStudySkill();
+    if (['caracteres', 'pronunciacion', 'definicion'].includes(mode)) {
         currentStudyMode = mode;
         saveStudyPreferences();
-        const nextSkill = getActiveStudySkill();
-        if (prevSkill !== nextSkill) {
-            initStudyMode(currentStudyLessons);
-        } else {
-            updateStudyToolbarUI();
-            renderStudyCard();
-        }
+        updateStudyToolbarUI();
+        renderStudyCard({ autoPlay: false });
     }
 };
 
@@ -279,6 +267,11 @@ const updateStudyToolbarUI = () => {
 
     const toggleRads = document.getElementById('study-toggle-radicales');
     if (toggleRads) toggleRads.checked = studyShowRadicals;
+
+    const toggleAutoPlay = document.getElementById('study-toggle-autoplay');
+    if (toggleAutoPlay && window.AppTTS && typeof window.AppTTS.getPrefs === 'function') {
+        toggleAutoPlay.checked = Boolean(window.AppTTS.getPrefs().autoPlayStudy);
+    }
 
     const studyLessonMenu = document.getElementById('study-lesson-filters');
     if (studyLessonMenu && typeof window.syncLessonDropdownActiveStates === 'function') {
@@ -472,56 +465,6 @@ const buildCardFacesHtml = (word) => {
         </div>
     `;
 
-    if (currentStudyMode === 'oido') {
-        const audioPromptHint = (typeof window !== 'undefined' && window.I18N)
-            ? window.I18N.t('studyAudioPromptHint')
-            : 'Escucha y decodifica · Espacio para revelar';
-        const audioPlayLabel = (typeof window !== 'undefined' && window.I18N)
-            ? window.I18N.t('studyAudioPlayBtn')
-            : 'Escuchar de nuevo';
-
-        const frontHtml = `
-            <div class="card-face card-front study-mode-oido-front">
-                ${categoryBadge}
-                <div class="study-card-body study-oido-body">
-                    <button type="button" class="study-oido-play-btn tts-btn" id="study-oido-main-play" data-tts-text="${safeWordText}" data-tts-rate="${studyAudioRate}" title="${audioPlayLabel}" aria-label="${audioPlayLabel}">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="34" height="34">
-                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-                        </svg>
-                    </button>
-                    <div class="study-oido-speed-bar" role="group" aria-label="Velocidad de audio">
-                        ${[0.75, 1, 1.15].map(r => `
-                            <button type="button" class="study-speed-pill ${studyAudioRate === r ? 'active' : ''}" data-audio-rate="${r}">
-                                ${r === 1 ? '1.0x' : `${r}x`}
-                            </button>
-                        `).join('')}
-                    </div>
-                </div>
-                <div class="study-flip-hint">${audioPromptHint}</div>
-            </div>
-        `;
-
-        const backHtml = `
-            <div class="card-face card-back study-mode-oido-back">
-                ${categoryBadge}
-                ${studyTtsGroupHtml}
-                <div class="study-card-body">
-                    <div class="chinese-char ${lenClass}" style="margin-bottom:0.35rem;">${word.tradicional}</div>
-                    <div class="spanish-meaning">${meaningText}</div>
-                    <div class="study-pronunciation-block">
-                        <div class="pinyin-label ${pinyinLenClass}">${word.pinyin}</div>
-                        ${word.zhuyin ? `<div class="zhuyin-label">${word.zhuyin}</div>` : ''}
-                    </div>
-                    ${extraComponentsHtml}
-                </div>
-                ${notesHtml}
-            </div>
-        `;
-        return { frontHtml, backHtml };
-    }
-
     if (currentStudyMode === 'caracteres') {
         const frontHtml = `
             <div class="card-face card-front study-mode-caracteres-front">
@@ -615,8 +558,9 @@ const buildCardFacesHtml = (word) => {
 
 /**
  * Renders the current study card and navigation controls.
+ * @param {{ autoPlay?: boolean }} [options]
  */
-const renderStudyCard = () => {
+const renderStudyCard = ({ autoPlay = true } = {}) => {
     const container = document.getElementById('study-container');
     if (!container) return;
 
@@ -742,44 +686,22 @@ const renderStudyCard = () => {
     const toggleFlip = () => {
         if (!studyCard) return;
         const isNowFlipped = studyCard.classList.toggle('is-flipped');
-        if (isNowFlipped && window.AppTTS && window.AppTTS.getPrefs().autoPlayStudy && currentStudyMode !== 'pronunciacion' && currentStudyMode !== 'oido') {
+        if (isNowFlipped && window.AppTTS && window.AppTTS.getPrefs().autoPlayStudy && currentStudyMode !== 'pronunciacion') {
             const btn = studyCard.querySelector('.card-back .study-tts-btn');
             window.AppTTS.speak(word.tradicional, { rate: 1, buttonEl: btn });
         }
     };
 
-    if (currentStudyMode === 'oido' && window.AppTTS) {
-        const mainPlayBtn = document.getElementById('study-oido-main-play');
-        window.AppTTS.speak(word.tradicional, { rate: studyAudioRate, buttonEl: mainPlayBtn });
-    } else if (window.AppTTS && window.AppTTS.getPrefs().autoPlayStudy && currentStudyMode === 'pronunciacion') {
+    if (autoPlay && window.AppTTS && window.AppTTS.getPrefs().autoPlayStudy && currentStudyMode === 'pronunciacion') {
         const frontBtn = studyCard?.querySelector('.card-front .study-tts-btn');
         window.AppTTS.speak(word.tradicional, { rate: 1, buttonEl: frontBtn });
     }
 
     studyWrapper?.addEventListener('click', toggleFlip);
 
-    // Prevent TTS & speed pill clicks from flipping the study card
-    studyWrapper?.querySelectorAll('.study-card-tts-group, .tts-btn, .tts-slow-btn, .study-oido-speed-bar').forEach(el => {
+    // Prevent TTS button clicks from flipping the study card
+    studyWrapper?.querySelectorAll('.study-card-tts-group, .tts-btn, .tts-slow-btn').forEach(el => {
         el.addEventListener('click', (e) => e.stopPropagation());
-    });
-
-    // Solo Oído speed pills (0.75x / 1.0x / 1.15x)
-    studyWrapper?.querySelectorAll('.study-speed-pill').forEach(pill => {
-        pill.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const nextRate = parseFloat(pill.dataset.audioRate);
-            if (![0.75, 1, 1.15].includes(nextRate)) return;
-            studyAudioRate = nextRate;
-            saveStudyPreferences();
-            studyWrapper.querySelectorAll('.study-speed-pill').forEach(p => {
-                p.classList.toggle('active', parseFloat(p.dataset.audioRate) === studyAudioRate);
-            });
-            const mainPlayBtn = document.getElementById('study-oido-main-play');
-            if (mainPlayBtn) mainPlayBtn.dataset.ttsRate = String(studyAudioRate);
-            if (window.AppTTS) {
-                window.AppTTS.speak(word.tradicional, { rate: studyAudioRate, buttonEl: mainPlayBtn });
-            }
-        });
     });
 
     document.getElementById('study-flip')?.addEventListener('click', (e) => {
@@ -833,7 +755,7 @@ const initStudyEventListeners = () => {
         toggleCat.addEventListener('change', (e) => {
             studyShowCategory = e.target.checked;
             saveStudyPreferences();
-            renderStudyCard();
+            renderStudyCard({ autoPlay: false });
         });
     }
 
@@ -842,7 +764,7 @@ const initStudyEventListeners = () => {
         toggleNotes.addEventListener('change', (e) => {
             studyShowNotes = e.target.checked;
             saveStudyPreferences();
-            renderStudyCard();
+            renderStudyCard({ autoPlay: false });
         });
     }
 
@@ -851,7 +773,16 @@ const initStudyEventListeners = () => {
         toggleRads.addEventListener('change', (e) => {
             studyShowRadicals = e.target.checked;
             saveStudyPreferences();
-            renderStudyCard();
+            renderStudyCard({ autoPlay: false });
+        });
+    }
+
+    const toggleAutoPlay = document.getElementById('study-toggle-autoplay');
+    if (toggleAutoPlay) {
+        toggleAutoPlay.addEventListener('change', (e) => {
+            if (window.AppTTS && typeof window.AppTTS.savePrefs === 'function') {
+                window.AppTTS.savePrefs({ autoPlayStudy: Boolean(e.target.checked) });
+            }
         });
     }
 

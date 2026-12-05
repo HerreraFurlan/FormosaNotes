@@ -1,0 +1,179 @@
+{
+  "common": {
+    "phaseNumber": "Phase {num}",
+    "bookLabel": "Book {num}"
+  },
+  "errors": {
+    "generateSection": "Could not generate this section."
+  },
+  "toasts": {
+    "selectLessonWithVocab": "Select at least one lesson with available vocabulary.",
+    "examReady": "Exam ready! Good luck.",
+    "waitLoadingSection": "Please wait a moment while the remaining exam section finishes loading.",
+    "gradedSuccess": "Exam graded successfully!",
+    "gradingError": "An error occurred while grading the exam: {error}",
+    "minOneLesson": "At least 1 lesson must remain selected.",
+    "minOneArea": "Select at least one area to evaluate."
+  },
+  "confirm": {
+    "incompletePhases": "You have unanswered questions in: {phases}. Do you want to grade and finish the exam anyway?",
+    "leaveExam": "Are you sure you want to leave the current exam? Unsaved answers will be lost."
+  },
+  "loading": {
+    "evaluatingTitle": "Evaluating Exam",
+    "preparingTitle": "Preparing Custom Exam",
+    "evaluatingDefault": "The AI teacher is grading your answers...",
+    "preparingDefault": "Generating questions...",
+    "evaluatingWriting": "The AI teacher is grading your writing and calculating your score..."
+  },
+  "eval": {
+    "noAnswer": "(No answer)",
+    "trueLabel": "True",
+    "falseLabel": "False",
+    "defaultSummary": "Excellent practice focused on your selected lessons!",
+    "answerRecorded": "Answer recorded.",
+    "noAnswerProvided": "No answer provided.",
+    "examCompleted": "Exam completed."
+  },
+  "difficulty": {
+    "basico": "Easy",
+    "estandar": "Medium",
+    "avanzado": "Hard"
+  },
+  "length": {
+    "corto": "Short",
+    "medio": "Medium",
+    "largo": "Long"
+  },
+  "areas": {
+    "escucha": {
+      "title": "Listening",
+      "desc": "Phase 1 · Mini-dialogues & statements"
+    },
+    "vocabulario": {
+      "title": "Write Pinyin",
+      "desc": "Phase 2 · Type Pinyin from character cards"
+    },
+    "gramatica": {
+      "title": "Grammar",
+      "desc": "Phases 3–4 · Drag & drop + Multiple choice"
+    },
+    "redaccion": {
+      "title": "Writing",
+      "desc": "Phases 5–6 · Free response + Required word"
+    },
+    "lectura": {
+      "title": "Reading",
+      "desc": "Phases 7–8 · 2 stories (T/F + MCQ)"
+    }
+  },
+  "welcome": {
+    "title": "Exam Simulation",
+    "subtitle": "Configure target lessons, skills, length, and exam difficulty.",
+    "poolTooltip": "Content included from selected target lessons",
+    "words_one": "word",
+    "words_other": "words",
+    "structures_one": "structure",
+    "structures_other": "structures",
+    "stepLessons": "1. Target lessons",
+    "includeUnassigned": "Include cards with no lesson assigned",
+    "onlyLatest": "Only latest",
+    "selectAll": "Select all",
+    "toggleBookTooltip": "Toggle all of {book}",
+    "stepAreas": "2. Skills to evaluate",
+    "questionsShort": "{count} qs",
+    "stepLength": "3. Length",
+    "stepDifficulty": "4. Difficulty",
+    "activeAreas_one": "{count} skill",
+    "activeAreas_other": "{count} skills",
+    "questions_one": "question",
+    "questions_other": "questions",
+    "startExam": "Start Exam"
+  },
+  "phaseNames": {
+    "1": "1. Listening Comprehension",
+    "2": "2. Write Pinyin",
+    "3": "3. Fill in the Blanks",
+    "4": "4. Grammar Multiple Choice",
+    "5": "5. Free Response",
+    "6": "6. Writing with Word",
+    "7": "7. Reading (True / False)",
+    "8": "8. Reading (Multiple Choice)"
+  },
+  "active": {
+    "examTitle": "Exam · L{lessons}",
+    "leave": "Leave",
+    "previous": "Previous",
+    "next": "Next",
+    "submitAndGrade": "Submit and Grade",
+    "answeredProgress": "Answered: {label}",
+    "generatingSection": "Generating questions, please wait a moment...",
+    "sectionError": "There was a problem generating this section, please try again",
+    "retrySection": "Retry this section"
+  },
+  "phase1": {
+    "title": "Phase 1: Listening Comprehension",
+    "instructions": "Listen to each audio (max. 2 replays) and choose the correct answer.",
+    "noReplays": "No replays left",
+    "preloadingAudio": "Preloading audio...",
+    "playAudio": "Play Audio",
+    "playing": "Playing...",
+    "replayAudio": "Replay Audio"
+  },
+  "phase2": {
+    "title": "Phase 2: Write Pinyin",
+    "instructions": "Type the Pinyin with tones for each character (use keys 1–5 after a syllable for tone marks).",
+    "placeholder": "Ex: nǐ hǎo"
+  },
+  "phase3": {
+    "title": "Phase 3: Fill in the Blanks",
+    "instructions": "Drag a word from the bank into each blank, or click a word and then click a blank.",
+    "slotReturnTooltip": "Click to return to bank",
+    "slotDropAria": "Drop word here"
+  },
+  "phase4": {
+    "title": "Phase 4: Grammar Multiple Choice",
+    "instructions": "Choose the option that grammatically completes each sentence."
+  },
+  "phase5": {
+    "title": "Phase 5: Free Response",
+    "instructions": "Answer each question in Traditional Chinese according to the scenario."
+  },
+  "phase6": {
+    "title": "Phase 6: Writing with Required Word",
+    "instructions": "Answer each question in a complete Traditional Chinese sentence using the required word.",
+    "placeholder": "Write a sentence using «{word}»..."
+  },
+  "phase7": {
+    "title": "Phase 7: Reading Comprehension (True / False)",
+    "instructions": "Read the passage and indicate whether each statement is True or False."
+  },
+  "phase8": {
+    "title": "Phase 8: Reading Comprehension (Multiple Choice)",
+    "instructions": "Read the new passage and choose the correct answer for each question."
+  },
+  "results": {
+    "noResults": "No results available.",
+    "passedBadge": "Exam Passed!",
+    "failedBadge": "Needs Practice",
+    "newExam": "New Exam",
+    "goToLibrary": "Go to Library",
+    "detailedReview": "Detailed Answer Review"
+  },
+  "review": {
+    "correctBadge": "✓ Correct (+1)",
+    "incorrectBadge": "✗ Incorrect (0)",
+    "transcript": "Transcript:",
+    "listenAgain": "Listen again",
+    "yourAnswer": "Your answer:",
+    "correctAnswer": "Correct answer:",
+    "yourPinyin": "Your Pinyin:",
+    "expectedPinyin": "Expected Pinyin:",
+    "yourChoice": "Your choice:",
+    "correctOption": "Correct option:",
+    "feedback": "Feedback:",
+    "evaluatedFallback": "Evaluated.",
+    "modelAnswer": "Model answer:",
+    "yourSentence": "Your sentence:"
+  }
+}

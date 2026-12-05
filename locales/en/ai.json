@@ -1,0 +1,29 @@
+{
+  "errors": {
+    "invalidEmptyResponse": "Invalid or empty response from Gemini.",
+    "truncatedOutput": "TRUNCATED_OUTPUT: Gemini response reached the token limit.",
+    "apiStatusError": "Gemini API error: {status}",
+    "noApiKey": "No Gemini API key configured. Set GEMINI_API_KEY in Vercel or enter your key in Settings.",
+    "noAvailableModel": "Could not connect to any available Gemini model.",
+    "incompleteEvalResponse": "Incomplete evaluation response from Gemini.",
+    "quickOralGenerateFailed": "Could not generate quick oral question.",
+    "quickOralEvaluateFailed": "Could not evaluate response.",
+    "conversationContinueFailed": "Could not continue conversation.",
+    "conversationSummarizeFailed": "Could not summarize conversation."
+  },
+  "sentenceCheck": {
+    "fallbackCorrect": "The sentence is syntactically correct.",
+    "fallbackNeedsReview": "Needs review or adjustment.",
+    "fallbackError": "Could not evaluate the sentence in detail."
+  },
+  "examEval": {
+    "noAnswer": "No answer provided.",
+    "mustBeTraditionalChinese": "Answer must be written in Traditional Chinese.",
+    "noResponsesSubmitted": "No Chinese written responses were submitted for grading.",
+    "couldNotGradeItem": "Could not grade this item.",
+    "defaultSummary": "Writing section graded."
+  },
+  "conversation": {
+    "noResponsesCaptured": "No spoken or typed responses were captured during this chat. Try again and say at least one short sentence!"
+  }
+}
