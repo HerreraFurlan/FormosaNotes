@@ -53,10 +53,58 @@ const getCandidateModels = () => {
         return APP_CONFIG.ai.models;
     }
     return [
+        'gemini-3.5-flash-lite',
+        'gemini-4-neon',
         'gemini-2.5-flash',
         'gemini-2.5-flash-lite',
         'gemini-2.0-flash'
     ];
+};
+
+/**
+ * Adapts generationConfig.thinkingConfig to the target Gemini model family:
+ * - gemini-4-* / gemini-3-*: thinkingLevel (LOW|MEDIUM|HIGH|XHIGH)
+ * - gemini-2.5-*: thinkingBudget (integer)
+ * - gemini-2.0-* and older: strip thinkingConfig
+ */
+const adaptBodyForModel = (body, modelName) => {
+    const cloned = JSON.parse(JSON.stringify(body || {}));
+    if (cloned.generationConfig && cloned.generationConfig.thinkingConfig) {
+        const tc = cloned.generationConfig.thinkingConfig;
+        const m = String(modelName || '').toLowerCase();
+        if (m.startsWith('gemini-4') || m.startsWith('gemini-3')) {
+            const lvl = String(tc.thinkingLevel || 'LOW').toUpperCase();
+            const validLevels = ['LOW', 'MEDIUM', 'HIGH', 'XHIGH'];
+            cloned.generationConfig.thinkingConfig = {
+                thinkingLevel: validLevels.includes(lvl) ? lvl : 'LOW'
+            };
+        } else if (m.startsWith('gemini-2.5')) {
+            const budget = typeof tc.thinkingBudget === 'number' ? tc.thinkingBudget : 0;
+            cloned.generationConfig.thinkingConfig = { thinkingBudget: budget };
+        } else {
+            delete cloned.generationConfig.thinkingConfig;
+        }
+    }
+    return cloned;
+};
+
+/**
+ * Extracts text from a Gemini response and explicitly detects MAX_TOKENS truncation.
+ */
+const extractGeminiCandidateText = (data) => {
+    const first = data?.candidates?.[0];
+    if (!first) {
+        throw new Error("Respuesta inválida o vacía de Gemini.");
+    }
+    if (first.finishReason === 'MAX_TOKENS') {
+        throw new Error("TRUNCATED_OUTPUT: La respuesta de Gemini alcanzó el límite de tokens.");
+    }
+    const parts = first.content?.parts || [];
+    const text = parts.map(p => p.text || '').filter(Boolean).join('\n').trim();
+    if (!text) {
+        throw new Error("Respuesta inválida o vacía de Gemini.");
+    }
+    return text;
 };
 
 /**
@@ -115,12 +163,7 @@ const callGeminiAPI = async (body, model) => {
 
             if (response.ok) {
                 const data = await response.json();
-                const parts = data.candidates?.[0]?.content?.parts || [];
-                const text = parts.map(p => p.text || '').filter(Boolean).join('\n').trim();
-                if (!text) {
-                    throw new Error("Respuesta inválida o vacía de Gemini.");
-                }
-                return text;
+                return extractGeminiCandidateText(data);
             }
 
             const errData = await response.json().catch(() => ({}));
@@ -155,17 +198,16 @@ const callGeminiAPI = async (body, model) => {
     for (const currentModel of clientQueue) {
         try {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${localKey}`;
+            const adaptedBody = adaptBodyForModel(body, currentModel);
             const response = await fetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(body)
+                body: JSON.stringify(adaptedBody)
             });
 
             const data = await response.json();
             if (response.ok) {
-                const parts = data.candidates?.[0]?.content?.parts || [];
-                const text = parts.map(p => p.text || '').filter(Boolean).join('\n').trim();
-                if (!text) throw new Error("Respuesta inválida o vacía de Gemini.");
+                const text = extractGeminiCandidateText(data);
                 clientCachedModel = currentModel;
                 return text;
             }
@@ -195,13 +237,16 @@ const callGeminiAPI = async (body, model) => {
 };
 
 /**
- * Clean helper to extract and parse JSON from LLM responses without mangling quotes.
- * 
+ * Strict, lightweight JSON parser for structured Gemini outputs.
+ * Strips optional markdown fences and parses directly without brittle regex repair hacks.
+ *
  * @param {string} text - Raw output from LLM
- * @returns {object|Array|null} Parsed JSON object
+ * @returns {object|Array} Parsed JSON value
  */
 const safeParseJSON = (text) => {
-    if (!text || typeof text !== 'string') return null;
+    if (!text || typeof text !== 'string') {
+        throw new Error('Empty or non-string JSON response from Gemini.');
+    }
 
     let clean = text.trim();
 
@@ -209,115 +254,34 @@ const safeParseJSON = (text) => {
     const fenceMatch = clean.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
     if (fenceMatch) {
         clean = fenceMatch[1].trim();
-    } else {
+    } else if (clean.startsWith('```')) {
         clean = clean.replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
     }
 
-    // 2. Extract outermost JSON structure: from first { or [ to last } or ]
-    const firstBrace = clean.indexOf('{');
-    const firstBracket = clean.indexOf('[');
-    let startIdx = -1;
-    if (firstBrace !== -1 && firstBracket !== -1) {
-        startIdx = Math.min(firstBrace, firstBracket);
-    } else if (firstBrace !== -1) {
-        startIdx = firstBrace;
-    } else if (firstBracket !== -1) {
-        startIdx = firstBracket;
-    }
-
-    const lastBrace = clean.lastIndexOf('}');
-    const lastBracket = clean.lastIndexOf(']');
-    const endIdx = Math.max(lastBrace, lastBracket);
-
-    if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
-        clean = clean.substring(startIdx, endIdx + 1);
-    }
-
-    // 3. Direct JSON.parse
+    // 2. Direct strict JSON.parse
     try {
         return JSON.parse(clean);
-    } catch (err1) {
-        // Helper to escape unescaped double quotes inside JSON string values
-        const escapeInnerQuotes = (rawStr) => {
-            let out = '';
-            let inStr = false;
-            let escaped = false;
-            for (let i = 0; i < rawStr.length; i++) {
-                const ch = rawStr[i];
-                if (escaped) {
-                    out += ch;
-                    escaped = false;
-                    continue;
-                }
-                if (ch === '\\') {
-                    out += ch;
-                    escaped = true;
-                    continue;
-                }
-                if (ch === '"') {
-                    if (!inStr) {
-                        inStr = true;
-                        out += ch;
-                    } else {
-                        const rest = rawStr.slice(i + 1);
-                        if (/^\s*(?:[:,}\]]|$)/.test(rest)) {
-                            inStr = false;
-                            out += ch;
-                        } else {
-                            out += '\\"';
-                        }
-                    }
-                    continue;
-                }
-                if (inStr && (ch === '\n' || ch === '\r')) {
-                    out += ' ';
-                    continue;
-                }
-                out += ch;
-            }
-            return out;
-        };
-
-        let s = clean;
-        s = s.replace(/,\s*([\]}])/g, '$1');
-        s = s.replace(/}\s*\{/g, '}, {');
-        s = s.replace(/]\s*\[/g, '], [');
-        s = s.replace(/(?<=")\s*\n\s*(?="(?![\w\s]+":))/g, ',\n');
-        s = s.replace(/("|\d+|true|false|null|\]|\})\s*\n\s*(?="[\w]+":)/g, '$1,\n');
-
-        try {
-            return JSON.parse(s);
-        } catch (_) {}
-
-        try {
-            return JSON.parse(escapeInnerQuotes(s));
-        } catch (_) {}
-
-        s = escapeInnerQuotes(s);
-        let openBraces = (s.match(/\{/g) || []).length - (s.match(/\}/g) || []).length;
-        let openBrackets = (s.match(/\[/g) || []).length - (s.match(/\]/g) || []).length;
-
-        const quotes = (s.match(/(?<!\\)"/g) || []).length;
-        if (quotes % 2 !== 0) {
-            s += '"';
+    } catch (_) {
+        // 3. Extract outermost JSON structure only if wrapped in prose
+        const firstBrace = clean.indexOf('{');
+        const firstBracket = clean.indexOf('[');
+        let startIdx = -1;
+        if (firstBrace !== -1 && firstBracket !== -1) {
+            startIdx = Math.min(firstBrace, firstBracket);
+        } else if (firstBrace !== -1) {
+            startIdx = firstBrace;
+        } else if (firstBracket !== -1) {
+            startIdx = firstBracket;
         }
 
-        while (openBrackets > 0) {
-            s += ']';
-            openBrackets--;
-        }
-        while (openBraces > 0) {
-            s += '}';
-            openBraces--;
-        }
-        s = s.replace(/,\s*([\]}])/g, '$1');
+        const lastBrace = clean.lastIndexOf('}');
+        const lastBracket = clean.lastIndexOf(']');
+        const endIdx = Math.max(lastBrace, lastBracket);
 
-        try {
-            return JSON.parse(s);
-        } catch (errFinal) {
-            console.warn("safeParseJSON no pudo reparar el JSON:", errFinal.message);
-            throw errFinal;
+        if (startIdx !== -1 && endIdx > startIdx) {
+            return JSON.parse(clean.substring(startIdx, endIdx + 1));
         }
+        throw new Error('Invalid JSON structure returned by Gemini.');
     }
 };
 
@@ -538,491 +502,991 @@ const buildCompactStructuresContext = (focusStructures = [], supportStructures =
 };
 
 /**
- * 3. GENERADOR DE SIMULACIÓN DE EXAMEN PERSONALIZABLE (Prompt y Schema Dinámicos)
- * Solo solicita a Gemini las áreas activas (`gramatica`, `redaccion`, `lectura`),
- * ajusta el número de reactivos (`questionCount`: 3, 5 o 10) y la longitud/complejidad (`difficulty`).
- * Soporta tanto Español como Inglés según el idioma activo.
- *
- * @param {object} configPayload
- * @returns {Promise<object>}
+ * Muestrea vocabulario con diversidad de categorías POS (round-robin)
+ * para limitar el presupuesto de tokens de entrada sin perder cobertura gramatical.
  */
-const generateExamAIData = async (configPayload) => {
+const sampleWordsWithPosDiversity = (words = [], maxCount = 35) => {
+    const valid = words.filter(w => w && (w.tradicional || '').trim());
+    if (valid.length <= maxCount) return valid;
+
+    const buckets = new Map();
+    valid.forEach(w => {
+        const pos = w.posSymbol || w.verbSubtype || w.categoria || 'N';
+        if (!buckets.has(pos)) buckets.set(pos, []);
+        buckets.get(pos).push(w);
+    });
+
+    // Barajar internamente cada categoría
+    buckets.forEach(list => {
+        for (let i = list.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [list[i], list[j]] = [list[j], list[i]];
+        }
+    });
+
+    const sampled = [];
+    const seen = new Set();
+    const keys = Array.from(buckets.keys());
+    let idx = 0;
+    while (sampled.length < maxCount) {
+        let addedInPass = false;
+        for (const k of keys) {
+            const list = buckets.get(k);
+            if (idx < list.length) {
+                const item = list[idx];
+                const hz = item.tradicional.trim();
+                if (!seen.has(hz)) {
+                    seen.add(hz);
+                    sampled.push(item);
+                    if (sampled.length >= maxCount) break;
+                }
+                addedInPass = true;
+            }
+        }
+        if (!addedInPass) break;
+        idx++;
+    }
+    return sampled;
+};
+
+/**
+ * Construye un contexto presupuestado (sampled) para micro-llamadas del examen.
+ * Reduce ~65–75% los tokens de entrada frente al volcado completo del diccionario.
+ */
+const buildSampledExamContext = ({
+    focusWords = [],
+    supportWords = [],
+    focusStructures = [],
+    supportStructures = [],
+    includeSupportStructures = false
+} = {}) => {
+    const budget = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.exam?.contextBudget) || {
+        maxFocusWords: 35,
+        maxSupportWords: 40,
+        maxSupportStructures: 12
+    };
+
+    const sampledFocus = sampleWordsWithPosDiversity(focusWords, budget.maxFocusWords);
+    const sampledSupport = sampleWordsWithPosDiversity(supportWords, budget.maxSupportWords);
+    const sampledSupportStructs = includeSupportStructures
+        ? supportStructures.slice(0, budget.maxSupportStructures)
+        : [];
+
+    const { focusVocabLine, supportVocabLine } = buildCompactVocabularyContext(sampledFocus, sampledSupport);
+    const { focusStructsBlock, supportStructsBlock } = buildCompactStructuresContext(focusStructures, sampledSupportStructs);
+
+    return {
+        focusVocabLine,
+        supportVocabLine,
+        focusStructsBlock,
+        supportStructsBlock: includeSupportStructures ? supportStructsBlock : ''
+    };
+};
+
+/**
+ * Reglas pedagógicas de dificultad para micro-generadores de examen:
+ * - basico: Examen de repaso (directo, literal, distractores claros)
+ * - estandar: Examen de clase (estructuras combinadas, errores comunes)
+ * - avanzado: Examen TOCFL (natural, inferencia/contraste, distractores plausibles)
+ */
+const getExamDifficultySpec = (difficulty = 'estandar', isEn = isAILangEnglish()) => {
+    const map = isEn
+        ? {
+            basico: {
+                label: 'EASY — Review Exam (direct, clear, literal)',
+                sentenceLen: '6–10 Traditional Chinese characters (1 simple direct clause)',
+                storyLen: '70–100 Traditional Chinese characters (short linear passage)',
+                listeningRule: 'Short direct statements or simple 2-turn dialogues asking about explicit facts.',
+                distractorRule: 'Make the 2 wrong options clearly distinct from the right answer.',
+                readingRule: 'Ask direct, literal questions about explicit facts stated in the text.'
+            },
+            estandar: {
+                label: 'MEDIUM — Classroom Exam (standard Taiwan course level)',
+                sentenceLen: '10–16 Traditional Chinese characters (combining time/place/verb)',
+                storyLen: '110–150 Traditional Chinese characters (natural everyday Taiwan story)',
+                listeningRule: 'Natural 2–3 turn everyday dialogues testing actions, time, or place.',
+                distractorRule: 'Use plausible classroom-level grammar/vocabulary distractors.',
+                readingRule: 'Test direct comprehension, sequence, and simple cause/detail.'
+            },
+            avanzado: {
+                label: 'HARD — Official TOCFL Exam (authentic Taiwan proficiency style)',
+                sentenceLen: '16–25 Traditional Chinese characters (compound clauses, contrast or nuance)',
+                storyLen: '160–220 Traditional Chinese characters (detailed TOCFL-style passage)',
+                listeningRule: 'Authentic TOCFL 2–3 turn dialogues with contrast, negation, or plan changes; test speaker intent/conclusion.',
+                distractorRule: 'Use subtle TOCFL-style distractors (word order, 了/過/的, measure words, near-synonyms).',
+                readingRule: 'Test inference, speaker intent, paraphrased facts, or negation/contrast (TOCFL style).'
+            }
+        }
+        : {
+            basico: {
+                label: 'FÁCIL — Examen de Repaso (directo, claro y literal)',
+                sentenceLen: '6–10 caracteres chinos (1 cláusula simple y directa)',
+                storyLen: '70–100 caracteres chinos (relato breve y lineal)',
+                listeningRule: 'Enunciados breves o diálogos simples de 2 turnos preguntando un dato explícito.',
+                distractorRule: 'Haz los 2 distractores claramente distintos de la respuesta correcta.',
+                readingRule: 'Preguntas literales y directas sobre datos explícitos del texto.'
+            },
+            estandar: {
+                label: 'MEDIA — Examen de Clase (nivel oficial de curso en Taiwán)',
+                sentenceLen: '10–16 caracteres chinos (combinando tiempo/lugar/verbo)',
+                storyLen: '110–150 caracteres chinos (relato cotidiano natural en Taiwán)',
+                listeningRule: 'Diálogos cotidianos de 2–3 turnos evaluando acción, tiempo o lugar.',
+                distractorRule: 'Usa distractores basados en errores gramaticales o léxicos frecuentes de clase.',
+                readingRule: 'Evalúa comprensión directa, secuencia y detalles clave del relato.'
+            },
+            avanzado: {
+                label: 'DIFÍCIL — Examen TOCFL (estilo certificación oficial de Taiwán)',
+                sentenceLen: '16–25 caracteres chinos (cláusulas compuestas, contraste o matiz)',
+                storyLen: '160–220 caracteres chinos (texto detallado estilo TOCFL)',
+                listeningRule: 'Diálogos naturales estilo TOCFL de 2–3 turnos con contraste, negación o cambio de plan; evalúa intención/conclusión.',
+                distractorRule: 'Usa distractores sutiles estilo TOCFL (orden de slots, 了/過/的, clasificadores, matices).',
+                readingRule: 'Evalúa inferencia, intención, paráfrasis o contraste/negación (estilo TOCFL).'
+            }
+        };
+    return map[difficulty] || map.estandar;
+};
+
+/**
+ * Helper común para ejecutar una micro-llamada estructurada del examen con 1 reintento limpio.
+ */
+const runExamMicroCall = async ({ prompt, responseSchema, validate, maxOutputTokens, temperature }) => {
+    const isEn = isAILangEnglish();
+    const thinkingCfg = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.thinking?.examAreaGen) || {
+        thinkingLevel: 'LOW',
+        thinkingBudget: 0
+    };
+    const body = {
+        systemInstruction: buildTaiwanSystemInstruction(isEn ? 'en' : 'es'),
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema,
+            thinkingConfig: thinkingCfg,
+            temperature: temperature ?? ((typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.temperatures?.examGen) || 0.3),
+            maxOutputTokens: maxOutputTokens ?? ((typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.maxTokens?.examAreaGen) || 2048)
+        }
+    };
+
+    let lastError = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+            const rawText = await callGeminiAPI(body);
+            const parsed = safeParseJSON(rawText);
+            return validate(parsed);
+        } catch (err) {
+            lastError = err;
+            console.warn(`Micro-llamada de examen falló (intento ${attempt}/2):`, err.message);
+            if (attempt < 2) {
+                await new Promise(resolve => setTimeout(resolve, 450));
+            }
+        }
+    }
+    throw lastError;
+};
+
+/**
+ * 3A. MICRO-GENERADOR: COMPRENSIÓN AUDITIVA (Fase 0 — TOCFL)
+ */
+const generateExamListeningArea = async (configPayload = {}) => {
+    const {
+        focusWords = [],
+        supportWords = [],
+        focusStructures = [],
+        selectedLessons = [8],
+        questionCount = 5,
+        difficulty = 'estandar'
+    } = configPayload;
+
+    const isEn = isAILangEnglish();
+    const diffSpec = getExamDifficultySpec(difficulty, isEn);
+    const { focusVocabLine, supportVocabLine, focusStructsBlock } = buildSampledExamContext({
+        focusWords,
+        supportWords,
+        focusStructures,
+        includeSupportStructures: false
+    });
+
+    const prompt = isEn
+        ? `Create ${questionCount} Listening Comprehension items in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
+LEVEL: ${diffSpec.label} (${diffSpec.sentenceLen} per turn). 100% Traditional Chinese, NO Pinyin/English.
+STYLE: ${diffSpec.listeningRule} ${diffSpec.distractorRule}
+Mix mini-dialogues ("tipo": "dialogo", 2-3 turns alternating "female"/"male") and short statements ("tipo": "enunciado", 1 turn).
+Each item needs: "pregunta" (concise question in Chinese), "opciones" (exactly 3 Chinese options), and "ans" (integer 0, 1, or 2 = index of the correct option).
+Use ONLY these words/patterns:
+[FOCUS]: ${focusVocabLine}
+[SUPPORT]: ${supportVocabLine}
+[STRUCTURES]:
+${focusStructsBlock}`
+        : `Crea ${questionCount} reactivos de Comprensión Auditiva en Chino Tradicional de Taiwán (Lecciones ${selectedLessons.join(', ')}).
+NIVEL: ${diffSpec.label} (${diffSpec.sentenceLen} por turno). 100% caracteres tradicionales, SIN pinyin ni español.
+ESTILO: ${diffSpec.listeningRule} ${diffSpec.distractorRule}
+Combina mini-diálogos ("tipo": "dialogo", 2-3 turnos alternando "female"/"male") y enunciados cortos ("tipo": "enunciado", 1 turno).
+Cada reactivo requiere: "pregunta" (concisa en chino), "opciones" (exactamente 3 opciones en chino) y "ans" (entero 0, 1 o 2 = índice de la opción correcta).
+Usa EXCLUSIVAMENTE este vocabulario y estructuras:
+[FOCO]: ${focusVocabLine}
+[SOPORTE]: ${supportVocabLine}
+[ESTRUCTURAS]:
+${focusStructsBlock}`;
+
+    const responseSchema = {
+        type: "OBJECT",
+        properties: {
+            items: {
+                type: "ARRAY",
+                items: {
+                    type: "OBJECT",
+                    properties: {
+                        tipo: { type: "STRING" },
+                        turnos: {
+                            type: "ARRAY",
+                            items: {
+                                type: "OBJECT",
+                                properties: {
+                                    hablante: { type: "STRING" },
+                                    genero: { type: "STRING" },
+                                    texto: { type: "STRING" }
+                                },
+                                required: ["hablante", "genero", "texto"]
+                            }
+                        },
+                        pregunta: { type: "STRING" },
+                        opciones: { type: "ARRAY", items: { type: "STRING" } },
+                        ans: { type: "INTEGER" }
+                    },
+                    required: ["tipo", "turnos", "pregunta", "opciones", "ans"]
+                }
+            }
+        },
+        required: ["items"]
+    };
+
+    const maxTokens = questionCount >= 8 ? 3072 : 2048;
+
+    return runExamMicroCall({
+        prompt,
+        responseSchema,
+        maxOutputTokens: maxTokens,
+        validate: (parsed) => {
+            if (!parsed || !Array.isArray(parsed.items) || parsed.items.length === 0) {
+                throw new Error('Listening area returned empty items.');
+            }
+            const validItems = parsed.items
+                .filter(it =>
+                    it &&
+                    Array.isArray(it.turnos) && it.turnos.length > 0 &&
+                    typeof it.pregunta === 'string' && it.pregunta.trim() &&
+                    Array.isArray(it.opciones) && it.opciones.length >= 3
+                )
+                .slice(0, questionCount)
+                .map((it, idx) => {
+                    const opts = it.opciones.slice(0, 3).map(o => String(o).trim());
+                    const ansIdx = Number.isInteger(it.ans) && it.ans >= 0 && it.ans < opts.length ? it.ans : 0;
+                    return {
+                        id: idx + 1,
+                        tipo: it.tipo === 'enunciado' ? 'enunciado' : 'dialogo',
+                        turnos: it.turnos.map(t => ({
+                            hablante: t.hablante || 'A',
+                            genero: t.genero === 'male' ? 'male' : 'female',
+                            texto: String(t.texto || '').trim()
+                        })).filter(t => t.texto),
+                        pregunta: it.pregunta.trim(),
+                        opciones: opts,
+                        respuesta_correcta: opts[ansIdx]
+                    };
+                });
+
+            if (validItems.length === 0) {
+                throw new Error('Listening items failed structural validation.');
+            }
+            return validItems;
+        }
+    });
+};
+
+/**
+ * 3B. MICRO-GENERADOR: GRAMÁTICA (Fase 4 MCQ + Fase 3 solo como fallback si faltan ejemplos locales)
+ */
+const generateExamGrammarArea = async (configPayload = {}) => {
     const {
         focusWords = [],
         supportWords = [],
         focusStructures = [],
         supportStructures = [],
         selectedLessons = [8],
-        areas = { gramatica: true, redaccion: true, lectura: true },
         questionCount = 5,
-        difficulty = 'estandar',
-        directivesBank = []
-    } = configPayload || {};
+        needPhase3Count = 0,
+        difficulty = 'estandar'
+    } = configPayload;
 
     const isEn = isAILangEnglish();
-    const needListening = !!areas.escucha;
-    const needGrammar = !!areas.gramatica;
-    const needWriting = !!areas.redaccion;
-    const needReading = !!areas.lectura;
+    const diffSpec = getExamDifficultySpec(difficulty, isEn);
+    const { focusVocabLine, supportVocabLine, focusStructsBlock, supportStructsBlock } = buildSampledExamContext({
+        focusWords,
+        supportWords,
+        focusStructures,
+        supportStructures,
+        includeSupportStructures: true
+    });
 
-    // Si ninguna fase de IA está activa (ej. solo Vocabulario), retornamos vacío sin gastar API
-    if (!needListening && !needGrammar && !needWriting && !needReading) {
-        return { fase0: [], fase3: [], fase4: [], fase5: [], fase6: { banco_caracteres: [], preguntas: [] }, fase7: { historia: '', verdadero_falso: [], opcion_multiple: [] } };
-    }
+    const p3Instruction = needPhase3Count > 0
+        ? (isEn
+            ? `\n- "fase3": exactly ${needPhase3Count} fill-in-the-blank sentences (${diffSpec.sentenceLen}) where 1 word from [FOCUS] is replaced by "[ ___ ]" ("oracion", "palabra_faltante").`
+            : `\n- "fase3": exactamente ${needPhase3Count} oraciones (${diffSpec.sentenceLen}) donde falta 1 palabra de [FOCO] representada por "[ ___ ]" ("oracion", "palabra_faltante").`)
+        : '';
 
-    const { focusVocabLine, supportVocabLine } = buildCompactVocabularyContext(focusWords, supportWords);
-    const { focusStructsBlock, supportStructsBlock } = buildCompactStructuresContext(focusStructures, supportStructures);
+    const prompt = isEn
+        ? `Create Grammar exam items in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
+LEVEL: ${diffSpec.label} (${diffSpec.sentenceLen}). 100% Traditional Chinese, NO Pinyin/English.
+DISTRACTORS: ${diffSpec.distractorRule}
+- "fase4": exactly ${questionCount} sentences with "[ ___ ]" directly testing [FOCUS_STRUCTURES]. Each has "oracion", "opciones" (exactly 3 options; only 1 grammatically valid), and "ans" (integer 0, 1, or 2 = index of the valid option).${p3Instruction}
+Use ONLY these words/patterns:
+[FOCUS]: ${focusVocabLine}
+[SUPPORT]: ${supportVocabLine}
+[FOCUS_STRUCTURES]:
+${focusStructsBlock}
+[SUPPORT_STRUCTURES]:
+${supportStructsBlock}`
+        : `Crea reactivos de Gramática en Chino Tradicional de Taiwán (Lecciones ${selectedLessons.join(', ')}).
+NIVEL: ${diffSpec.label} (${diffSpec.sentenceLen}). 100% caracteres tradicionales, SIN pinyin ni español.
+DISTRACTORES: ${diffSpec.distractorRule}
+- "fase4": exactamente ${questionCount} oraciones con "[ ___ ]" que evalúen [ESTRUCTURAS_FOCO]. Cada una tiene "oracion", "opciones" (exactamente 3 opciones; solo 1 gramaticalmente válida) y "ans" (entero 0, 1 o 2 = índice de la opción correcta).${p3Instruction}
+Usa EXCLUSIVAMENTE este vocabulario y estructuras:
+[FOCO]: ${focusVocabLine}
+[SOPORTE]: ${supportVocabLine}
+[ESTRUCTURAS_FOCO]:
+${focusStructsBlock}
+[ESTRUCTURAS_SOPORTE]:
+${supportStructsBlock}`;
 
-    // Reglas de longitud según nivel de dificultad (Nivel 3 de personalización)
-    const difficultyRulesMap = isEn
-        ? {
-            basico: {
-                label: 'BASIC (Short, direct sentences)',
-                sentenceLen: '6 to 10 Chinese characters per sentence (1 simple direct clause)',
-                storyLen: '60 to 90 Chinese characters in total (short paragraph, simple sentences)'
-            },
-            estandar: {
-                label: 'STANDARD (Official classroom exam level)',
-                sentenceLen: '10 to 16 Chinese characters per sentence (combining subject, time/location, and predicate)',
-                storyLen: '110 to 150 Chinese characters in total (natural, fluent Taiwanese story)'
-            },
-            avanzado: {
-                label: 'ADVANCED (Long, compound sentences)',
-                sentenceLen: '16 to 25 Chinese characters per sentence (2 connected clauses or full contrast)',
-                storyLen: '170 to 230 Chinese characters in total (detailed passage with multiple events and comparisons)'
+    const properties = {
+        fase4: {
+            type: "ARRAY",
+            items: {
+                type: "OBJECT",
+                properties: {
+                    oracion: { type: "STRING" },
+                    opciones: { type: "ARRAY", items: { type: "STRING" } },
+                    ans: { type: "INTEGER" }
+                },
+                required: ["oracion", "opciones", "ans"]
             }
         }
-        : {
-            basico: {
-                label: 'BÁSICO (Oraciones cortas y directas)',
-                sentenceLen: '6 a 10 caracteres chinos por oración (1 sola cláusula directa y sencilla)',
-                storyLen: '60 a 90 caracteres chinos en total (párrafo breve, oraciones simples)'
-            },
-            estandar: {
-                label: 'ESTÁNDAR (Nivel examen oficial de clase)',
-                sentenceLen: '10 a 16 caracteres chinos por oración (combinando sujeto, tiempo/lugar y predicado)',
-                storyLen: '110 a 150 caracteres chinos en total (relato fluido y natural en Taiwán)'
-            },
-            avanzado: {
-                label: 'AVANZADO (Oraciones largas y compuestas)',
-                sentenceLen: '16 a 25 caracteres chinos por oración (2 cláusulas conectadas o contraste completo)',
-                storyLen: '170 a 230 caracteres chinos en total (relato detallado con múltiples eventos y comparaciones)'
-            }
-        };
-    const diffSpec = difficultyRulesMap[difficulty] || difficultyRulesMap.estandar;
+    };
+    const required = ["fase4"];
 
-    // Construcción dinámica de instrucciones de fases y schema JSON (solo lo activo)
-    const phaseInstructions = [];
-    const schemaProperties = {};
-    const schemaRequired = [];
-
-    if (needListening) {
-        phaseInstructions.push(isEn ? `
-0. LISTENING COMPREHENSION AREA ("fase0" — TOCFL Band A style, exactly ${questionCount} items, id: 1..${questionCount}):
-   - Mix natural Taiwanese mini-dialogues ("tipo": "dialogo", 2 to 3 turns alternating "female" and "male") and short everyday statements ("tipo": "enunciado", 1 turn).
-   - Each turn in "turnos" has: "hablante" ("A" or "B"), "genero" ("female" or "male"), and "texto" (natural spoken Traditional Chinese, ${diffSpec.sentenceLen}, strictly using ONLY FOCUS + SUPPORT vocabulary/structures).
-   - "pregunta": 1 concise comprehension question in Traditional Chinese about what was heard.
-   - "opciones": array of exactly 3 options in Traditional Chinese; "respuesta_correcta" must match one of the 3 options verbatim.` : `
-0. ÁREA COMPRENSIÓN AUDITIVA ("fase0" — estilo TOCFL Banda A, exactamente ${questionCount} reactivos, id: 1..${questionCount}):
-   - Combina mini-diálogos cotidianos en Taiwán ("tipo": "dialogo", 2 a 3 turnos alternando "female" y "male") con enunciados cortos ("tipo": "enunciado", 1 turno).
-   - Cada turno en "turnos" tiene: "hablante" ("A" o "B"), "genero" ("female" o "male") y "texto" (chino tradicional hablado natural de Taiwán, ${diffSpec.sentenceLen}, usando EXCLUSIVAMENTE vocabulario y estructuras de FOCO + SOPORTE).
-   - "pregunta": 1 pregunta concisa de comprensión en chino tradicional sobre lo escuchado.
-   - "opciones": array de exactamente 3 opciones en chino tradicional; "respuesta_correcta" debe ser idéntica a una de las 3 opciones.`);
-
-        schemaProperties.fase0 = {
+    if (needPhase3Count > 0) {
+        properties.fase3 = {
             type: "ARRAY",
             items: {
                 type: "OBJECT",
                 properties: {
-                    id: { type: "INTEGER" },
-                    tipo: { type: "STRING" },
-                    turnos: {
-                        type: "ARRAY",
-                        items: {
-                            type: "OBJECT",
-                            properties: {
-                                hablante: { type: "STRING" },
-                                genero: { type: "STRING" },
-                                texto: { type: "STRING" }
-                            },
-                            required: ["hablante", "genero", "texto"]
-                        }
-                    },
-                    pregunta: { type: "STRING" },
-                    opciones: { type: "ARRAY", items: { type: "STRING" } },
-                    respuesta_correcta: { type: "STRING" }
-                },
-                required: ["id", "tipo", "turnos", "pregunta", "opciones", "respuesta_correcta"]
-            }
-        };
-        schemaRequired.push("fase0");
-    }
-
-    if (needGrammar) {
-        phaseInstructions.push(isEn ? `
-1. GRAMMAR AREA ("fase3" and "fase4" — exactly ${questionCount} items each, id: 1..${questionCount}):
-   - "fase3" (Fill in the blank):
-     * ${questionCount} sentences in Traditional Chinese (${diffSpec.sentenceLen}) where exactly 1 word or particle from FOCUS VOCABULARY (Lessons ${selectedLessons.join(', ')}) is replaced by "[ ___ ]".
-     * The sentence context must make the missing word ("palabra_faltante") unambiguous.
-   - "fase4" (Grammar Multiple Choice):
-     * ${questionCount} sentences in Traditional Chinese with "[ ___ ]" (${diffSpec.sentenceLen}) directly testing the FOCUS STRUCTURES listed below.
-     * "opciones": array of 3 options in Traditional Chinese. Only 1 ("opcion_correcta") is grammatically valid; the 2 distractors must violate the target grammar rule.` : `
-1. ÁREA GRAMÁTICA ("fase3" y "fase4" — exactamente ${questionCount} reactivos cada una, id: 1..${questionCount}):
-   - "fase3" (Completado de frases):
-     * ${questionCount} oraciones de longitud ${diffSpec.sentenceLen} donde falta exactamente 1 palabra o partícula del VOCABULARIO FOCO (Lecciones ${selectedLessons.join(', ')}), representada por "[ ___ ]".
-     * El contexto de la oración debe hacer inequívoca la palabra faltante ("palabra_faltante").
-   - "fase4" (Selección múltiple gramatical):
-     * ${questionCount} oraciones con "[ ___ ]" (${diffSpec.sentenceLen}) que evalúen directamente las ESTRUCTURAS FOCO listadas abajo.
-     * "opciones": array de exactamente 3 opciones en caracteres tradicionales. Solo 1 ("opcion_correcta") es gramatical y semánticamente válida; los 2 distractores deben violar la regla de la estructura evaluada.`);
-
-        schemaProperties.fase3 = {
-            type: "ARRAY",
-            items: {
-                type: "OBJECT",
-                properties: {
-                    id: { type: "INTEGER" },
                     oracion: { type: "STRING" },
                     palabra_faltante: { type: "STRING" }
                 },
-                required: ["id", "oracion", "palabra_faltante"]
+                required: ["oracion", "palabra_faltante"]
             }
         };
-        schemaProperties.fase4 = {
-            type: "ARRAY",
-            items: {
-                type: "OBJECT",
-                properties: {
-                    id: { type: "INTEGER" },
-                    oracion: { type: "STRING" },
-                    opciones: { type: "ARRAY", items: { type: "STRING" } },
-                    opcion_correcta: { type: "STRING" }
-                },
-                required: ["id", "oracion", "opciones", "opcion_correcta"]
+        required.push("fase3");
+    }
+
+    return runExamMicroCall({
+        prompt,
+        responseSchema: { type: "OBJECT", properties, required },
+        maxOutputTokens: questionCount >= 12 ? 3584 : (questionCount >= 8 ? 2560 : 1792),
+        validate: (parsed) => {
+            if (!parsed || !Array.isArray(parsed.fase4) || parsed.fase4.length === 0) {
+                throw new Error('Grammar area returned empty fase4.');
             }
-        };
-        schemaRequired.push("fase3", "fase4");
-    }
+            const fase4 = parsed.fase4
+                .filter(it => it && typeof it.oracion === 'string' && Array.isArray(it.opciones) && it.opciones.length >= 3)
+                .slice(0, questionCount)
+                .map((it, idx) => {
+                    const opts = it.opciones.slice(0, 3).map(o => String(o).trim());
+                    const ansIdx = Number.isInteger(it.ans) && it.ans >= 0 && it.ans < opts.length ? it.ans : 0;
+                    return {
+                        id: idx + 1,
+                        oracion: it.oracion.trim(),
+                        opciones: opts,
+                        opcion_correcta: opts[ansIdx]
+                    };
+                });
 
-    if (needWriting) {
-        const directivesText = directivesBank.map((d, idx) =>
-            `   #${idx + 1}: [${d.tipo === 'estructura' ? (isEn ? 'STRUCTURE' : 'ESTRUCTURA') : (isEn ? 'WORD' : 'PALABRA')}] 「${String(d.valor || '').replace(/"/g, "'")}」`
-        ).join('\n');
-
-        phaseInstructions.push(isEn ? `
-2. WRITING AREA ("fase5" and "fase6" — exactly ${questionCount} items each, id: 1..${questionCount}):
-   - "fase5" (Free response to situational questions):
-     * ${questionCount} everyday scenarios in Taiwan ("escenario", written in Traditional Chinese) with a question ("pregunta", ${diffSpec.sentenceLen}) in Traditional Chinese prompting the student to answer using vocabulary and grammar from Lessons ${selectedLessons.join(', ')}. Include a valid "ejemplo_respuesta" in Traditional Chinese.
-   - "fase6" (Guided writing with mandatory directive — specific word or grammar pattern):
-     * Set "banco_caracteres" to the array of ${questionCount} directive strings below.
-     * Use EXACTLY these ${questionCount} preselected directives in order (id: 1..${questionCount}) as "caracter_asignado":
-${directivesText}
-     * For each directive, write a natural question or prompt in Traditional Chinese ("pregunta") that requires the student to answer in a complete sentence applying "caracter_asignado", and provide a valid "ejemplo_respuesta" in Traditional Chinese.` : `
-2. ÁREA REDACCIÓN ("fase5" y "fase6" — exactamente ${questionCount} reactivos cada una, id: 1..${questionCount}):
-   - "fase5" (Respuesta libre a preguntas situacionales):
-     * ${questionCount} escenarios cotidianos en Taiwán ("escenario", en chino tradicional) con una "pregunta" en chino tradicional (${diffSpec.sentenceLen}) que invite al alumno a responder usando el vocabulario y estructuras de las Lecciones ${selectedLessons.join(', ')}. Incluye "ejemplo_respuesta".
-   - "fase6" (Redacción con directrices obligatorias: usar palabra o estructura específica):
-     * Usa EXACTAMENTE estas ${questionCount} directrices preseleccionadas en orden (id: 1..${questionCount}) para "caracter_asignado":
-${directivesText}
-     * Para cada directriz, redacta una pregunta o instrucción en chino tradicional ("pregunta") que obligue naturalmente al alumno a responder en una oración completa usando ese "caracter_asignado" (palabra o estructura), y provee un "ejemplo_respuesta" válido.`);
-
-        schemaProperties.fase5 = {
-            type: "ARRAY",
-            items: {
-                type: "OBJECT",
-                properties: {
-                    id: { type: "INTEGER" },
-                    escenario: { type: "STRING" },
-                    pregunta: { type: "STRING" },
-                    ejemplo_respuesta: { type: "STRING" }
-                },
-                required: ["id", "escenario", "pregunta", "ejemplo_respuesta"]
+            if (fase4.length === 0) {
+                throw new Error('Grammar fase4 failed structural validation.');
             }
-        };
-        schemaProperties.fase6 = {
-            type: "OBJECT",
-            properties: {
-                banco_caracteres: { type: "ARRAY", items: { type: "STRING" } },
-                preguntas: {
-                    type: "ARRAY",
-                    items: {
-                        type: "OBJECT",
-                        properties: {
-                            id: { type: "INTEGER" },
-                            caracter_asignado: { type: "STRING" },
-                            pregunta: { type: "STRING" },
-                            ejemplo_respuesta: { type: "STRING" }
-                        },
-                        required: ["id", "caracter_asignado", "pregunta", "ejemplo_respuesta"]
-                    }
-                }
-            },
-            required: ["banco_caracteres", "preguntas"]
-        };
-        schemaRequired.push("fase5", "fase6");
-    }
 
-    if (needReading) {
-        phaseInstructions.push(isEn ? `
-3. READING AREA ("fase7" — 1 story + ${questionCount} True/False + ${questionCount} Multiple Choice):
-   - "historia": A cohesive story in Traditional Chinese (${diffSpec.storyLen}) set in Taiwan (do NOT use textbook character names), heavily integrating the FOCUS VOCABULARY and FOCUS STRUCTURES.
-   - "verdadero_falso": exactly ${questionCount} statements (id: 1..${questionCount}) in Traditional Chinese about the story ("es_verdadera": true/false).
-   - "opcion_multiple": exactly ${questionCount} questions (id: 1..${questionCount}) in Traditional Chinese about the story, each with 3 "opciones" and "respuesta_correcta" matching one of the 3 options.` : `
-3. ÁREA LECTURA ("fase7" — 1 historia + ${questionCount} Verdadero/Falso + ${questionCount} Opción Múltiple):
-   - "historia": Relato en chino tradicional de ${diffSpec.storyLen}, protagonizado por estudiantes o amigos en Taiwán (sin usar nombres de libros de texto), integrando intensivamente el VOCABULARIO FOCO y las ESTRUCTURAS FOCO.
-   - "verdadero_falso": exactamente ${questionCount} afirmaciones (id: 1..${questionCount}) en chino tradicional sobre la historia ("es_verdadera": true/false).
-   - "opcion_multiple": exactamente ${questionCount} preguntas (id: 1..${questionCount}) en chino tradicional sobre la historia, cada una con 3 "opciones" y "respuesta_correcta" idéntica a una de las 3 opciones.`);
+            const fase3 = needPhase3Count > 0 && Array.isArray(parsed.fase3)
+                ? parsed.fase3
+                    .filter(it => it && typeof it.oracion === 'string' && typeof it.palabra_faltante === 'string' && it.palabra_faltante.trim())
+                    .slice(0, needPhase3Count)
+                    .map((it, idx) => ({
+                        id: idx + 1,
+                        oracion: it.oracion.trim(),
+                        palabra_faltante: it.palabra_faltante.trim()
+                    }))
+                : [];
 
-        schemaProperties.fase7 = {
-            type: "OBJECT",
-            properties: {
-                historia: { type: "STRING" },
-                verdadero_falso: {
-                    type: "ARRAY",
-                    items: {
-                        type: "OBJECT",
-                        properties: {
-                            id: { type: "INTEGER" },
-                            afirmacion: { type: "STRING" },
-                            es_verdadera: { type: "BOOLEAN" }
-                        },
-                        required: ["id", "afirmacion", "es_verdadera"]
-                    }
-                },
-                opcion_multiple: {
-                    type: "ARRAY",
-                    items: {
-                        type: "OBJECT",
-                        properties: {
-                            id: { type: "INTEGER" },
-                            pregunta: { type: "STRING" },
-                            opciones: { type: "ARRAY", items: { type: "STRING" } },
-                            respuesta_correcta: { type: "STRING" }
-                        },
-                        required: ["id", "pregunta", "opciones", "respuesta_correcta"]
-                    }
-                }
-            },
-            required: ["historia", "verdadero_falso", "opcion_multiple"]
-        };
-        schemaRequired.push("fase7");
-    }
+            return { fase3, fase4 };
+        }
+    });
+};
+
+/**
+ * 3C. MICRO-GENERADOR: REDACCIÓN (Fases 5 y 6)
+ */
+const generateExamWritingArea = async (configPayload = {}) => {
+    const {
+        focusWords = [],
+        supportWords = [],
+        focusStructures = [],
+        selectedLessons = [8],
+        questionCount = 5,
+        difficulty = 'estandar',
+        directivesBank = []
+    } = configPayload;
+
+    const isEn = isAILangEnglish();
+    const diffSpec = getExamDifficultySpec(difficulty, isEn);
+    const { focusVocabLine, supportVocabLine, focusStructsBlock } = buildSampledExamContext({
+        focusWords,
+        supportWords,
+        focusStructures,
+        includeSupportStructures: false
+    });
+
+    const directivesText = directivesBank.map((d, idx) =>
+        `#${idx + 1}: 「${String(d.valor || d || '').replace(/"/g, "'")}」`
+    ).join('\n');
 
     const prompt = isEn
-        ? `Design an Official Taiwanese Traditional Mandarin (TOCFL) Exam focused on Lessons: ${selectedLessons.join(', ')}.
-DIFFICULTY & LENGTH LEVEL: ${diffSpec.label}
-- Sentence length: ${diffSpec.sentenceLen}.
-- 100% immersion in Traditional Chinese characters (繁體中文), with NO Pinyin and NO English inside sentences, scenarios, or options.
-- NEVER use double quotes (") inside JSON string values; use corner brackets 「...」 or single quotes '...' if needed.
+        ? `Create Writing exam prompts in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
+LEVEL: ${diffSpec.label} (${diffSpec.sentenceLen}). 100% Traditional Chinese, NO Pinyin/English.
+- "fase5": exactly ${questionCount} everyday Taiwan scenarios ("escenario"), a question ("pregunta"), and a concise valid "ejemplo_respuesta".
+- "fase6": exactly ${directivesBank.length} guided-writing prompts matching these MANDATORY WORDS IN EXACT ORDER:
+${directivesText}
+For each word return "pregunta" (a natural question prompting the student to answer in a full sentence using that word) and "ejemplo_respuesta".
+Use ONLY these words/patterns:
+[FOCUS]: ${focusVocabLine}
+[SUPPORT]: ${supportVocabLine}
+[STRUCTURES]:
+${focusStructsBlock}`
+        : `Crea reactivos de Redacción en Chino Tradicional de Taiwán (Lecciones ${selectedLessons.join(', ')}).
+NIVEL: ${diffSpec.label} (${diffSpec.sentenceLen}). 100% caracteres tradicionales, SIN pinyin ni español.
+- "fase5": exactamente ${questionCount} escenarios cotidianos en Taiwán ("escenario"), una "pregunta" y un "ejemplo_respuesta" conciso.
+- "fase6": exactamente ${directivesBank.length} reactivos que correspondan EN ORDEN EXACTO a estas PALABRAS OBLIGATORIAS:
+${directivesText}
+Para cada palabra devuelve "pregunta" (una pregunta natural que invite a responder en una oración completa usando esa palabra) y "ejemplo_respuesta".
+Usa EXCLUSIVAMENTE este vocabulario y estructuras:
+[FOCO]: ${focusVocabLine}
+[SOPORTE]: ${supportVocabLine}
+[ESTRUCTURAS]:
+${focusStructsBlock}`;
 
-STRICT CONTEXT CONTROL RULE (ZERO UNSEEN WORDS OR GRAMMAR):
-1. MANDATORY EVALUATION FOCUS (Lessons ${selectedLessons.join(', ')}):
-   All target answers, blanks, grammar questions, and core themes MUST directly test this vocabulary and these grammar structures:
-   [FOCUS_VOCABULARY]:
-   ${focusVocabLine}
-
-   [FOCUS_STRUCTURES]:
-${focusStructsBlock}
-
-2. ALLOWED SUPPORT BASE (Earlier lessons):
-   You may use words and patterns from this support list ONLY as scaffolding to build sentences, and it is STRICTLY FORBIDDEN to use any Chinese words or grammar structures not present in FOCUS or SUPPORT:
-   [SUPPORT_VOCABULARY]:
-   ${supportVocabLine}
-
-   [SUPPORT_STRUCTURES]:
-${supportStructsBlock}
-
-REQUESTED SECTIONS:
-${phaseInstructions.join('\n')}`
-        : `Diseña un Examen Oficial de Chino Tradicional de Taiwán (TOCFL) enfocado en las Lecciones: ${selectedLessons.join(', ')}.
-NIVEL DE DIFICULTAD Y LONGITUD: ${diffSpec.label}
-- Longitud de oraciones: ${diffSpec.sentenceLen}.
-- Inmersión 100% en caracteres tradicionales (繁體中文), sin pinyin ni español dentro de las oraciones u opciones.
-- PROHIBIDO usar comillas dobles (") dentro de los valores de texto JSON; usa 「...」 o comillas simples '...' si necesitas citar algo.
-
-REGLA ESTRICTA DE CONTROL DE CONTEXTO (CERO PALABRAS O ESTRUCTURAS NO VISTAS):
-1. FOCO DE EVALUACIÓN OBLIGATORIO (Lecciones ${selectedLessons.join(', ')}):
-   Todas las respuestas objetivo, huecos, preguntas de gramática y temas principales DEBEN evaluar este vocabulario y estructuras:
-   [VOCABULARIO_FOCO]:
-   ${focusVocabLine}
-
-   [ESTRUCTURAS_FOCO]:
-${focusStructsBlock}
-
-2. BASE DE SOPORTE PERMITIDA (Lecciones anteriores):
-   Puedes usar palabras y moldes de esta lista SOLO como soporte para armar las oraciones, pero ESTÁ ESTRICTAMENTE PROHIBIDO usar caracteres, palabras o estructuras gramaticales que no estén en FOCO ni en SOPORTE:
-   [VOCABULARIO_SOPORTE]:
-   ${supportVocabLine}
-
-   [ESTRUCTURAS_SOPORTE]:
-${supportStructsBlock}
-
-SECCIONES SOLICITADAS:
-${phaseInstructions.join('\n')}`;
-
-    const body = {
-        systemInstruction: buildTaiwanSystemInstruction(isEn ? 'en' : 'es'),
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-            responseMimeType: "application/json",
-            responseSchema: {
-                type: "OBJECT",
-                properties: schemaProperties,
-                required: schemaRequired
+    const responseSchema = {
+        type: "OBJECT",
+        properties: {
+            fase5: {
+                type: "ARRAY",
+                items: {
+                    type: "OBJECT",
+                    properties: {
+                        escenario: { type: "STRING" },
+                        pregunta: { type: "STRING" },
+                        ejemplo_respuesta: { type: "STRING" }
+                    },
+                    required: ["escenario", "pregunta", "ejemplo_respuesta"]
+                }
             },
-            temperature: (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.temperatures?.examGen) || 0.25,
-            maxOutputTokens: (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.maxTokens?.examGen) || 6144
-        }
+            fase6: {
+                type: "ARRAY",
+                items: {
+                    type: "OBJECT",
+                    properties: {
+                        pregunta: { type: "STRING" },
+                        ejemplo_respuesta: { type: "STRING" }
+                    },
+                    required: ["pregunta", "ejemplo_respuesta"]
+                }
+            }
+        },
+        required: ["fase5", "fase6"]
     };
 
-    for (let attempt = 1; attempt <= 2; attempt++) {
-        try {
-            const candidate = await callGeminiAPI(body);
-            const parsed = safeParseJSON(candidate);
-            if (!parsed || typeof parsed !== 'object') {
-                throw new Error(isEn ? "Invalid exam format returned by Gemini." : "El formato del examen generado por Gemini es inválido.");
+    return runExamMicroCall({
+        prompt,
+        responseSchema,
+        maxOutputTokens: questionCount >= 10 ? 3072 : 1792,
+        validate: (parsed) => {
+            if (!parsed || !Array.isArray(parsed.fase5) || !Array.isArray(parsed.fase6)) {
+                throw new Error('Writing area returned incomplete fase5/fase6.');
             }
+            const fase5 = parsed.fase5
+                .filter(it => it && typeof it.pregunta === 'string' && it.pregunta.trim())
+                .slice(0, questionCount)
+                .map((it, idx) => ({
+                    id: idx + 1,
+                    escenario: String(it.escenario || '').trim(),
+                    pregunta: it.pregunta.trim(),
+                    ejemplo_respuesta: String(it.ejemplo_respuesta || '').trim()
+                }));
+
+            const fase6Preguntas = parsed.fase6
+                .filter(it => it && typeof it.pregunta === 'string' && it.pregunta.trim())
+                .slice(0, directivesBank.length || questionCount)
+                .map((it, idx) => ({
+                    id: idx + 1,
+                    caracter_asignado: directivesBank[idx]?.valor || '',
+                    pregunta: it.pregunta.trim(),
+                    ejemplo_respuesta: String(it.ejemplo_respuesta || '').trim()
+                }));
+
+            if (fase5.length === 0 && fase6Preguntas.length === 0) {
+                throw new Error('Writing items failed structural validation.');
+            }
+
             return {
-                fase3: Array.isArray(parsed.fase3) ? parsed.fase3 : [],
-                fase4: Array.isArray(parsed.fase4) ? parsed.fase4 : [],
-                fase5: Array.isArray(parsed.fase5) ? parsed.fase5 : [],
-                fase6: parsed.fase6 && Array.isArray(parsed.fase6.preguntas)
-                    ? parsed.fase6
-                    : { banco_caracteres: directivesBank.map(d => d.valor), preguntas: [] },
-                fase7: parsed.fase7 && Array.isArray(parsed.fase7.verdadero_falso)
-                    ? parsed.fase7
-                    : { historia: '', verdadero_falso: [], opcion_multiple: [] }
+                fase5,
+                fase6: {
+                    banco_caracteres: directivesBank.map(d => d.valor),
+                    preguntas: fase6Preguntas
+                }
             };
-        } catch (error) {
-            console.warn(`Intento ${attempt} de generación de examen con Gemini falló:`, error.message);
-            if (attempt === 2) {
-                console.error("Error definitivo generando examen con Gemini:", error);
-                throw error;
-            }
-            await new Promise(resolve => setTimeout(resolve, 700));
         }
+    });
+};
+
+/**
+ * 3D. MICRO-GENERADOR: COMPRENSIÓN LECTORA — VERDADERO / FALSO (Fase 7)
+ */
+const generateExamReadingVFArea = async (configPayload = {}) => {
+    const {
+        focusWords = [],
+        supportWords = [],
+        focusStructures = [],
+        selectedLessons = [8],
+        questionCount = 5,
+        difficulty = 'estandar'
+    } = configPayload;
+
+    const isEn = isAILangEnglish();
+    const diffSpec = getExamDifficultySpec(difficulty, isEn);
+    const { focusVocabLine, supportVocabLine, focusStructsBlock } = buildSampledExamContext({
+        focusWords,
+        supportWords,
+        focusStructures,
+        includeSupportStructures: false
+    });
+
+    const prompt = isEn
+        ? `Create a Reading Comprehension (True/False ONLY) exam section in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
+LEVEL: ${diffSpec.label}. 100% Traditional Chinese, NO Pinyin/English, NO textbook character names.
+STYLE: ${diffSpec.readingRule}
+- "historia": cohesive Taiwan story (${diffSpec.storyLen}) heavily integrating [FOCUS] and [STRUCTURES].
+- "vf": exactly ${questionCount} True/False statements about the story ("afirmacion", "es_verdadera"), balanced between true and false.
+Use ONLY these words/patterns:
+[FOCUS]: ${focusVocabLine}
+[SUPPORT]: ${supportVocabLine}
+[STRUCTURES]:
+${focusStructsBlock}`
+        : `Crea una sección de Comprensión Lectora (SOLO Verdadero/Falso) en Chino Tradicional de Taiwán (Lecciones ${selectedLessons.join(', ')}).
+NIVEL: ${diffSpec.label}. 100% caracteres tradicionales, SIN pinyin ni español, SIN nombres de libros de texto.
+ESTILO: ${diffSpec.readingRule}
+- "historia": relato coherente en Taiwán (${diffSpec.storyLen}) integrando [FOCO] y [ESTRUCTURAS].
+- "vf": exactamente ${questionCount} afirmaciones Verdadero/Falso sobre la historia ("afirmacion", "es_verdadera"), equilibradas entre verdaderas y falsas.
+Usa EXCLUSIVAMENTE este vocabulario y estructuras:
+[FOCO]: ${focusVocabLine}
+[SOPORTE]: ${supportVocabLine}
+[ESTRUCTURAS]:
+${focusStructsBlock}`;
+
+    const responseSchema = {
+        type: "OBJECT",
+        properties: {
+            historia: { type: "STRING" },
+            vf: {
+                type: "ARRAY",
+                items: {
+                    type: "OBJECT",
+                    properties: {
+                        afirmacion: { type: "STRING" },
+                        es_verdadera: { type: "BOOLEAN" }
+                    },
+                    required: ["afirmacion", "es_verdadera"]
+                }
+            }
+        },
+        required: ["historia", "vf"]
+    };
+
+    return runExamMicroCall({
+        prompt,
+        responseSchema,
+        maxOutputTokens: questionCount >= 8 ? 2560 : 1792,
+        validate: (parsed) => {
+            if (!parsed || typeof parsed.historia !== 'string' || !parsed.historia.trim()) {
+                throw new Error('Reading VF area returned empty story.');
+            }
+            const verdadero_falso = (Array.isArray(parsed.vf) ? parsed.vf : [])
+                .filter(it => it && typeof it.afirmacion === 'string' && it.afirmacion.trim())
+                .slice(0, questionCount)
+                .map((it, idx) => ({
+                    id: idx + 1,
+                    afirmacion: it.afirmacion.trim(),
+                    es_verdadera: Boolean(it.es_verdadera)
+                }));
+
+            if (verdadero_falso.length === 0) {
+                throw new Error('Reading VF questions failed structural validation.');
+            }
+
+            return {
+                historia: parsed.historia.trim(),
+                verdadero_falso
+            };
+        }
+    });
+};
+
+/**
+ * 3E. MICRO-GENERADOR: COMPRENSIÓN LECTORA — OPCIÓN MÚLTIPLE (Fase 8, historia nueva)
+ */
+const generateExamReadingMCQArea = async (configPayload = {}) => {
+    const {
+        focusWords = [],
+        supportWords = [],
+        focusStructures = [],
+        selectedLessons = [8],
+        questionCount = 5,
+        difficulty = 'estandar',
+        avoidStoryHint = ''
+    } = configPayload;
+
+    const isEn = isAILangEnglish();
+    const diffSpec = getExamDifficultySpec(difficulty, isEn);
+    const { focusVocabLine, supportVocabLine, focusStructsBlock } = buildSampledExamContext({
+        focusWords,
+        supportWords,
+        focusStructures,
+        includeSupportStructures: false
+    });
+
+    const avoidNote = avoidStoryHint
+        ? (isEn
+            ? `\nIMPORTANT: Write a COMPLETELY DIFFERENT topic, characters, and plot from this earlier story: 「${avoidStoryHint.slice(0, 40)}」.`
+            : `\nIMPORTANTE: Escribe una historia con tema, personajes y trama COMPLETAMENTE DISTINTOS a esta historia previa: 「${avoidStoryHint.slice(0, 40)}」.`)
+        : '';
+
+    const prompt = isEn
+        ? `Create a Reading Comprehension (Multiple Choice ONLY) exam section in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
+LEVEL: ${diffSpec.label}. 100% Traditional Chinese, NO Pinyin/English, NO textbook character names.
+STYLE: ${diffSpec.readingRule} ${diffSpec.distractorRule}${avoidNote}
+- "historia": a NEW cohesive Taiwan story (${diffSpec.storyLen}) heavily integrating [FOCUS] and [STRUCTURES].
+- "mcq": exactly ${questionCount} multiple-choice questions ("pregunta", "opciones" with exactly 3 options, "ans" integer 0, 1, or 2 = index of correct option).
+Use ONLY these words/patterns:
+[FOCUS]: ${focusVocabLine}
+[SUPPORT]: ${supportVocabLine}
+[STRUCTURES]:
+${focusStructsBlock}`
+        : `Crea una sección de Comprensión Lectora (SOLO Opción Múltiple) en Chino Tradicional de Taiwán (Lecciones ${selectedLessons.join(', ')}).
+NIVEL: ${diffSpec.label}. 100% caracteres tradicionales, SIN pinyin ni español, SIN nombres de libros de texto.
+ESTILO: ${diffSpec.readingRule} ${diffSpec.distractorRule}${avoidNote}
+- "historia": una historia NUEVA y coherente en Taiwán (${diffSpec.storyLen}) integrando [FOCO] y [ESTRUCTURAS].
+- "mcq": exactamente ${questionCount} preguntas de opción múltiple ("pregunta", "opciones" con exactamente 3 opciones, "ans" entero 0, 1 o 2 = índice de la opción correcta).
+Usa EXCLUSIVAMENTE este vocabulario y estructuras:
+[FOCO]: ${focusVocabLine}
+[SOPORTE]: ${supportVocabLine}
+[ESTRUCTURAS]:
+${focusStructsBlock}`;
+
+    const responseSchema = {
+        type: "OBJECT",
+        properties: {
+            historia: { type: "STRING" },
+            mcq: {
+                type: "ARRAY",
+                items: {
+                    type: "OBJECT",
+                    properties: {
+                        pregunta: { type: "STRING" },
+                        opciones: { type: "ARRAY", items: { type: "STRING" } },
+                        ans: { type: "INTEGER" }
+                    },
+                    required: ["pregunta", "opciones", "ans"]
+                }
+            }
+        },
+        required: ["historia", "mcq"]
+    };
+
+    return runExamMicroCall({
+        prompt,
+        responseSchema,
+        maxOutputTokens: questionCount >= 8 ? 2560 : 1792,
+        validate: (parsed) => {
+            if (!parsed || typeof parsed.historia !== 'string' || !parsed.historia.trim()) {
+                throw new Error('Reading MCQ area returned empty story.');
+            }
+            const opcion_multiple = (Array.isArray(parsed.mcq) ? parsed.mcq : [])
+                .filter(it => it && typeof it.pregunta === 'string' && Array.isArray(it.opciones) && it.opciones.length >= 3)
+                .slice(0, questionCount)
+                .map((it, idx) => {
+                    const opts = it.opciones.slice(0, 3).map(o => String(o).trim());
+                    const ansIdx = Number.isInteger(it.ans) && it.ans >= 0 && it.ans < opts.length ? it.ans : 0;
+                    return {
+                        id: idx + 1,
+                        pregunta: it.pregunta.trim(),
+                        opciones: opts,
+                        respuesta_correcta: opts[ansIdx]
+                    };
+                });
+
+            if (opcion_multiple.length === 0) {
+                throw new Error('Reading MCQ questions failed structural validation.');
+            }
+
+            return {
+                historia: parsed.historia.trim(),
+                opcion_multiple
+            };
+        }
+    });
+};
+
+/**
+ * Dispatcher modular por área ('escucha' | 'gramatica' | 'redaccion' | 'lectura_vf' | 'lectura_mcq').
+ */
+const generateExamArea = async (areaKey, configPayload) => {
+    switch (areaKey) {
+        case 'escucha':
+            return { fase1: await generateExamListeningArea(configPayload) };
+        case 'gramatica':
+            return await generateExamGrammarArea(configPayload);
+        case 'redaccion':
+            return await generateExamWritingArea(configPayload);
+        case 'lectura_vf':
+            return { fase7: await generateExamReadingVFArea(configPayload) };
+        case 'lectura_mcq':
+            return { fase8: await generateExamReadingMCQArea(configPayload) };
+        default:
+            return {};
     }
 };
 
 /**
- * 4. EVALUADOR DE RESPUESTAS ABIERTAS DEL EXAMEN (Área Redacción: Fases 5 y 6)
+ * Wrapper de compatibilidad retroactiva que ejecuta las áreas activas en paralelo.
  */
-const evaluateExamAIAnswers = async (phase5Submissions, phase6Submissions) => {
-    const isEn = isAILangEnglish();
-    const langName = getAILangName();
-
-    const prompt = isEn
-        ? `Evaluate the student's open-ended Taiwanese Traditional Chinese responses for the Writing section (Phase 5: Free Situational Answers and Phase 6: Guided Writing with Mandatory Directive).
-Write all feedback comments ("comentario"), translations ("traduccion_correccion"), and the overall summary ("resumen_general") in ${langName}. Do NOT use double quotes (") inside JSON string values.
-
-GRADING RUBRIC:
-- Phase 5 (Free situational answers):
-  * 1.0 pt ("es_correcta": true): Answers the question coherently with accurate Traditional Chinese grammar.
-  * 0.5 pts ("es_correcta": false): Understandable and relevant, but with minor word order, measure word, or character errors.
-  * 0.0 pts ("es_correcta": false): Blank, unrelated, or not written in Chinese.
-- Phase 6 (Guided writing with mandatory directive in "caracter_asignado"):
-  * 1.0 pt ("es_correcta": true, "uso_caracter_banco": true): Answers the prompt while properly applying the required word or grammar structure in "caracter_asignado".
-  * 0.5 pts ("es_correcta": false): Either answers well without applying the directive "caracter_asignado", or applies the directive with minor grammar errors.
-  * 0.0 pts ("es_correcta": false): Blank or unintelligible.
-
-SUBMISSIONS TO EVALUATE:
-Phase 5:
-${JSON.stringify(phase5Submissions, null, 2)}
-
-Phase 6:
-${JSON.stringify(phase6Submissions, null, 2)}
-
-For each item include:
-- "comentario": brief pedagogical feedback in ${langName} (1-2 sentences, no double quotes).
-- "correccion_sugerida": ideal model sentence in Taiwanese Traditional Chinese.
-- "pinyin_correccion": Hanyu Pinyin with tone marks.
-- "traduccion_correccion": natural translation in ${langName}.`
-        : `Evalúa las respuestas abiertas en Chino Tradicional de Taiwán del estudiante para la sección de Redacción (Fase 5: Respuestas libres y Fase 6: Redacción con directriz obligatoria).
-Redacta todos los comentarios, traducciones y el resumen general en ${langName}. PROHIBIDO usar comillas dobles (") dentro de valores de texto JSON.
-
-RÚBRICA DE CALIFICACIÓN:
-- Fase 5 (Respuestas a preguntas libres):
-  * 1.0 pt ("es_correcta": true): Responde coherentemente a la pregunta con gramática correcta en chino tradicional.
-  * 0.5 pts ("es_correcta": false): Comprensible y relevante, pero con errores menores de orden sintáctico, clasificador o carácter.
-  * 0.0 pts ("es_correcta": false): En blanco, sin relación o no escrito en chino.
-- Fase 6 (Redacción con directriz obligatoria — palabra o estructura asignada en "caracter_asignado"):
-  * 1.0 pt ("es_correcta": true, "uso_caracter_banco": true): Responde a la pregunta aplicando correctamente la palabra o estructura indicada en "caracter_asignado".
-  * 0.5 pts ("es_correcta": false): O bien responde bien sin aplicar la directriz "caracter_asignado", o bien aplica la directriz con errores gramaticales leves.
-  * 0.0 pts ("es_correcta": false): En blanco o ininteligible.
-
-RESPUESTAS A EVALUAR:
-Fase 5:
-${JSON.stringify(phase5Submissions, null, 2)}
-
-Fase 6:
-${JSON.stringify(phase6Submissions, null, 2)}
-
-Para cada reactivo incluye:
-- "comentario": retroalimentación pedagógica breve en ${langName} (1-2 oraciones).
-- "correccion_sugerida": oración modelo en chino tradicional de Taiwán.
-- "pinyin_correccion": Pinyin con tonos.
-- "traduccion_correccion": traducción en ${langName}.`;
-
-    const body = {
-        systemInstruction: buildTaiwanSystemInstruction(isEn ? 'en' : 'es'),
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-            responseMimeType: "application/json",
-            responseSchema: {
-                type: "OBJECT",
-                properties: {
-                    fase5_evaluacion: {
-                        type: "ARRAY",
-                        items: {
-                            type: "OBJECT",
-                            properties: {
-                                id: { type: "INTEGER" },
-                                es_correcta: { type: "BOOLEAN" },
-                                puntaje: { type: "NUMBER" },
-                                comentario: { type: "STRING" },
-                                correccion_sugerida: { type: "STRING" },
-                                pinyin_correccion: { type: "STRING" },
-                                traduccion_correccion: { type: "STRING" }
-                            },
-                            required: ["id", "es_correcta", "puntaje", "comentario", "correccion_sugerida", "pinyin_correccion", "traduccion_correccion"]
-                        }
-                    },
-                    fase6_evaluacion: {
-                        type: "ARRAY",
-                        items: {
-                            type: "OBJECT",
-                            properties: {
-                                id: { type: "INTEGER" },
-                                es_correcta: { type: "BOOLEAN" },
-                                uso_caracter_banco: { type: "BOOLEAN" },
-                                puntaje: { type: "NUMBER" },
-                                comentario: { type: "STRING" },
-                                correccion_sugerida: { type: "STRING" },
-                                pinyin_correccion: { type: "STRING" },
-                                traduccion_correccion: { type: "STRING" }
-                            },
-                            required: ["id", "es_correcta", "uso_caracter_banco", "puntaje", "comentario", "correccion_sugerida", "pinyin_correccion", "traduccion_correccion"]
-                        }
-                    },
-                    resumen_general: { type: "STRING" }
-                },
-                required: ["fase5_evaluacion", "fase6_evaluacion", "resumen_general"]
-            },
-            temperature: (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.temperatures?.examEval) || 0.15,
-            maxOutputTokens: (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.maxTokens?.examEval) || 4096
-        }
+const generateExamAIData = async (configPayload = {}) => {
+    const areas = configPayload.areas || {};
+    const result = {
+        fase1: [],
+        fase3: [],
+        fase4: [],
+        fase5: [],
+        fase6: { banco_caracteres: (configPayload.directivesBank || []).map(d => d.valor || d), preguntas: [] },
+        fase7: { historia: '', verdadero_falso: [] },
+        fase8: { historia: '', opcion_multiple: [] }
     };
 
-    try {
-        const candidate = await callGeminiAPI(body);
-        const parsed = safeParseJSON(candidate);
-        if (!parsed || !parsed.fase5_evaluacion || !parsed.fase6_evaluacion) {
+    const tasks = [];
+    if (areas.escucha) tasks.push(generateExamListeningArea(configPayload).then(f1 => { result.fase1 = f1; }));
+    if (areas.gramatica) tasks.push(generateExamGrammarArea({ ...configPayload, needPhase3Count: configPayload.needPhase3Count ?? 0 }).then(g => { result.fase3 = g.fase3; result.fase4 = g.fase4; }));
+    if (areas.redaccion) tasks.push(generateExamWritingArea(configPayload).then(w => { result.fase5 = w.fase5; result.fase6 = w.fase6; }));
+    if (areas.lectura) {
+        tasks.push(generateExamReadingVFArea(configPayload).then(r7 => { result.fase7 = r7; }));
+        tasks.push(generateExamReadingMCQArea(configPayload).then(r8 => { result.fase8 = r8; }));
+    }
+
+    await Promise.all(tasks);
+    return result;
+};
+
+/**
+ * 4. EVALUADOR OPTIMIZADO DE RESPUESTAS ABIERTAS DEL EXAMEN (Fases 5 y 6)
+ * - Pre-filtra en local respuestas vacías o sin caracteres chinos (0 tokens).
+ * - Divide en lotes de máximo 8 reactivos para evitar truncamientos en exámenes largos.
+ * - Elimina campos no renderizados (pinyin_correccion, traduccion_correccion) ahorrando ~35% de salida.
+ */
+const evaluateExamAIAnswers = async (phase5Submissions = [], phase6Submissions = []) => {
+    const isEn = isAILangEnglish();
+    const langName = getAILangName();
+    const hasHanzi = (str) => /[\u4e00-\u9fff]/.test(String(str || ''));
+
+    const p5Map = new Map();
+    const p6Map = new Map();
+    const pendingItems = [];
+
+    // 1. Pre-filtrado local (0 tokens para respuestas vacías o sin Hanzi)
+    phase5Submissions.forEach(s => {
+        const ans = String(s.respuesta_usuario || '').trim();
+        if (!ans || !hasHanzi(ans)) {
+            p5Map.set(s.id, {
+                id: s.id,
+                es_correcta: false,
+                puntaje: 0,
+                comentario: !ans
+                    ? (isEn ? 'No answer provided.' : 'No se ingresó respuesta.')
+                    : (isEn ? 'Answer must be written in Traditional Chinese.' : 'La respuesta debe escribirse en chino tradicional.'),
+                correccion_sugerida: s.ejemplo_respuesta || ''
+            });
+        } else {
+            pendingItems.push({ phase: 5, id: s.id, q: s.pregunta, ans, ref: s.ejemplo_respuesta || '' });
+        }
+    });
+
+    phase6Submissions.forEach(s => {
+        const ans = String(s.respuesta_usuario || '').trim();
+        if (!ans || !hasHanzi(ans)) {
+            p6Map.set(s.id, {
+                id: s.id,
+                es_correcta: false,
+                uso_caracter_banco: false,
+                puntaje: 0,
+                comentario: !ans
+                    ? (isEn ? 'No answer provided.' : 'No se ingresó respuesta.')
+                    : (isEn ? 'Answer must be written in Traditional Chinese.' : 'La respuesta debe escribirse en chino tradicional.'),
+                correccion_sugerida: s.ejemplo_respuesta || ''
+            });
+        } else {
+            pendingItems.push({ phase: 6, id: s.id, dir: s.caracter_asignado, q: s.pregunta, ans, ref: s.ejemplo_respuesta || '' });
+        }
+    });
+
+    // Si todo se calificó localmente, 0 llamadas a la API
+    if (pendingItems.length === 0) {
+        return {
+            fase5_evaluacion: phase5Submissions.map(s => p5Map.get(s.id)),
+            fase6_evaluacion: phase6Submissions.map(s => p6Map.get(s.id)),
+            resumen_general: isEn
+                ? 'No Chinese written responses were submitted for grading.'
+                : 'No se enviaron respuestas escritas en chino para evaluar.'
+        };
+    }
+
+    // 2. Dividir en lotes de máximo 8 reactivos para garantizar JSON compacto y completo
+    const BATCH_SIZE = 8;
+    const batches = [];
+    for (let i = 0; i < pendingItems.length; i += BATCH_SIZE) {
+        batches.push(pendingItems.slice(i, i + BATCH_SIZE));
+    }
+
+    const thinkingCfg = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.thinking?.examEval) || {
+        thinkingLevel: 'LOW',
+        thinkingBudget: 0
+    };
+
+    const evaluateBatch = async (batch, includeSummary) => {
+        const compactPayload = batch.map((item, idx) => ({
+            idx,
+            p: item.phase,
+            ...(item.dir ? { dir: item.dir } : {}),
+            q: item.q,
+            ans: item.ans
+        }));
+
+        const prompt = isEn
+            ? `Grade these Taiwanese Traditional Chinese open-ended exam answers. Feedback in ${langName}, concise (1 sentence, no double quotes).
+RUBRIC:
+- p=5 (free response): 1.0 (coherent & accurate grammar), 0.5 (understandable with minor slip), 0.0 (off-topic/unintelligible).
+- p=6 (must use required word "dir"): 1.0 (accurate & properly uses word "dir", usedDir=true), 0.5 (missing word "dir" or minor grammar slip), 0.0 (unintelligible).
+ITEMS:
+${JSON.stringify(compactPayload)}`
+            : `Califica estas respuestas abiertas en Chino Tradicional de Taiwán. Comentarios en ${langName}, concisos (1 oración, sin comillas dobles).
+RÚBRICA:
+- p=5 (respuesta libre): 1.0 (coherente y gramática correcta), 0.5 (comprensible con error menor), 0.0 (fuera de tema/ininteligible).
+- p=6 (debe usar la palabra obligatoria "dir"): 1.0 (correcta y usa bien la palabra "dir", usedDir=true), 0.5 (omite la palabra "dir" o error menor), 0.0 (ininteligible).
+REACTIVOS:
+${JSON.stringify(compactPayload)}`;
+
+        const properties = {
+            evals: {
+                type: "ARRAY",
+                items: {
+                    type: "OBJECT",
+                    properties: {
+                        idx: { type: "INTEGER" },
+                        ok: { type: "BOOLEAN" },
+                        usedDir: { type: "BOOLEAN" },
+                        pts: { type: "NUMBER" },
+                        msg: { type: "STRING" },
+                        fix: { type: "STRING" }
+                    },
+                    required: ["idx", "ok", "pts", "msg", "fix"]
+                }
+            }
+        };
+        const required = ["evals"];
+        if (includeSummary) {
+            properties.summary = { type: "STRING" };
+            required.push("summary");
+        }
+
+        const body = {
+            systemInstruction: buildTaiwanSystemInstruction(isEn ? 'en' : 'es'),
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+                responseMimeType: "application/json",
+                responseSchema: { type: "OBJECT", properties, required },
+                thinkingConfig: thinkingCfg,
+                temperature: (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.temperatures?.examEval) || 0.1,
+                maxOutputTokens: (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.maxTokens?.examEval) || 2048
+            }
+        };
+
+        const rawText = await callGeminiAPI(body);
+        const parsed = safeParseJSON(rawText);
+        if (!parsed || !Array.isArray(parsed.evals)) {
             throw new Error("Respuesta incompleta de evaluación por Gemini.");
         }
-        return parsed;
-    } catch (error) {
-        console.error("Error evaluating exam with Gemini:", error);
-        throw error;
-    }
+        return { batch, evals: parsed.evals, summary: parsed.summary || '' };
+    };
+
+    const batchResults = await Promise.all(
+        batches.map((b, idx) => evaluateBatch(b, idx === 0))
+    );
+
+    let resumenGeneral = '';
+    batchResults.forEach(({ batch, evals, summary }) => {
+        if (summary && !resumenGeneral) resumenGeneral = summary;
+        evals.forEach(ev => {
+            const orig = batch[ev.idx];
+            if (!orig) return;
+            const score = typeof ev.pts === 'number' ? Math.max(0, Math.min(1, ev.pts)) : (ev.ok ? 1 : 0);
+            const normalized = {
+                id: orig.id,
+                es_correcta: Boolean(ev.ok),
+                puntaje: score,
+                comentario: String(ev.msg || '').trim(),
+                correccion_sugerida: String(ev.fix || orig.ref || '').trim()
+            };
+            if (orig.phase === 5) {
+                p5Map.set(orig.id, normalized);
+            } else {
+                p6Map.set(orig.id, {
+                    ...normalized,
+                    uso_caracter_banco: Boolean(ev.usedDir)
+                });
+            }
+        });
+    });
+
+    return {
+        fase5_evaluacion: phase5Submissions.map(s => p5Map.get(s.id) || {
+            id: s.id,
+            es_correcta: false,
+            puntaje: 0,
+            comentario: isEn ? 'Could not grade this item.' : 'No se pudo evaluar este reactivo.',
+            correccion_sugerida: s.ejemplo_respuesta || ''
+        }),
+        fase6_evaluacion: phase6Submissions.map(s => p6Map.get(s.id) || {
+            id: s.id,
+            es_correcta: false,
+            uso_caracter_banco: false,
+            puntaje: 0,
+            comentario: isEn ? 'Could not grade this item.' : 'No se pudo evaluar este reactivo.',
+            correccion_sugerida: s.ejemplo_respuesta || ''
+        }),
+        resumen_general: resumenGeneral || (isEn ? 'Writing section graded.' : 'Sección de redacción evaluada.')
+    };
 };
 
 /**

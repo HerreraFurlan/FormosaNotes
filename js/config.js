@@ -596,8 +596,18 @@ const APP_CONFIG = {
         minWordsRequired: 10,
         defaultMaxLesson: LESSON_COUNT,
         includeUnassignedByDefault: false,
-        totalPhases: 7,
-        totalQuestions: 55
+        totalPhases: 8,
+        totalQuestions: 55,
+        phaseCountsByLength: {
+            corto: { 1: 3, 2: 5, 3: 5, 4: 5, 5: 3, 6: 3, 7: 3, 8: 3 },
+            medio: { 1: 5, 2: 10, 3: 10, 4: 10, 5: 5, 6: 5, 7: 5, 8: 5 },
+            largo: { 1: 8, 2: 15, 3: 15, 4: 15, 5: 8, 6: 8, 7: 8, 8: 8 }
+        },
+        contextBudget: {
+            maxFocusWords: 35,
+            maxSupportWords: 40,
+            maxSupportStructures: 12
+        }
     },
 
     practice: {
@@ -611,6 +621,8 @@ const APP_CONFIG = {
     ai: {
         apiKeyStorageKey: 'appchino_gemini_key',
         models: [
+            'gemini-3.5-flash-lite',
+            'gemini-4-neon',
             'gemini-2.5-flash',
             'gemini-2.5-flash-lite',
             'gemini-2.0-flash'
@@ -621,8 +633,17 @@ const APP_CONFIG = {
             practiceEval: 0.1,
             convoStart: 0.4,
             convoContinue: 0.25,
-            examGen: 0.35,
+            examGen: 0.3,
             examEval: 0.1
+        },
+        maxTokens: {
+            sentenceCheck: 1024,
+            examAreaGen: 2560,
+            examEval: 2048
+        },
+        thinking: {
+            examAreaGen: { thinkingLevel: 'LOW', thinkingBudget: 0 },
+            examEval: { thinkingLevel: 'LOW', thinkingBudget: 0 }
         }
     },
 
