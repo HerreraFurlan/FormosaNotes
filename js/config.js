@@ -11,13 +11,13 @@
  * =====================================================
  */
 
-const LESSON_COUNT = 9;
+const LESSON_COUNT = 10;
 
 const APP_CONFIG = {
     app: {
         name: 'Formosa Notes',
-        version: '5.0.0',
-        dataVersion: '5.0.0',
+        version: '5.1.0',
+        dataVersion: '5.1.0',
         coreDataPath: 'data/core.json',
         // IDs de tarjetas semilla eliminadas: se purgan del localStorage al migrar
         removedSeedIds: [
@@ -31,6 +31,15 @@ const APP_CONFIG = {
             'id_mty028_tianzhong',
             'id_l3_bairuyu'
         ],
+    },
+
+    // =====================================================
+    // 0. FEATURE FLAGS POR ENTORNO
+    // =====================================================
+    features: {
+        // Modo Conversación en pruebas: solo visible/accesible desde localhost
+        quickOral: typeof location !== 'undefined' &&
+            ['localhost', '127.0.0.1', '::1'].includes(location.hostname)
     },
 
     // =====================================================

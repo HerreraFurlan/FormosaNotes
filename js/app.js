@@ -1089,11 +1089,16 @@ const updateMobileTopbarTitle = (sectionName = null) => {
 };
 window.updateMobileTopbarTitle = updateMobileTopbarTitle;
 
+const isQuickOralEnabled = () => Boolean(typeof APP_CONFIG !== 'undefined' && APP_CONFIG.features?.quickOral);
+
 /**
  * Navigates to a section by name.
  * @param {string} sectionName
  */
 const navigateTo = (sectionName) => {
+    if (sectionName === 'pregunta-rapida' && !isQuickOralEnabled()) {
+        sectionName = 'biblioteca';
+    }
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
     const target = document.getElementById(`section-${sectionName}`);
     if (target) target.classList.add('active');
@@ -1177,6 +1182,12 @@ const handleImportJSON = (file) => {
 // ==========================================================
 
 document.addEventListener('DOMContentLoaded', async () => {
+    // 0. Enforce environment feature flags (hide Conversación outside localhost)
+    if (!isQuickOralEnabled()) {
+        document.querySelectorAll('.nav-item[data-section="pregunta-rapida"]').forEach(el => el.remove());
+        document.getElementById('section-pregunta-rapida')?.remove();
+    }
+
     // 1. Inject dynamic category CSS variables and badge rules from APP_CONFIG
     if (typeof injectDynamicCategoryStyles === 'function') {
         injectDynamicCategoryStyles();

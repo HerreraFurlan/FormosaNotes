@@ -629,7 +629,9 @@ const setLanguage = async (newLang) => {
     if (typeof updateMobileTopbarTitle === 'function') updateMobileTopbarTitle();
     if (typeof updateExportCount === 'function') updateExportCount();
     if (typeof renderExam === 'function') renderExam();
-    if (typeof renderQuickOralPanel === 'function') renderQuickOralPanel();
+    if (typeof renderQuickOralPanel === 'function' && (typeof APP_CONFIG === 'undefined' || APP_CONFIG.features?.quickOral !== false)) {
+        renderQuickOralPanel();
+    }
 
     if (typeof showToast === 'function' && prevLang !== newLang) {
         showToast(t('toastLangChanged'));
