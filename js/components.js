@@ -382,7 +382,7 @@ const parseFormulaVariants = (rawFormula) => {
         parts = trimmed.split(/\s+(?=\d+\))/).filter(Boolean);
     } else if (trimmed.includes(' / ')) {
         const sub = trimmed.split(' / ');
-        if (sub.length === 2 && (sub[1].startsWith('S +') || sub[1].startsWith('[Tiempo] + S'))) {
+        if (sub.length === 2 && (sub[1].startsWith('S +') || sub[1].startsWith('[Tiempo] + S') || sub[1].startsWith('[Time] + S'))) {
             parts = sub;
         } else {
             parts = [trimmed];
@@ -457,16 +457,16 @@ const renderFormulaBlueprint = (rawFormula) => {
                 const hasChinese = /[\u4e00-\u9fa5]/.test(t);
 
                 let roleClass = 'blueprint-slot-generic';
-                if (/^S\d*(\s|$)/.test(t) || t === 'S' || t === 'Sujeto') roleClass = 'blueprint-slot-subject';
-                else if (/^(?:V[Pstaux0-9]*|Verbo)(\s|$)/.test(t)) roleClass = 'blueprint-slot-verb';
-                else if (/^O\d*(\s|$)/.test(t) || t === 'O' || t === 'Objeto') roleClass = 'blueprint-slot-object';
+                if (/^S[\d₁₂₃]*(\s|$)/.test(t) || /^(?:S|Sujeto|Subject)$/.test(t)) roleClass = 'blueprint-slot-subject';
+                else if (/^(?:V(?:[Ppstaux\d₁₂₃]*|-sep)|Verbo|Frase Verbal|State Verb|Separable verb|Monosyllabic verb|Verb)(\s|$|:)/.test(t)) roleClass = 'blueprint-slot-verb';
+                else if (/^O[\d₁₂₃]*(\s|$)/.test(t) || /^(?:O|Objeto|Object)$/.test(t)) roleClass = 'blueprint-slot-object';
                 else if (/^Adv(\s|$)/.test(t)) roleClass = 'blueprint-slot-adverb';
-                else if (/^M(\s|$)/.test(t) || /Clasificador/.test(t)) roleClass = 'blueprint-slot-clf';
-                else if (/^(?:Num|Número|幾)(\s|$)/.test(t)) roleClass = 'blueprint-slot-num';
+                else if (/^M(\s|$)/.test(t) || /Clasificador|Measure Word/.test(t)) roleClass = 'blueprint-slot-clf';
+                else if (/^(?:Num|Número|Number|幾)(\s|$)/.test(t)) roleClass = 'blueprint-slot-num';
                 else if (/^Det(\s|$)/.test(t)) roleClass = 'blueprint-slot-det';
-                else if (/Tiempo|Período|Año|Mes|Día/.test(t)) roleClass = 'blueprint-slot-time';
-                else if (/Lugar|Destino|Ubicación/.test(t)) roleClass = 'blueprint-slot-place';
-                else if (/Tópico|Comentario|Beneficiario|Persona|Poseedor/.test(t)) roleClass = 'blueprint-slot-role';
+                else if (/Tiempo|temporal|Período|Duración|Año|Mes|Día|Time|Period|Duration|Year|Month|Day/.test(t)) roleClass = 'blueprint-slot-time';
+                else if (/Lugar|Destino|Ubicación|Place|Location|Destination|Dest\./.test(t)) roleClass = 'blueprint-slot-place';
+                else if (/Tópico|Comentario|Beneficiario|Persona|Poseedor|Topic|Comment|Beneficiary|Person|Possessor/.test(t)) roleClass = 'blueprint-slot-role';
                 else if (hasChinese && t.length <= 6) roleClass = 'blueprint-slot-hanzi';
 
                 const extraClass = isOptional ? ' blueprint-slot-optional' : '';
@@ -492,11 +492,11 @@ const formatStructureUsage = (rawNotes) => {
     // Highlight agrammatical patterns (*...)
     text = text.replace(/(\*[^\s\(\),，。]+)/g, '<span class="struct-bad-usage" title="Uso agramatical o incorrecto">$1</span>');
 
-    // Highlight rule labels
-    text = text.replace(/\b((?:Regla[^:]*|Contraste[^:]*|Excepción[^:]*|Restricciones|Uso[^:]*|Función|Interrogación|Prohibición[^:]*):)/gi, '<strong class="struct-rule-label">$1</strong>');
+    // Highlight rule labels (ES + EN)
+    text = text.replace(/\b((?:Regla[^:]*|Contraste[^:]*|Excepción[^:]*|Restricciones|Uso[^:]*|Función|Interrogación|Prohibición[^:]*|Rule[^:]*|Contrast[^:]*|Exception[^:]*|Restrictions|Usage[^:]*|Taiwan usage|Function|Questions?|Prohibition[^:]*|Note|Object placement rule):)/gi, '<strong class="struct-rule-label">$1</strong>');
 
-    // Highlight strong directives
-    text = text.replace(/\b(SIEMPRE|NUNCA|JAMÁS|ÚNICAMENTE|OBLIGATORIO|SOLO|NUNCA MÁS)\b/g, '<span class="struct-emphasis">$1</span>');
+    // Highlight strong directives (ES + EN)
+    text = text.replace(/\b(SIEMPRE|NUNCA|JAMÁS|ÚNICAMENTE|OBLIGATORIO|SOLO|NUNCA MÁS|ALWAYS|NEVER|ONLY|MUST|CANNOT)\b/g, '<span class="struct-emphasis">$1</span>');
 
     // Highlight Chinese characters inside parentheses or quotes
     text = text.replace(/([（\(][\u4e00-\u9fa5\s\?？，、！!a-zA-Z0-9·«»“”\*\-=\/]+[）\)])/g, (match) => {
