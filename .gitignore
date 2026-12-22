@@ -9,7 +9,7 @@ Thumbs.db
 !package.json
 !tsconfig.json
 !data*.json
-!data/*.json
+!data/**/*.json
 !locales/**/*.json
 
 # PDFs

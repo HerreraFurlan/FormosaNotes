@@ -118,6 +118,9 @@ const syncConfigLessonsWithDB = (data) => {
         if (Array.isArray(data[col])) allWords.push(...data[col]);
     });
     APP_CONFIG.syncLessonsFromData(allWords, data.estructuras || []);
+    if (typeof APP_CONFIG.syncTocflFromData === 'function') {
+        APP_CONFIG.syncTocflFromData(allWords, data.estructuras || []);
+    }
 };
 
 /**

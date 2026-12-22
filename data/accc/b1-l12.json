@@ -1,0 +1,549 @@
+{
+  "bankId": "accc-b1-l12",
+  "book": 1,
+  "lesson": 12,
+  "listeningMcq": [
+    {
+      "id": "accc_b1l12_lm_01",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "你計畫在臺灣學多久的中文？" },
+        { "hablante": "M", "genero": "male", "texto": "我打算先學一年的中文，再回國找工作。" }
+      ],
+      "pregunta": "這位先生打算在臺灣學多久中文？",
+      "opciones": ["一年", "半年", "兩年", "七年"],
+      "respuesta_correcta": 0,
+      "targetWords": ["計畫", "久", "先", "年", "再", "找", "工作"],
+      "explanation": {
+        "es": "Usa 先…再…: 先學一年的中文，再回國找工作 (primero estudia chino un año y luego busca trabajo).",
+        "en": "Uses 先…再…: 先學一年的中文，再回國找工作 (first study Chinese for one year, then look for a job)."
+      }
+    },
+    {
+      "id": "accc_b1l12_lm_02",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "你是怎麼來語言中心的？" },
+        { "hablante": "F", "genero": "female", "texto": "我是坐捷運來的，因為我家離捷運站很近。" }
+      ],
+      "pregunta": "這位小姐是怎麼來語言中心的？",
+      "opciones": ["走路來的", "坐捷運來的", "爸爸載她來的", "不知道"],
+      "respuesta_correcta": 1,
+      "targetWords": ["是", "的", "語言中心"],
+      "explanation": {
+        "es": "El patrón 是…的 enfatiza el medio de transporte del evento pasado: 我是坐捷運來的 (vine en metro).",
+        "en": "The 是…的 focus pattern highlights the mode of transport: 我是坐捷運來的 (I came by MRT)."
+      }
+    },
+    {
+      "id": "accc_b1l12_lm_03",
+      "difficulty": "estandar",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "你想不想去美國念大學？" },
+        { "hablante": "M", "genero": "male", "texto": "我想去，可是那裡的學費太貴了。我得先申請到獎學金，再決定去不去。" }
+      ],
+      "pregunta": "他為什麼現在還沒決定去美國念大學？",
+      "opciones": ["因為他不想念書", "因為他已經在美國上班了", "因為那裡的學費太貴了", "因為他不喜歡美國"],
+      "respuesta_correcta": 2,
+      "targetWords": ["念", "大學", "學費", "先", "獎學金", "再"],
+      "explanation": {
+        "es": "Dice 可是那裡的學費太貴了 (pero la matrícula allá es demasiado cara) y necesita una beca (獎學金).",
+        "en": "He says 可是那裡的學費太貴了 (the tuition there is too expensive) and needs a scholarship (獎學金)."
+      }
+    },
+    {
+      "id": "accc_b1l12_lm_04",
+      "difficulty": "avanzado",
+      "tipo": "enunciado",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "我去年開始學做臺灣菜，雖然有時候覺得有一點累，可是我覺得非常好玩。我每天下課以後都會先去超市買菜，再回家練習做菜。我希望以後能開一家自己的餐廳。" }
+      ],
+      "pregunta": "關於這位先生，哪個是對的？",
+      "opciones": ["他去年已經開餐廳了", "他覺得學做菜很難也很無聊", "他每天早上先買菜再去上課", "他下課以後常先買菜再回家做菜"],
+      "respuesta_correcta": 3,
+      "targetWords": ["去年", "做", "累", "以後", "先", "再", "希望"],
+      "explanation": {
+        "es": "Combina 以後 y 先…再…: 下課以後都會先去超市買菜，再回家練習做菜 (después de clase va primero al súper y luego cocina en casa).",
+        "en": "Combines 以後 and 先…再…: after class he goes to the supermarket first, then practices cooking at home."
+      }
+    }
+  ],
+  "listeningDictation": [
+    {
+      "id": "accc_b1l12_ld_01",
+      "difficulty": "basico",
+      "texto": "他是昨天晚上到臺灣的。",
+      "pinyin": "tā shì zuótiān wǎnshàng dào Táiwān de",
+      "aceptables_hanzi": ["他是昨天晚上到臺灣的", "他是昨天晚上到臺灣的。"],
+      "pista": { "es": "Enfoque de tiempo pasado con 是…的", "en": "Past-time focus with 是…的" },
+      "targetWords": ["是", "到", "的"],
+      "explanation": {
+        "es": "是 va justo delante del elemento enfatizado (昨天晚上) y 的 cierra la oración.",
+        "en": "是 goes directly before the focused element (昨天晚上) and 的 closes the sentence."
+      }
+    },
+    {
+      "id": "accc_b1l12_ld_02",
+      "difficulty": "estandar",
+      "texto": "好工作很難找。",
+      "pinyin": "hǎo gōngzuò hěn nánzhǎo",
+      "aceptables_hanzi": ["好工作很難找", "好工作很難找。"],
+      "pista": { "es": "Construcción especial 難 + verbo de acción", "en": "Special pattern 難 + action verb" },
+      "targetWords": ["工作", "難", "找"],
+      "explanation": {
+        "es": "Con verbos de acción como 找, 難 significa «difícil de» (難找 = difícil de encontrar).",
+        "en": "With action verbs like 找, 難 means 'hard/difficult to' (難找 = hard to find)."
+      }
+    },
+    {
+      "id": "accc_b1l12_ld_03",
+      "difficulty": "estandar",
+      "texto": "我明天先去念書，再去上班。",
+      "pinyin": "wǒ míngtiān xiān qù niànshū zài qù shàngbān",
+      "aceptables_hanzi": ["我明天先去念書再去上班", "我明天先去念書，再去上班。"],
+      "pista": { "es": "Secuencia temporal 先…，再…", "en": "Sequential pattern 先…，再…" },
+      "targetWords": ["先", "念書", "再", "上班"],
+      "explanation": {
+        "es": "先 marca la primera acción (念書) y 再 la segunda acción consecutiva (上班).",
+        "en": "先 marks the first action (念書) and 再 marks the second consecutive action (上班)."
+      }
+    },
+    {
+      "id": "accc_b1l12_ld_04",
+      "difficulty": "avanzado",
+      "texto": "下課以後，我想先吃晚飯再給你打電話。",
+      "pinyin": "xiàkè yǐhòu wǒ xiǎng xiān chī wǎnfàn zài gěi nǐ dǎ diànhuà",
+      "aceptables_hanzi": ["下課以後我想先吃晚飯再給你打電話", "下課以後，我想先吃晚飯再給你打電話。"],
+      "pista": { "es": "Cláusula con 以後 + secuencia 先…再…", "en": "以後 clause + 先…再… sequence" },
+      "targetWords": ["以後", "先", "再"],
+      "explanation": {
+        "es": "以後 va siempre DESPUÉS del evento de referencia (下課以後) y 先…再… ordena las dos acciones siguientes.",
+        "en": "以後 always follows the reference event (下課以後) and 先…再… orders the next two actions."
+      }
+    }
+  ],
+  "clozeDrag": [
+    {
+      "id": "accc_b1l12_cd_01",
+      "difficulty": "basico",
+      "oracion": "做好吃的小籠包得[ ___ ]不少時間。",
+      "palabra_faltante": "花",
+      "distractores": ["替", "試"],
+      "targetWords": ["做", "花", "時間"],
+      "explanation": {
+        "es": "El verbo 花 se usa específicamente para gastar tiempo (花時間) o dinero (花錢).",
+        "en": "The verb 花 is used specifically for spending time (花時間) or money (花錢)."
+      }
+    },
+    {
+      "id": "accc_b1l12_cd_02",
+      "difficulty": "basico",
+      "oracion": "他今天有事不能去上課，所以請陳老師[ ___ ]他去。",
+      "palabra_faltante": "替",
+      "distractores": ["久", "累"],
+      "targetWords": ["替", "請"],
+      "explanation": {
+        "es": "La preposición 替 significa «por / en lugar de» otra persona (替他去).",
+        "en": "The preposition 替 means 'for / on behalf of / in place of' someone (替他去)."
+      }
+    },
+    {
+      "id": "accc_b1l12_cd_03",
+      "difficulty": "estandar",
+      "oracion": "我們下課[ ___ ]，常常去圖書館念書。",
+      "palabra_faltante": "以後",
+      "distractores": ["去年", "國家"],
+      "targetWords": ["以後", "念書"],
+      "explanation": {
+        "es": "En secuencia temporal, 以後 se coloca después del evento (下課以後 = después de clase).",
+        "en": "In temporal sequence, 以後 comes after the event (下課以後 = after class)."
+      }
+    },
+    {
+      "id": "accc_b1l12_cd_04",
+      "difficulty": "avanzado",
+      "oracion": "我最近覺得工作太[ ___ ]了，希望以後能多休息。",
+      "palabra_faltante": "累",
+      "distractores": ["先", "年"],
+      "targetWords": ["工作", "累", "希望", "以後"],
+      "explanation": {
+        "es": "El verbo de estado 累 (cansado) concuerda con 太…了 y el deseo de descansar más (多休息).",
+        "en": "The state verb 累 (tired) fits 太…了 and the wish to rest more (多休息)."
+      }
+    }
+  ],
+  "sentenceScramble": [
+    {
+      "id": "accc_b1l12_ss_01",
+      "difficulty": "basico",
+      "pista": { "es": "Fue en metro como vine a la escuela.", "en": "It was by MRT that I came to school." },
+      "fichas": ["來學校的", "坐捷運", "我是"],
+      "respuestas_validas": ["我是坐捷運來學校的"],
+      "targetGrammar": "是 + foco + actividad + 的",
+      "targetWords": ["是", "的"],
+      "explanation": {
+        "es": "是 va justo delante del elemento enfatizado (坐捷運) y 的 se coloca al final.",
+        "en": "是 goes directly before the focused element (坐捷運) and 的 goes at the end."
+      }
+    },
+    {
+      "id": "accc_b1l12_ss_02",
+      "difficulty": "estandar",
+      "pista": { "es": "Mi hermano menor planea viajar primero y luego buscar trabajo.", "en": "My younger brother plans to travel first and then look for a job." },
+      "fichas": ["再找工作", "弟弟打算", "先去旅行"],
+      "respuestas_validas": ["弟弟打算先去旅行再找工作"],
+      "targetGrammar": "先 + VP₁，再 + VP₂",
+      "targetWords": ["先", "再", "找", "工作"],
+      "explanation": {
+        "es": "先 introduce la primera actividad (去旅行) y 再 introduce la segunda (找工作).",
+        "en": "先 introduces the first activity (去旅行) and 再 introduces the second (找工作)."
+      }
+    },
+    {
+      "id": "accc_b1l12_ss_03",
+      "difficulty": "estandar",
+      "pista": { "es": "Después de regresar a mi país quiero trabajar en una empresa.", "en": "After returning to my country I want to work at a company." },
+      "fichas": ["去公司上班", "我想", "回國以後"],
+      "respuestas_validas": ["回國以後我想去公司上班"],
+      "targetGrammar": "[Evento A] + 以後，S + VP",
+      "targetWords": ["以後", "公司", "上班"],
+      "explanation": {
+        "es": "En mandarín 以後 siempre sigue al evento (回國以後), nunca lo precede.",
+        "en": "In Mandarin 以後 always follows the event (回國以後), never precedes it."
+      }
+    },
+    {
+      "id": "accc_b1l12_ss_04",
+      "difficulty": "avanzado",
+      "pista": { "es": "Como sus calificaciones son muy buenas, la escuela le dio una beca.", "en": "Because his grades are very good, the school gave him a scholarship." },
+      "fichas": ["所以學校", "獎學金", "因為他的成績很好", "給他"],
+      "respuestas_validas": ["因為他的成績很好所以學校給他獎學金"],
+      "targetGrammar": "因為…，所以… + doble objeto",
+      "targetWords": ["成績", "獎學金"],
+      "explanation": {
+        "es": "因為 introduce la causa (成績很好) y 所以 introduce el resultado con 給 + persona + objeto.",
+        "en": "因為 gives the cause (成績很好) and 所以 gives the result with 給 + person + object."
+      }
+    }
+  ],
+  "errorSpotting": [
+    {
+      "id": "accc_b1l12_es_01",
+      "difficulty": "basico",
+      "segmentos": ["他", "是", "來臺灣", "去年。"],
+      "indice_error": 3,
+      "correcciones": ["(mover 去年 antes de 來臺灣 y añadir 的 al final)", "明天", "工作", "再"],
+      "correccion_correcta": 0,
+      "oracion_corregida": "他是去年來臺灣的。",
+      "targetGrammar": "Orden S + 是 + [tiempo pasado] + V + 的",
+      "targetWords": ["去年", "是", "的"],
+      "explanation": {
+        "es": "En 是…的, el tiempo enfocado (去年) debe ir justo después de 是 y la oración termina con 的.",
+        "en": "In 是…的, the focused time (去年) must follow 是 directly and 的 must close the sentence."
+      }
+    },
+    {
+      "id": "accc_b1l12_es_02",
+      "difficulty": "estandar",
+      "segmentos": ["以後", "下課", "我們", "去吃晚飯。"],
+      "indice_error": 0,
+      "correcciones": ["之前", "(mover 以後 después de 下課)", "再", "替"],
+      "correccion_correcta": 1,
+      "oracion_corregida": "下課以後，我們去吃晚飯。",
+      "targetGrammar": "Orden [Evento] + 以後 (nunca *以後 + Evento)",
+      "targetWords": ["以後"],
+      "explanation": {
+        "es": "A diferencia del español, 以後 SIEMPRE va detrás del evento de referencia: 下課以後.",
+        "en": "Unlike English 'after class', 以後 ALWAYS follows the reference event: 下課以後."
+      }
+    },
+    {
+      "id": "accc_b1l12_es_03",
+      "difficulty": "avanzado",
+      "segmentos": ["我昨天晚上", "再", "寫功課", "先看電視。"],
+      "indice_error": 1,
+      "correcciones": ["替", "久", "(intercambiar 先 y 再)", "這樣"],
+      "correccion_correcta": 2,
+      "oracion_corregida": "我昨天晚上先寫功課，再看電視。",
+      "targetGrammar": "Secuencia 先 + VP₁，再 + VP₂",
+      "targetWords": ["先", "再"],
+      "explanation": {
+        "es": "En el patrón temporal, 先 siempre introduce la primera acción y 再 la segunda.",
+        "en": "In the temporal sequence pattern, 先 always precedes the first action and 再 the second."
+      }
+    }
+  ],
+  "dialogueComplete": [
+    {
+      "id": "accc_b1l12_dc_01",
+      "difficulty": "basico",
+      "turnos": [
+        { "hablante": "A", "texto": "游泳真的不難，你不要怕，來游吧！" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["我是去年來臺灣的。", "這個公司的學費太貴了。", "我們昨天先吃晚飯。", "好的，我試試看。"],
+      "respuesta_correcta": 3,
+      "targetWords": ["難", "試試看"],
+      "explanation": {
+        "es": "試試看 significa «intentarlo a ver qué pasa», respuesta natural cuando alguien te anima a probar algo.",
+        "en": "試試看 means 'give it a try', the natural reply when encouraged to try something."
+      }
+    },
+    {
+      "id": "accc_b1l12_dc_02",
+      "difficulty": "estandar",
+      "turnos": [
+        { "hablante": "A", "texto": "明天放假，我們去貓空逛逛，怎麼樣？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["好啊。那麼我們明天早上九點在捷運站見面。", "因為學費太貴，所以我不去了。", "那個國家的生意非常好。", "我昨天晚上先寫功課，再看電視。"],
+      "respuesta_correcta": 0,
+      "targetWords": ["那麼"],
+      "explanation": {
+        "es": "La partícula 那麼 (entonces, en ese caso) se usa al inicio de la respuesta para acordar los detalles.",
+        "en": "The particle 那麼 (then, in that case) introduces the follow-up plan based on what A said."
+      }
+    },
+    {
+      "id": "accc_b1l12_dc_03",
+      "difficulty": "avanzado",
+      "turnos": [
+        { "hablante": "A", "texto": "現在很多人在家上班，不需要去公司。" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["我覺得美國的學費太貴了。", "對，這樣的工作比以前多了。", "陳老闆說他下午會再來。", "明天有籃球比賽，我們得加油。"],
+      "respuesta_correcta": 1,
+      "targetWords": ["需要", "上班", "公司", "這樣", "工作"],
+      "explanation": {
+        "es": "Retoma el tema con 這樣的工作 (este tipo de trabajo) y compara con 以前.",
+        "en": "Follows up with 這樣的工作 (this kind of job) and compares with 以前."
+      }
+    }
+  ],
+  "readingVF": [
+    {
+      "id": "accc_b1l12_rvf_01",
+      "difficulty": "basico",
+      "titulo": "在臺灣的計畫",
+      "historia": "我去年九月到臺灣來念中文。因為網路上很多人說這個語言中心很不錯，所以我決定來這裡學一年。我每天早上先去語言中心念書，下午再去咖啡店做功課。我希望以後能拿到獎學金，在臺灣念大學。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l12_rvf_01_q1",
+          "afirmacion": "說話人是去年九月來臺灣的。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Dice 我去年九月到臺灣來念中文.",
+            "en": "It says 我去年九月到臺灣來念中文 (came last September)."
+          }
+        },
+        {
+          "id": "accc_b1l12_rvf_01_q2",
+          "afirmacion": "他每天先去咖啡店，再去語言中心。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Es al revés: 每天早上先去語言中心念書，下午再去咖啡店做功課.",
+            "en": "It is the opposite: language center first in the morning, cafe in the afternoon."
+          }
+        },
+        {
+          "id": "accc_b1l12_rvf_01_q3",
+          "afirmacion": "他希望以後在臺灣念大學。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Al final dice 我希望以後能拿到獎學金，在臺灣念大學.",
+            "en": "At the end it says he hopes to get a scholarship and attend university in Taiwan."
+          }
+        }
+      ],
+      "targetWords": ["計畫", "去年", "到", "念", "語言中心", "年", "先", "念書", "再", "希望", "以後", "獎學金", "大學"]
+    },
+    {
+      "id": "accc_b1l12_rvf_02",
+      "difficulty": "estandar",
+      "titulo": "做生意不容易",
+      "historia": "陳先生去年在網路上開始賣臺灣茶。很多人覺得這樣的生意很好做，可是他說其實不簡單，每天都得花很多時間回問題，非常累。不過，他希望再試試看半年，要是生意越來越好，他就要開一家真的茶店。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l12_rvf_02_q1",
+          "afirmacion": "陳先生覺得賣臺灣茶的生意很好做。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Él dice 其實不簡單 (en realidad no es sencillo) y que dedica mucho tiempo y es muy cansado.",
+            "en": "He says 其實不簡單 (it is actually not simple) and takes lots of time and energy."
+          }
+        },
+        {
+          "id": "accc_b1l12_rvf_02_q2",
+          "afirmacion": "陳先生每天得花很多時間工作。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Dice 每天都得花很多時間回問題，非常累.",
+            "en": "It states he has to spend lots of time replying to questions every day."
+          }
+        },
+        {
+          "id": "accc_b1l12_rvf_02_q3",
+          "afirmacion": "他打算再試試看半年。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Dice 他希望再試試看半年 (espera intentarlo medio año más).",
+            "en": "It says he hopes to try for another half year."
+          }
+        }
+      ],
+      "targetWords": ["去年", "這樣", "生意", "好", "做", "花", "時間", "累", "希望", "再", "試試看", "年"]
+    }
+  ],
+  "readingMcq": [
+    {
+      "id": "accc_b1l12_rm_01",
+      "difficulty": "basico",
+      "titulo": "找工作",
+      "historia": "王同學：你畢業以後打算做什麼？\n李同學：我想先去旅行一個月，再回國找工作。\n王同學：好工作好找嗎？\n李同學：不太好找，可是我的成績不錯，也會說中文，我想試試看。",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l12_rm_01_q1",
+          "pregunta": "李同學打算先做什麼？",
+          "opciones": ["去公司上班", "在臺灣念大學", "去旅行一個月", "開一家餐廳"],
+          "respuesta_correcta": 2,
+          "explanation": {
+            "es": "Dice 我想先去旅行一個月，再回國找工作 (primero viajar un mes).",
+            "en": "He says 我想先去旅行一個月 (go traveling for a month first)."
+          }
+        },
+        {
+          "id": "accc_b1l12_rm_01_q2",
+          "pregunta": "李同學覺得好工作好不好找？",
+          "opciones": ["非常好找", "不太好找", "不知道", "非常容易"],
+          "respuesta_correcta": 1,
+          "explanation": {
+            "es": "Responde 不太好找 (no es muy fácil de encontrar).",
+            "en": "He replies 不太好找 (not very easy to find)."
+          }
+        }
+      ],
+      "targetWords": ["以後", "先", "再", "找", "工作", "好", "成績", "試試看"]
+    },
+    {
+      "id": "accc_b1l12_rm_02",
+      "difficulty": "avanzado",
+      "titulo": "日本菜與中文歌",
+      "historia": "我們公司有很多外國人。今天中午我們一起去吃日本菜，大家都說日本菜好吃也好看。吃飯的時候，我們聊到學中文的事。一位美國同事說，中文很難學，中國字也很難寫，可是他昨天聽到一首中文歌，覺得很好聽也很好唱，所以他想加油繼續學中文！",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l12_rm_02_q1",
+          "pregunta": "他們覺得日本菜怎麼樣？",
+          "opciones": ["難吃也不好看", "太貴了", "不好吃", "好吃也好看"],
+          "respuesta_correcta": 3,
+          "explanation": {
+            "es": "Dice 大家都說日本菜好吃也好看 (deliciosa y bonita a la vista).",
+            "en": "Everyone says Japanese food is delicious and looks good (好吃也好看)."
+          }
+        },
+        {
+          "id": "accc_b1l12_rm_02_q2",
+          "pregunta": "美國同事為什麼想加油繼續學中文？",
+          "opciones": ["因為他覺得一首中文歌很好聽也很好唱", "因為中國字很好寫", "因為中文非常容易", "因為公司要他搬家"],
+          "respuesta_correcta": 0,
+          "explanation": {
+            "es": "Escuchó una canción china que le pareció 好聽也很好唱 (agradable de escuchar y fácil de cantar).",
+            "en": "He heard a Chinese song that was pleasant to listen to and easy to sing."
+          }
+        }
+      ],
+      "targetWords": ["公司", "難", "好", "加油"]
+    }
+  ],
+  "writingPrompts": [
+    {
+      "id": "accc_b1l12_wr_01",
+      "kind": "situational",
+      "difficulty": "basico",
+      "escenario": {
+        "es": "Explica el orden de dos cosas que harás hoy o mañana usando 先 y 再.",
+        "en": "Explain the order of two things you will do today or tomorrow using 先 and 再."
+      },
+      "pregunta": "你下課以後打算做什麼？",
+      "palabras_obligatorias": ["先", "再"],
+      "estructura_objetivo": "我下課以後先 + VP₁，再 + VP₂。",
+      "respuestas_modelo": [
+        "我下課以後想先去圖書館念書，再回家吃晚飯。",
+        "我打算先學一年的中文，再找工作。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Usa 先 antes de la primera acción y 再 antes de la segunda?",
+          "¿Ambos adverbios preceden correctamente a su frase verbal?",
+          "¿Incluye vocabulario de la lección 12?"
+        ],
+        "en": [
+          "Uses 先 before the first action and 再 before the second?",
+          "Places both adverbs properly before their verb phrases?",
+          "Includes Lesson 12 vocabulary?"
+        ]
+      },
+      "targetWords": ["以後", "先", "念書", "再", "年", "找", "工作"]
+    },
+    {
+      "id": "accc_b1l12_wr_02",
+      "kind": "required_word",
+      "difficulty": "estandar",
+      "escenario": {
+        "es": "Enfatiza cuándo, dónde o cómo ocurrió un evento pasado usando 是 y 的.",
+        "en": "Highlight when, where, or how a past event happened using 是 and 的."
+      },
+      "pregunta": "請用「是」和「的」寫一個強調過去細節的句子。",
+      "palabras_obligatorias": ["是", "的"],
+      "estructura_objetivo": "S + 是 + [Tiempo / Lugar / Modo] + VP + 的。",
+      "respuestas_modelo": [
+        "他是昨天晚上到臺灣的。",
+        "我是坐捷運來語言中心的。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Coloca 是 directamente delante del elemento enfatizado (tiempo, lugar o modo)?",
+          "¿Cierra la oración con 的?",
+          "¿Describe un evento ya pasado?"
+        ],
+        "en": [
+          "Places 是 directly before the focused element (time, place, or manner)?",
+          "Closes the sentence with 的?",
+          "Describes a past event?"
+        ]
+      },
+      "targetWords": ["是", "的", "到", "語言中心"]
+    },
+    {
+      "id": "accc_b1l12_wr_03",
+      "kind": "situational",
+      "difficulty": "avanzado",
+      "escenario": {
+        "es": "Habla de tus planes futuros o de lo que harás después de terminar tus estudios usando 以後.",
+        "en": "Talk about your future plans or what you will do after finishing your studies using 以後."
+      },
+      "pregunta": "學中文以後，你希望做什麼工作？",
+      "palabras_obligatorias": ["以後", "希望"],
+      "estructura_objetivo": "[Evento A] + 以後，我希望…",
+      "respuestas_modelo": [
+        "念大學以後，我希望在一個有很多機會說中文的公司上班。",
+        "回國以後，我希望先休息一下，再找一個好工作。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Coloca 以後 después del evento de referencia (no antes)?",
+          "¿Usa correctamente 希望 para expresar planes o deseos?",
+          "¿Integra vocabulario de la lección 12 con fluidez?"
+        ],
+        "en": [
+          "Places 以後 after the reference event (not before)?",
+          "Uses 希望 properly to express plans or wishes?",
+          "Integrates Lesson 12 vocabulary smoothly?"
+        ]
+      },
+      "targetWords": ["以後", "希望", "大學", "公司", "上班", "先", "再", "找", "工作"]
+    }
+  ]
+}

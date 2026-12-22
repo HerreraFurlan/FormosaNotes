@@ -7,6 +7,10 @@
     "到": "Hasta / A",
     "對": "Hacia / Para",
     "幫": "Ayudar / Para",
+    "替": "Por / En lugar de",
+    "把": "(Disposición de objeto)",
+    "被": "(Voz pasiva)",
+    "比": "Comparado con",
     "不": "No",
     "沒": "No (pasado/tener)",
     "很": "Muy",
@@ -14,12 +18,19 @@
     "都": "Todos / Ambos",
     "常": "A menudo",
     "再": "De nuevo",
+    "先": "Primero",
+    "才": "Recién / Solo entonces",
+    "就": "Enseguida / Ya",
+    "已經": "Ya",
+    "正在": "Estar (haciendo)",
+    "一直": "Siempre / Recto",
     "真": "Realmente",
     "最": "El más",
     "太": "Demasiado",
     "的": "(Posesivo / Modificador)",
     "得": "(Complemento de grado)",
     "了": "(Aspecto completado)",
+    "著": "(Estado continuo)",
     "過": "(Experiencia pasada)",
     "嗎": "(Pregunta Sí/No)",
     "呢": "(¿Y...?)",
@@ -182,6 +193,10 @@
       "title": "Orden con «比較»: se dice «比較{neg}», no «*{neg}比較»",
       "message": "Al negar con el adverbio comparativo «比較», éste siempre precede a la negación: «比較{neg}...», nunca «*{neg}比較».",
       "fixLabel": "🔄 Invertir a «比較{neg}»"
+    },
+    "baIncomplete": {
+      "title": "Estructura «把» incompleta",
+      "message": "En TOCFL Band A, «把» sigue el orden [S + 把 + Objeto + Verbo + Complemento/結果] (por ej. 把書放在書桌上)."
     }
   },
   "ghosts": {

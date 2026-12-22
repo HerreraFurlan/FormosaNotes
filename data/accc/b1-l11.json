@@ -1,0 +1,549 @@
+{
+  "bankId": "accc-b1-l11",
+  "book": 1,
+  "lesson": 11,
+  "listeningMcq": [
+    {
+      "id": "accc_b1l11_lm_01",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "你租的那間套房離學校遠嗎？" },
+        { "hablante": "F", "genero": "female", "texto": "非常近，走路五分鐘就到了！" }
+      ],
+      "pregunta": "她的套房離學校遠不遠？",
+      "opciones": ["很近，走路五分鐘就到", "很遠，得坐捷運", "在公園左邊", "不知道"],
+      "respuesta_correcta": 0,
+      "targetWords": ["租", "間", "套房", "走路", "分鐘", "就", "到"],
+      "explanation": {
+        "es": "Usa 就 para indicar que llega en menos tiempo de lo esperado: 走路五分鐘就到了 (en apenas cinco minutos a pie).",
+        "en": "Uses 就 to show it takes less time than expected: 走路五分鐘就到了 (arrives in just five minutes on foot)."
+      }
+    },
+    {
+      "id": "accc_b1l11_lm_02",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "喂，請問是房東陳先生嗎？我房間的熱水器壞了。" },
+        { "hablante": "M", "genero": "male", "texto": "不好意思，我明天上午會請人去看看。" }
+      ],
+      "pregunta": "這位小姐為什麼打電話給房東？",
+      "opciones": ["她想付房租。", "她房間的熱水器壞了。", "她想裝有線電視。", "她找不到浴室。"],
+      "respuesta_correcta": 1,
+      "targetWords": ["喂", "房東", "房間", "熱水器", "不好意思", "會"],
+      "explanation": {
+        "es": "Ella llama por teléfono (喂) y le avisa al propietario que el calentador de agua no funciona: 我房間的熱水器壞了.",
+        "en": "She answers/calls (喂) and tells the landlord her water heater is broken: 我房間的熱水器壞了."
+      }
+    },
+    {
+      "id": "accc_b1l11_lm_03",
+      "difficulty": "estandar",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "不好意思，這個月的房租我還沒付給你。" },
+        { "hablante": "F", "genero": "female", "texto": "沒關係，那你明天晚上再給我吧。" }
+      ],
+      "pregunta": "這位先生什麼時候會付房租？",
+      "opciones": ["已經付了", "今天早上", "明天晚上", "下個月"],
+      "respuesta_correcta": 2,
+      "targetWords": ["不好意思", "房租", "付", "給", "沒關係", "那", "再"],
+      "explanation": {
+        "es": "La propietaria responde 沒關係，那你明天晚上再給我吧 (no importa, entonces dámelo mañana por la noche).",
+        "en": "The landlord replies 沒關係，那你明天晚上再給我吧 (no problem, then give it to me tomorrow evening)."
+      }
+    },
+    {
+      "id": "accc_b1l11_lm_04",
+      "difficulty": "avanzado",
+      "tipo": "enunciado",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "我新租的房子有客廳、廚房和兩間浴室，不過沒有有線電視。房東說星期五會來幫我裝。房子右邊還有一家超市，買東西很方便。" }
+      ],
+      "pregunta": "關於他新租的房子，哪個是對的？",
+      "opciones": ["沒有廚房", "已經有有線電視了", "超市在房子左邊", "星期五房東會來裝有線電視"],
+      "respuesta_correcta": 3,
+      "targetWords": ["租", "客廳", "廚房", "間", "浴室", "不過", "有線電視", "房東", "會", "來", "裝", "右邊", "超市"],
+      "explanation": {
+        "es": "El texto dice 房東說星期五會來幫我裝 (el propietario vendrá el viernes a instalar la TV por cable). El supermercado está a la derecha (右邊), no a la izquierda.",
+        "en": "He says 房東說星期五會來幫我裝 (the landlord will come Friday to install cable TV). The supermarket is on the right (右邊), not the left."
+      }
+    }
+  ],
+  "listeningDictation": [
+    {
+      "id": "accc_b1l11_ld_01",
+      "difficulty": "basico",
+      "texto": "走路五分鐘就到了。",
+      "pinyin": "zǒulù wǔ fēnzhōng jiù dào le",
+      "aceptables_hanzi": ["走路五分鐘就到了", "走路五分鐘就到了。"],
+      "pista": { "es": "Patrón 就 antes de lo esperado + llegar", "en": "Sooner-than-expected 就 + arrive" },
+      "targetWords": ["走路", "分鐘", "就", "到"],
+      "explanation": {
+        "es": "就 delante de 到 enfatiza que el trayecto dura apenas cinco minutos.",
+        "en": "就 before 到 emphasizes that arriving takes merely five minutes."
+      }
+    },
+    {
+      "id": "accc_b1l11_ld_02",
+      "difficulty": "estandar",
+      "texto": "浴室在廚房的左邊。",
+      "pinyin": "yùshì zài chúfáng de zuǒbiān",
+      "aceptables_hanzi": ["浴室在廚房的左邊", "浴室在廚房的左邊。"],
+      "pista": { "es": "Ubicación relativa con 在 + N + 的 + 左邊", "en": "Relative location with 在 + N + 的 + 左邊" },
+      "targetWords": ["浴室", "廚房", "左邊"],
+      "explanation": {
+        "es": "Los sustantivos de ubicación como 左邊 se colocan después del punto de referencia con 的.",
+        "en": "Location nouns like 左邊 follow the reference landmark with 的."
+      }
+    },
+    {
+      "id": "accc_b1l11_ld_03",
+      "difficulty": "estandar",
+      "texto": "房東明天會來裝熱水器。",
+      "pinyin": "fángdōng míngtiān huì lái zhuāng rèshuǐqì",
+      "aceptables_hanzi": ["房東明天會來裝熱水器", "房東明天會來裝熱水器。"],
+      "pista": { "es": "會₂ de probabilidad futura + 來 + VP", "en": "Likelihood 會₂ + 來 + VP" },
+      "targetWords": ["房東", "會", "來", "裝", "熱水器"],
+      "explanation": {
+        "es": "會₂ expresa probabilidad futura y antecede a 來 + VP (venir a instalar el calentador).",
+        "en": "會₂ expresses future likelihood and precedes 來 + VP (come to install the water heater)."
+      }
+    },
+    {
+      "id": "accc_b1l11_ld_04",
+      "difficulty": "avanzado",
+      "texto": "我已經打電話給房東了，他說收到房租了。",
+      "pinyin": "wǒ yǐjīng dǎ diànhuà gěi fángdōng le tā shuō shōudào fángzū le",
+      "aceptables_hanzi": ["我已經打電話給房東了他說收到房租了", "我已經打電話給房東了，他說收到房租了。"],
+      "pista": { "es": "已經…了 + 打電話給 + recibir alquiler", "en": "已經…了 + call someone + receive rent" },
+      "targetWords": ["已經", "打電話", "給", "房東", "收到", "房租"],
+      "explanation": {
+        "es": "Combina 已經…了, el destinatario tras el verbo separable (打電話給房東) y el resultado 收到.",
+        "en": "Combines 已經…了, recipient after separable verb (打電話給房東), and resultative 收到."
+      }
+    }
+  ],
+  "clozeDrag": [
+    {
+      "id": "accc_b1l11_cd_01",
+      "difficulty": "basico",
+      "oracion": "這棟大樓的右邊[ ___ ]一家很大的超市。",
+      "palabra_faltante": "有",
+      "distractores": ["空", "付"],
+      "targetWords": ["右邊", "有", "超市"],
+      "explanation": {
+        "es": "El verbo existencial 有 introduce un sujeto indefinido (一家很大的超市).",
+        "en": "The existential verb 有 introduces an indefinite subject (一家很大的超市)."
+      }
+    },
+    {
+      "id": "accc_b1l11_cd_02",
+      "difficulty": "basico",
+      "oracion": "我明天上午沒事，我想[ ___ ]學校看書。",
+      "palabra_faltante": "來",
+      "distractores": ["間", "喂"],
+      "targetWords": ["來", "想"],
+      "explanation": {
+        "es": "El patrón 來 + VP expresa venir a hacer algo (來學校看書).",
+        "en": "The pattern 來 + VP expresses coming to do something (來學校看書)."
+      }
+    },
+    {
+      "id": "accc_b1l11_cd_03",
+      "difficulty": "estandar",
+      "oracion": "我昨天晚上打電話[ ___ ]房東，問他房租的問題。",
+      "palabra_faltante": "給",
+      "distractores": ["不過", "好像"],
+      "targetWords": ["打電話", "給", "房東", "房租", "問題"],
+      "explanation": {
+        "es": "La preposición 給 introduce al destinatario de la llamada (打電話給房東).",
+        "en": "The preposition 給 introduces the recipient of the phone call (打電話給房東)."
+      }
+    },
+    {
+      "id": "accc_b1l11_cd_04",
+      "difficulty": "avanzado",
+      "oracion": "這間套房很乾淨，[ ___ ]房租有一點貴。",
+      "palabra_faltante": "不過",
+      "distractores": ["已經", "收到"],
+      "targetWords": ["間", "套房", "不過", "房租"],
+      "explanation": {
+        "es": "不過 (sin embargo / pero) contrasta suavemente un aspecto positivo con el alquiler caro.",
+        "en": "不過 (however / but) gently contrasts a positive feature with the high rent."
+      }
+    }
+  ],
+  "sentenceScramble": [
+    {
+      "id": "accc_b1l11_ss_01",
+      "difficulty": "basico",
+      "pista": { "es": "Hay una persona esperando afuera.", "en": "Someone is waiting outside." },
+      "fichas": ["等", "有一個人", "在外面"],
+      "respuestas_validas": ["有一個人在外面等"],
+      "targetGrammar": "有 + sujeto indefinido + VP",
+      "targetWords": ["有", "等"],
+      "explanation": {
+        "es": "En chino un sujeto indefinido (一個人) no abre solo la oración; debe ir precedido de 有.",
+        "en": "In Mandarin an indefinite subject (一個人) cannot open a sentence alone; it needs 有."
+      }
+    },
+    {
+      "id": "accc_b1l11_ss_02",
+      "difficulty": "estandar",
+      "pista": { "es": "Mañana no vendré a ayudarte a instalar el calentador.", "en": "I won't come help you install the water heater tomorrow." },
+      "fichas": ["不來", "我明天", "裝熱水器", "幫你"],
+      "respuestas_validas": ["我明天不來幫你裝熱水器"],
+      "targetGrammar": "不 + 來 + VP",
+      "targetWords": ["來", "裝", "熱水器"],
+      "explanation": {
+        "es": "La negación 不 se coloca siempre delante del primer verbo 來 (不來幫你裝熱水器).",
+        "en": "Negation 不 always precedes the first verb 來 (不來幫你裝熱水器)."
+      }
+    },
+    {
+      "id": "accc_b1l11_ss_03",
+      "difficulty": "estandar",
+      "pista": { "es": "Ya me acostumbré a la casa que alquilé.", "en": "I have already gotten used to the house I rented." },
+      "fichas": ["租的房子了", "我已經", "習慣"],
+      "respuestas_validas": ["我已經習慣租的房子了"],
+      "targetGrammar": "已經 + Vs + O + 了",
+      "targetWords": ["已經", "習慣", "租"],
+      "explanation": {
+        "es": "El adverbio 已經 va antes del verbo de estado 習慣 y 了 cierra la oración.",
+        "en": "The adverb 已經 precedes the state verb 習慣, and 了 closes the sentence."
+      }
+    },
+    {
+      "id": "accc_b1l11_ss_04",
+      "difficulty": "avanzado",
+      "pista": { "es": "El cuarto está vacío; parece que no vive nadie aquí.", "en": "The room is empty; it seems nobody lives here." },
+      "fichas": ["沒有人住", "房間空空的", "好像"],
+      "respuestas_validas": ["房間空空的好像沒有人住"],
+      "targetGrammar": "好像 + 沒有 + sujeto indefinido + VP",
+      "targetWords": ["房間", "空", "好像", "沒有"],
+      "explanation": {
+        "es": "好像 suaviza la suposición y 沒有 niega el sujeto existencial indefinido 人.",
+        "en": "好像 softens the guess and 沒有 negates the existential indefinite subject 人."
+      }
+    }
+  ],
+  "errorSpotting": [
+    {
+      "id": "accc_b1l11_es_01",
+      "difficulty": "basico",
+      "segmentos": ["這間", "房間", "不有人", "住。"],
+      "indice_error": 2,
+      "correcciones": ["沒有人", "有人不", "人沒有", "不人有"],
+      "correccion_correcta": 0,
+      "oracion_corregida": "這間房間沒有人住。",
+      "targetGrammar": "Negación existencial 沒有 + N (nunca 不有)",
+      "targetWords": ["間", "房間", "有"],
+      "explanation": {
+        "es": "El verbo existencial 有 se niega SIEMPRE con 沒 (沒有人住), nunca con 不 (*不有人).",
+        "en": "Existential 有 is ALWAYS negated with 沒 (沒有人住), never with 不 (*不有人)."
+      }
+    },
+    {
+      "id": "accc_b1l11_es_02",
+      "difficulty": "estandar",
+      "segmentos": ["他", "來", "不", "幫我裝有線電視。"],
+      "indice_error": 2,
+      "correcciones": ["沒", "(mover 不 antes de 來)", "很", "再"],
+      "correccion_correcta": 1,
+      "oracion_corregida": "他不來幫我裝有線電視。",
+      "targetGrammar": "Negación antes de 來 en 來 + VP",
+      "targetWords": ["來", "裝", "有線電視"],
+      "explanation": {
+        "es": "En la estructura 來 + VP, la negación 不 debe ir antes de 來 (不來幫我裝…).",
+        "en": "In the 來 + VP construction, 不 must be placed before 來 (不來幫我裝…)."
+      }
+    },
+    {
+      "id": "accc_b1l11_es_03",
+      "difficulty": "avanzado",
+      "segmentos": ["這家超市", "很近，", "走路五分鐘", "到了就。"],
+      "indice_error": 3,
+      "correcciones": ["到就了", "就到", "就到了", "了就到"],
+      "correccion_correcta": 2,
+      "oracion_corregida": "這家超市很近，走路五分鐘就到了。",
+      "targetGrammar": "Posición del adverbio 就 antes del verbo",
+      "targetWords": ["超市", "走路", "分鐘", "就", "到"],
+      "explanation": {
+        "es": "就 es un adverbio y debe ir siempre antes del predicado verbal: 就到了.",
+        "en": "就 is an adverb and must always precede the verb predicate: 就到了."
+      }
+    }
+  ],
+  "dialogueComplete": [
+    {
+      "id": "accc_b1l11_dc_01",
+      "difficulty": "basico",
+      "turnos": [
+        { "hablante": "A", "texto": "不好意思，我晚到了五分鐘！" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["這間套房很貴。", "廚房在浴室左邊。", "我的熱水器壞了。", "沒關係，我也剛到。"],
+      "respuesta_correcta": 3,
+      "targetWords": ["不好意思", "到", "分鐘", "沒關係"],
+      "explanation": {
+        "es": "La respuesta estándar ante una disculpa como 不好意思 es 沒關係 (no hay problema).",
+        "en": "The standard polite reply to 不好意思 is 沒關係 (no problem)."
+      }
+    },
+    {
+      "id": "accc_b1l11_dc_02",
+      "difficulty": "estandar",
+      "turnos": [
+        { "hablante": "A", "texto": "明天早上我們幾點去學校？我現在有空。" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["那我們今天下午先去看套房吧。", "我已經付房租了。", "走路五分鐘就到了。", "房間的客廳空空的。"],
+      "respuesta_correcta": 0,
+      "targetWords": ["空", "那", "套房"],
+      "explanation": {
+        "es": "La conjunción discursiva 那 (entonces, en ese caso) propone un plan según lo recién dicho (現在有空).",
+        "en": "The discourse conjunction 那 (then, in that case) suggests a plan based on 現在有空."
+      }
+    },
+    {
+      "id": "accc_b1l11_dc_03",
+      "difficulty": "avanzado",
+      "turnos": [
+        { "hablante": "A", "texto": "我明天沒有空回去拿東西。" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["我會打籃球，也會踢足球。", "沒關係，你星期六會來嗎？", "這間廚房已經很乾淨了。", "他昨天收到我的房租了。"],
+      "respuesta_correcta": 1,
+      "targetWords": ["空", "回去", "沒關係", "會", "來"],
+      "explanation": {
+        "es": "Combina 沒關係 y 會₂ (posibilidad futura) para preguntar si podrá venir el sábado.",
+        "en": "Combines 沒關係 and likelihood 會₂ to ask whether the speaker will come on Saturday."
+      }
+    }
+  ],
+  "readingVF": [
+    {
+      "id": "accc_b1l11_rvf_01",
+      "difficulty": "basico",
+      "titulo": "新租的套房",
+      "historia": "我上個月租了一間套房，走路十分鐘就到學校了。套房裡面有浴室，右邊還有一家很大的超市。不過，房租有一點貴，而且沒有有線電視。房東說星期三會來幫我裝。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l11_rvf_01_q1",
+          "afirmacion": "走路到學校需要一個鐘頭。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "El texto dice 走路十分鐘就到學校了 (apenas diez minutos a pie).",
+            "en": "The text says 走路十分鐘就到學校了 (just ten minutes on foot)."
+          }
+        },
+        {
+          "id": "accc_b1l11_rvf_01_q2",
+          "afirmacion": "套房右邊有一家超市。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Dice 右邊還有一家很大的超市 (a la derecha hay un supermercado grande).",
+            "en": "It says 右邊還有一家很大的超市 (there is a big supermarket on the right)."
+          }
+        },
+        {
+          "id": "accc_b1l11_rvf_01_q3",
+          "afirmacion": "房東星期三會來裝有線電視。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Al final dice 房東說星期三會來幫我裝.",
+            "en": "The last sentence says the landlord will come Wednesday to install it."
+          }
+        }
+      ],
+      "targetWords": ["租", "間", "套房", "走路", "分鐘", "就", "到", "浴室", "右邊", "超市", "不過", "房租", "有線電視", "房東", "會", "來", "裝"]
+    },
+    {
+      "id": "accc_b1l11_rvf_02",
+      "difficulty": "estandar",
+      "titulo": "一通電話",
+      "historia": "今天早上我打電話給房東，問他是不是已經收到這個月的房租了。房東說收到了，還問我習慣新房子了嗎。我說已經習慣了，客廳和廚房都很乾淨，不過熱水器好像有一點問題。他說明天會來看看。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l11_rvf_02_q1",
+          "afirmacion": "房東還沒收到這個月的房租。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Dice 房東說收到了 (el propietario confirmó que ya lo recibió).",
+            "en": "The text says 房東說收到了 (the landlord confirmed receiving it)."
+          }
+        },
+        {
+          "id": "accc_b1l11_rvf_02_q2",
+          "afirmacion": "說話人已經習慣新房子了。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Dice 我說已經習慣了 (ya se acostumbró a la nueva casa).",
+            "en": "It states 我說已經習慣了 (already used to the new house)."
+          }
+        },
+        {
+          "id": "accc_b1l11_rvf_02_q3",
+          "afirmacion": "熱水器好像有問題。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Dice 不過熱水器好像有一點問題.",
+            "en": "It says 不過熱水器好像有一點問題."
+          }
+        }
+      ],
+      "targetWords": ["打電話", "給", "房東", "已經", "收到", "房租", "習慣", "客廳", "廚房", "不過", "熱水器", "好像", "問題", "會", "來"]
+    }
+  ],
+  "readingMcq": [
+    {
+      "id": "accc_b1l11_rm_01",
+      "difficulty": "basico",
+      "titulo": "看房子",
+      "historia": "王小姐：陳先生，請問這間空房子可以看一下嗎？\n房東：當然可以。客廳在左邊，廚房在右邊，浴室在廚房旁邊。\n王小姐：這裡離超市近嗎？\n房東：非常近，走路三分鐘就到了。",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l11_rm_01_q1",
+          "pregunta": "客廳在哪裡？",
+          "opciones": ["廚房旁邊", "超市右邊", "左邊", "樓下"],
+          "respuesta_correcta": 2,
+          "explanation": {
+            "es": "El propietario explica 客廳在左邊 (la sala está a la izquierda).",
+            "en": "The landlord explains 客廳在左邊 (the living room is on the left)."
+          }
+        },
+        {
+          "id": "accc_b1l11_rm_01_q2",
+          "pregunta": "從房子走路到超市要多久？",
+          "opciones": ["半個鐘頭", "三分鐘", "十五分鐘", "一個小時"],
+          "respuesta_correcta": 1,
+          "explanation": {
+            "es": "Dice 走路三分鐘就到了 (se llega en tres minutos a pie).",
+            "en": "It says 走路三分鐘就到了 (takes three minutes on foot)."
+          }
+        }
+      ],
+      "targetWords": ["間", "空", "客廳", "左邊", "廚房", "右邊", "浴室", "超市", "走路", "分鐘", "就", "到"]
+    },
+    {
+      "id": "accc_b1l11_rm_02",
+      "difficulty": "avanzado",
+      "titulo": "今晚誰會來？",
+      "historia": "今天下午有一個學生打電話給我，說他晚上會來還書。可是我剛剛想想，我今天晚上得回去幫媽媽做飯，沒有空在家等他。所以我再給他打電話，說不好意思，我們明天下午再見面吧。他說沒關係。",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l11_rm_02_q1",
+          "pregunta": "說話人今天晚上為什麼不能等學生？",
+          "opciones": ["他要去超市買菜", "他要去裝有線電視", "他的手機壞了", "他得回去幫媽媽做飯"],
+          "respuesta_correcta": 3,
+          "explanation": {
+            "es": "Dice 我今天晚上得回去幫媽媽做飯，沒有空在家等他.",
+            "en": "It states he must go back to help his mom cook dinner tonight."
+          }
+        },
+        {
+          "id": "accc_b1l11_rm_02_q2",
+          "pregunta": "他們打算什麼時候再見面？",
+          "opciones": ["明天下午", "今天晚上", "星期五上午", "下個月"],
+          "respuesta_correcta": 0,
+          "explanation": {
+            "es": "Propone 我們明天下午再見面吧 (nos volvemos a ver mañana por la tarde).",
+            "en": "He proposes 我們明天下午再見面吧 (meet again tomorrow afternoon)."
+          }
+        }
+      ],
+      "targetWords": ["有", "打電話", "給", "會", "來", "想", "回去", "空", "等", "再", "不好意思", "沒關係"]
+    }
+  ],
+  "writingPrompts": [
+    {
+      "id": "accc_b1l11_wr_01",
+      "kind": "situational",
+      "difficulty": "basico",
+      "escenario": {
+        "es": "Dile a un amigo qué tan cerca está tu casa o cuarto de la escuela usando 就 y 到.",
+        "en": "Tell a friend how close your home or room is to school using 就 and 到."
+      },
+      "pregunta": "你住的地方離學校近嗎？走路多久到？",
+      "palabras_obligatorias": ["就", "到"],
+      "estructura_objetivo": "走路 + 時間 + 就到了。",
+      "respuestas_modelo": [
+        "我的套房離學校很近，走路五分鐘就到了。",
+        "我家在超市旁邊，走路十分鐘就到學校了。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Coloca 就 antes del verbo 到 para enfatizar que tarda poco?",
+          "¿Indica una duración o tiempo razonable?",
+          "¿La oración es clara y natural?"
+        ],
+        "en": [
+          "Places 就 before 到 to emphasize shortness of time?",
+          "Includes a reasonable duration or time expression?",
+          "Clear and natural sentence?"
+        ]
+      },
+      "targetWords": ["套房", "走路", "分鐘", "就", "到"]
+    },
+    {
+      "id": "accc_b1l11_wr_02",
+      "kind": "required_word",
+      "difficulty": "estandar",
+      "escenario": {
+        "es": "Explica un problema en tu cuarto y menciona que le llamaste al propietario usando 打電話 y 給.",
+        "en": "Explain an issue in your room and mention calling the landlord using 打電話 and 給."
+      },
+      "pregunta": "請用「打電話」和「給」寫一個句子。",
+      "palabras_obligatorias": ["打電話", "給"],
+      "estructura_objetivo": "S + 打電話給 + 人 / S + 給 + 人 + 打電話",
+      "respuestas_modelo": [
+        "因為房間的熱水器壞了，所以我打電話給房東。",
+        "我已經給房東打電話了，他說他明天會來裝有線電視。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Usa correctamente el destinatario con 給 (打電話給… o 給…打電話)?",
+          "¿Incluye vocabulario de vivienda de la lección 11?",
+          "¿Mantiene orden SVO natural?"
+        ],
+        "en": [
+          "Places recipient properly with 給 (打電話給… or 給…打電話)?",
+          "Uses Lesson 11 housing vocabulary?",
+          "Maintains natural Mandarin word order?"
+        ]
+      },
+      "targetWords": ["打電話", "給", "房東", "熱水器", "有線電視"]
+    },
+    {
+      "id": "accc_b1l11_wr_03",
+      "kind": "situational",
+      "difficulty": "avanzado",
+      "escenario": {
+        "es": "Describe quién vive (o no vive) en un cuarto o edificio usando 有 o 沒有 como sujeto existencial indefinido.",
+        "en": "Describe whether someone lives in a room or building using existential 有 or 沒有."
+      },
+      "pregunta": "這間空套房有人住嗎？",
+      "palabras_obligatorias": ["沒有", "套房"],
+      "estructura_objetivo": "這間套房沒有人住。 / 有人來租…",
+      "respuestas_modelo": [
+        "這間套房空空的，好像沒有人住。",
+        "這間套房目前沒有人住，不過房東說星期五有人會來看看。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Usa 沒有 (nunca 不有) para negar el sujeto existencial indefinido?",
+          "¿Mantiene correctamente el clasificador 間 si lo utiliza?",
+          "¿Muestra coherencia y vocabulario de la lección 11?"
+        ],
+        "en": [
+          "Uses 沒有 (never 不有) to negate the indefinite existential subject?",
+          "Uses the measure word 間 accurately if included?",
+          "Shows coherence and Lesson 11 vocabulary?"
+        ]
+      },
+      "targetWords": ["間", "套房", "空", "好像", "沒有", "房東"]
+    }
+  ]
+}

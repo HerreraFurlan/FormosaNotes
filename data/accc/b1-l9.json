@@ -1,0 +1,549 @@
+{
+  "bankId": "accc-b1-l9",
+  "book": 1,
+  "lesson": 9,
+  "listeningMcq": [
+    {
+      "id": "accc_b1l9_lm_01",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "你放假的時候打算去哪裡旅行？" },
+        { "hablante": "F", "genero": "female", "texto": "我打算去臺東玩一個星期，看看海。" }
+      ],
+      "pregunta": "她打算在臺東玩多久？",
+      "opciones": ["一天", "一個星期", "一個月", "三個鐘頭"],
+      "respuesta_correcta": 1,
+      "targetWords": ["放假", "打算", "旅行", "臺東", "星期"],
+      "explanation": {
+        "es": "Ella dice 我打算去臺東玩一個星期 (planeo ir a Taitung una semana).",
+        "en": "She says she plans to travel to Taitung for one week (一個星期)."
+      }
+    },
+    {
+      "id": "accc_b1l9_lm_02",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "明天要是你有空，我們就去逛夜市吧！" },
+        { "hablante": "M", "genero": "male", "texto": "好啊！聽說那個夜市的小吃特別好吃。" }
+      ],
+      "pregunta": "他們打算去哪裡？",
+      "opciones": ["逛夜市", "去銀行", "參觀故宮", "看電影"],
+      "respuesta_correcta": 0,
+      "targetWords": ["要是", "就", "逛", "夜市", "特別"],
+      "explanation": {
+        "es": "Proponen 去逛夜市 (ir a pasear por el mercado nocturno).",
+        "en": "They plan to visit a night market (逛夜市)."
+      }
+    },
+    {
+      "id": "accc_b1l9_lm_03",
+      "difficulty": "estandar",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "下個星期你回國嗎？" },
+        { "hablante": "F", "genero": "female", "texto": "還沒決定。要是我不回國，我就去貓空的茶館喝烏龍茶。" }
+      ],
+      "pregunta": "她要是不回國，想去哪裡？",
+      "opciones": ["去學校上課", "去游泳池", "去貓空的茶館", "去臺南"],
+      "respuesta_correcta": 2,
+      "targetWords": ["下個星期", "回國", "決定", "要是", "就", "貓空", "茶館"],
+      "explanation": {
+        "es": "Usa 要是…就…: 要是我不回國，我就去貓空的茶館喝烏龍茶。",
+        "en": "Uses 要是…就…: if she does not return home, she will go to a teahouse in Maokong."
+      }
+    },
+    {
+      "id": "accc_b1l9_lm_04",
+      "difficulty": "avanzado",
+      "tipo": "enunciado",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "我下個星期放假，決定在家寫功課。我有時候看電視，有時候上網看影片，大概不出去玩。" }
+      ],
+      "pregunta": "放假的時候，她大概會做什麼？",
+      "opciones": ["去臺東旅行", "去貓空喝茶", "回國看家人", "在家寫功課和看影片"],
+      "respuesta_correcta": 3,
+      "targetWords": ["放假", "功課", "有時候", "電視", "影片", "大概", "出去"],
+      "explanation": {
+        "es": "Dice 決定在家寫功課, a veces ve TV o videos en línea y 大概不出去玩.",
+        "en": "She plans to stay home doing homework, watching TV/videos, and probably not going out."
+      }
+    }
+  ],
+  "listeningDictation": [
+    {
+      "id": "accc_b1l9_ld_01",
+      "difficulty": "basico",
+      "texto": "放假的時候我喜歡去逛夜市。",
+      "pinyin": "fàngjià de shíhòu wǒ xǐhuān qù guàng yèshì",
+      "aceptables_hanzi": ["放假的時候我喜歡去逛夜市"],
+      "pista": { "es": "Cláusula temporal …的時候 + mercado nocturno", "en": "Temporal clause …的時候 + night market" },
+      "targetWords": ["放假", "時候", "逛", "夜市"],
+      "explanation": {
+        "es": "El patrón …的時候 se coloca siempre al final de la cláusula temporal.",
+        "en": "The pattern …的時候 always sits at the end of the temporal clause."
+      }
+    },
+    {
+      "id": "accc_b1l9_ld_02",
+      "difficulty": "estandar",
+      "texto": "要是我有空，我就去貓空喝茶。",
+      "pinyin": "yàoshi wǒ yǒukòng wǒ jiù qù māokōng hēchá",
+      "aceptables_hanzi": ["要是我有空我就去貓空喝茶", "要是我有空，我就去貓空喝茶"],
+      "pista": { "es": "Condicional con 要是…就…", "en": "Conditional sentence with 要是…就…" },
+      "targetWords": ["要是", "有空", "就", "貓空"],
+      "explanation": {
+        "es": "就 va después del sujeto de la segunda cláusula (我就去…).",
+        "en": "就 follows the subject of the result clause (我就去…)."
+      }
+    },
+    {
+      "id": "accc_b1l9_ld_03",
+      "difficulty": "estandar",
+      "texto": "她打算去臺東旅行一個星期。",
+      "pinyin": "tā dǎsuàn qù táidōng lǚxíng yí ge xīngqī",
+      "aceptables_hanzi": ["她打算去臺東旅行一個星期", "她打算去台東旅行一個星期"],
+      "pista": { "es": "Duración temporal después del verbo", "en": "Time duration after the verb" },
+      "targetWords": ["打算", "臺東", "旅行", "星期"],
+      "explanation": {
+        "es": "La duración (一個星期) va después del verbo 旅行.",
+        "en": "Time duration (一個星期) follows the verb 旅行."
+      }
+    },
+    {
+      "id": "accc_b1l9_ld_04",
+      "difficulty": "avanzado",
+      "texto": "我有時候看電視，有時候出去逛夜市。",
+      "pinyin": "wǒ yǒu shíhòu kàn diànshì yǒu shíhòu chūqù guàng yèshì",
+      "aceptables_hanzi": ["我有時候看電視有時候出去逛夜市", "我有時候看電視，有時候出去逛夜市"],
+      "pista": { "es": "Alternancia con 有時候…有時候…", "en": "Alternation with 有時候…有時候…" },
+      "targetWords": ["有時候", "電視", "出去", "逛", "夜市"],
+      "explanation": {
+        "es": "有時候 se repite al inicio de cada acción alternada.",
+        "en": "有時候 is repeated before each alternating activity."
+      }
+    }
+  ],
+  "clozeDrag": [
+    {
+      "id": "accc_b1l9_cd_01",
+      "difficulty": "basico",
+      "oracion": "我們下個星期去貓空的[ ___ ]喝茶吧。",
+      "palabra_faltante": "茶館",
+      "distractores": ["功課", "影片"],
+      "targetWords": ["茶館", "貓空", "下個星期"],
+      "explanation": {
+        "es": "En Maokong (貓空) se va a casas de té tradicionales (茶館).",
+        "en": "In Maokong (貓空), people visit traditional teahouses (茶館)."
+      }
+    },
+    {
+      "id": "accc_b1l9_cd_02",
+      "difficulty": "basico",
+      "oracion": "我想在臺灣學中文學一[ ___ ]。",
+      "palabra_faltante": "年",
+      "distractores": ["號", "還"],
+      "targetWords": ["學", "中文", "年"],
+      "explanation": {
+        "es": "Para duración se usa un período (一年), no una fecha (號) ni el adverbio 還.",
+        "en": "Duration takes a time span (一年), not a date (號) or adverb 還."
+      }
+    },
+    {
+      "id": "accc_b1l9_cd_03",
+      "difficulty": "estandar",
+      "oracion": "[ ___ ]你有建議，請告訴我吧。",
+      "palabra_faltante": "要是",
+      "distractores": ["多久", "特別"],
+      "targetWords": ["要是", "建議"],
+      "explanation": {
+        "es": "要是 introduce la condición (si tienes sugerencias…).",
+        "en": "要是 introduces a conditional clause (if you have suggestions…)."
+      }
+    },
+    {
+      "id": "accc_b1l9_cd_04",
+      "difficulty": "avanzado",
+      "oracion": "我明天打算去臺東，你去[ ___ ]？",
+      "palabra_faltante": "多久",
+      "distractores": ["還", "就"],
+      "targetWords": ["打算", "臺東", "多久"],
+      "explanation": {
+        "es": "多久 pregunta por la duración (¿por cuánto tiempo?).",
+        "en": "多久 asks about duration (for how long?)."
+      }
+    }
+  ],
+  "sentenceScramble": [
+    {
+      "id": "accc_b1l9_ss_01",
+      "difficulty": "basico",
+      "pista": { "es": "Planeo ir a Taitung a viajar.", "en": "I plan to go travel in Taitung." },
+      "fichas": ["旅行", "去臺東", "我", "打算"],
+      "respuestas_validas": ["我打算去臺東旅行"],
+      "targetGrammar": "S + 打算 + 去 + Lugar + VP",
+      "targetWords": ["打算", "臺東", "旅行"],
+      "explanation": {
+        "es": "El verbo auxiliar 打算 va antes de 去臺東旅行.",
+        "en": "The modal/auxiliary verb 打算 precedes 去臺東旅行."
+      }
+    },
+    {
+      "id": "accc_b1l9_ss_02",
+      "difficulty": "estandar",
+      "pista": { "es": "Cuando tengo vacaciones, me gusta ir al mercado nocturno.", "en": "When I have vacation, I like going to the night market." },
+      "fichas": ["我喜歡", "放假的時候", "去逛夜市"],
+      "respuestas_validas": ["放假的時候我喜歡去逛夜市"],
+      "targetGrammar": "VP + 的時候，S + VP",
+      "targetWords": ["放假", "時候", "逛", "夜市"],
+      "explanation": {
+        "es": "La cláusula temporal con 的時候 abre la oración antes de la principal.",
+        "en": "The temporal clause ending in 的時候 precedes the main clause."
+      }
+    },
+    {
+      "id": "accc_b1l9_ss_03",
+      "difficulty": "estandar",
+      "pista": { "es": "Si tienes tiempo libre, vamos juntos a Maokong.", "en": "If you are free, let's go to Maokong together." },
+      "fichas": ["我們就", "要是你有空", "去貓空吧"],
+      "respuestas_validas": ["要是你有空我們就去貓空吧"],
+      "targetGrammar": "要是 + VP1，S + 就 + VP2",
+      "targetWords": ["要是", "就", "貓空", "有空"],
+      "explanation": {
+        "es": "要是 abre la condición y 就 siempre va después del sujeto 我們 en el resultado.",
+        "en": "要是 opens the condition and 就 follows the subject 我們 in the result clause."
+      }
+    },
+    {
+      "id": "accc_b1l9_ss_04",
+      "difficulty": "avanzado",
+      "pista": { "es": "Él piensa enseñar chino durante un año.", "en": "He plans to teach Chinese for one year." },
+      "fichas": ["教一年", "他打算", "教中文"],
+      "respuestas_validas": ["他打算教中文教一年"],
+      "targetGrammar": "S + V + O + V + Duración",
+      "targetWords": ["打算", "教", "中文", "年"],
+      "explanation": {
+        "es": "Cuando el verbo tiene objeto (教中文), se repite el verbo antes de la duración (教一年).",
+        "en": "When the verb takes an object (教中文), repeat the verb before the duration (教一年)."
+      }
+    }
+  ],
+  "errorSpotting": [
+    {
+      "id": "accc_b1l9_es_01",
+      "difficulty": "basico",
+      "segmentos": ["的時候", "放假，", "我去", "逛夜市。"],
+      "indice_error": 0,
+      "correcciones": ["(mover 的時候 después de 放假)", "要是", "大概", "就"],
+      "correccion_correcta": 0,
+      "oracion_corregida": "放假的時候，我去逛夜市。",
+      "targetGrammar": "…的時候 al final de la cláusula",
+      "targetWords": ["放假", "時候", "逛", "夜市"],
+      "explanation": {
+        "es": "的時候 no puede abrir la cláusula; va al final del evento: 放假的時候。",
+        "en": "的時候 cannot start a clause; it goes at the end of the event: 放假的時候."
+      }
+    },
+    {
+      "id": "accc_b1l9_es_02",
+      "difficulty": "estandar",
+      "segmentos": ["要是", "我有空，", "就我", "去旅行。"],
+      "indice_error": 2,
+      "correcciones": ["也我", "我就", "我還", "都我"],
+      "correccion_correcta": 1,
+      "oracion_corregida": "要是我有空，我就去旅行。",
+      "targetGrammar": "Posición de 就 (después del sujeto)",
+      "targetWords": ["要是", "就", "旅行"],
+      "explanation": {
+        "es": "就 es un adverbio y debe colocarse después del sujeto 我: 我就去。",
+        "en": "就 is an adverb and must follow the subject 我: 我就去."
+      }
+    },
+    {
+      "id": "accc_b1l9_es_03",
+      "difficulty": "avanzado",
+      "segmentos": ["我", "想去", "臺東", "一個星期玩。"],
+      "indice_error": 3,
+      "correcciones": ["逛一個", "看一個", "玩一個星期", "玩星期一"],
+      "correccion_correcta": 2,
+      "oracion_corregida": "我想去臺東玩一個星期。",
+      "targetGrammar": "Duración temporal después del verbo",
+      "targetWords": ["臺東", "玩", "星期"],
+      "explanation": {
+        "es": "La duración temporal (一個星期) se coloca después del verbo 玩, no antes.",
+        "en": "Time duration (一個星期) follows the verb 玩, not before it."
+      }
+    }
+  ],
+  "dialogueComplete": [
+    {
+      "id": "accc_b1l9_dc_01",
+      "difficulty": "basico",
+      "turnos": [
+        { "hablante": "A", "texto": "你週末打算去哪裡逛逛？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["我大概玩一個星期。", "下個星期我要回國。", "我上個星期去臺東旅行。", "我決定去貓空的茶館。"],
+      "respuesta_correcta": 3,
+      "targetWords": ["打算", "決定", "貓空", "茶館"],
+      "explanation": {
+        "es": "Responde directamente a la pregunta sobre el plan del fin de semana.",
+        "en": "Directly answers the question about weekend plans."
+      }
+    },
+    {
+      "id": "accc_b1l9_dc_02",
+      "difficulty": "estandar",
+      "turnos": [
+        { "hablante": "A", "texto": "你打算在花蓮玩多久？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["大概玩一個星期。", "坐高鐵差不多兩個鐘頭。", "我下個星期一去花蓮。", "我覺得花蓮風景特別美。"],
+      "respuesta_correcta": 0,
+      "targetWords": ["多久", "大概", "星期"],
+      "explanation": {
+        "es": "多久 pregunta duración; 大概玩一個星期 responde con una duración aproximada.",
+        "en": "多久 asks how long; 大概玩一個星期 gives an approximate duration."
+      }
+    },
+    {
+      "id": "accc_b1l9_dc_03",
+      "difficulty": "avanzado",
+      "turnos": [
+        { "hablante": "A", "texto": "放假的時候，我不知道去哪裡好。你有建議嗎？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["我放假的時候在家寫功課。", "你可以去臺東旅行，那裡風景特別美！", "昨天我出去逛夜市了。", "要是你不去旅行，我就回國。"],
+      "respuesta_correcta": 1,
+      "targetWords": ["放假", "建議", "臺東", "旅行", "特別"],
+      "explanation": {
+        "es": "Ante 你有建議嗎？ (¿tienes alguna sugerencia?), propone un destino claro y lo justifica.",
+        "en": "When asked for a suggestion, recommends Taitung and explains why."
+      }
+    }
+  ],
+  "readingVF": [
+    {
+      "id": "accc_b1l9_rvf_01",
+      "difficulty": "basico",
+      "titulo": "放假的打算",
+      "historia": "下個星期就要放假了！我打算去臺東玩一個星期。我朋友給了我很多建議，他說臺東的海特別漂亮，夜市的小吃也很好吃。要是我有空，我還要帶媽媽去貓空的茶館喝茶。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l9_rvf_01_q1",
+          "afirmacion": "他打算去臺東玩一個星期。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Dice 我打算去臺東玩一個星期。",
+            "en": "It states he plans to travel in Taitung for one week."
+          }
+        },
+        {
+          "id": "accc_b1l9_rvf_01_q2",
+          "afirmacion": "朋友說臺東沒有夜市。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "El amigo dice 夜市的小吃也很好吃.",
+            "en": "The friend says the night market snacks there are also delicious."
+          }
+        },
+        {
+          "id": "accc_b1l9_rvf_01_q3",
+          "afirmacion": "他還想帶媽媽去貓空喝茶。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Al final dice 我還要帶媽媽去貓空的茶館喝茶.",
+            "en": "He also wants to bring his mom to a Maokong teahouse."
+          }
+        }
+      ],
+      "targetWords": ["下個星期", "放假", "臺東", "建議", "夜市", "貓空", "茶館", "帶"]
+    },
+    {
+      "id": "accc_b1l9_rvf_02",
+      "difficulty": "estandar",
+      "titulo": "有時候在家，有時候出去",
+      "historia": "功課多的時候，我週末不出去玩。我有時候在家看書、看電視，有時候上網看影片。可是放假的時候，我就一定會出去旅行或是逛夜市。要是下個月不忙，我想回國看看家人。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l9_rvf_02_q1",
+          "afirmacion": "功課多的時候，他常出去旅行。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Dice 功課多的時候，我週末不出去玩。",
+            "en": "When he has lots of homework, he does not go out."
+          }
+        },
+        {
+          "id": "accc_b1l9_rvf_02_q2",
+          "afirmacion": "他有時候在家看影片。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Dice 有時候上網看影片。",
+            "en": "He says he sometimes watches videos online at home."
+          }
+        },
+        {
+          "id": "accc_b1l9_rvf_02_q3",
+          "afirmacion": "要是下個月很忙，他一定回國。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Dice 要是下個月不忙，我想回國 (si NO está ocupado).",
+            "en": "He wants to go home only if he is NOT busy next month."
+          }
+        }
+      ],
+      "targetWords": ["功課", "出去", "電視", "影片", "有時候", "回國"]
+    }
+  ],
+  "readingMcq": [
+    {
+      "id": "accc_b1l9_rm_01",
+      "difficulty": "basico",
+      "titulo": "去貓空喝茶",
+      "historia": "王小姐：這個星期六你有空嗎？我們出去逛逛吧！\n陳先生：好啊，你有什麼建議？\n王小姐：我們可以去貓空的茶館，喝烏龍茶，看看風景。\n陳先生：應該不錯！那我們下午兩點見面吧。",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l9_rm_01_q1",
+          "pregunta": "王小姐建議去哪裡？",
+          "opciones": ["去臺東", "去夜市", "去貓空的茶館", "去游泳池"],
+          "respuesta_correcta": 2,
+          "explanation": {
+            "es": "Ella sugiere 我們可以去貓空的茶館。",
+            "en": "She suggests going to a teahouse in Maokong."
+          }
+        },
+        {
+          "id": "accc_b1l9_rm_01_q2",
+          "pregunta": "他們幾點見面？",
+          "opciones": ["早上九點", "下午兩點", "晚上七點", "中午十二點"],
+          "respuesta_correcta": 1,
+          "explanation": {
+            "es": "Acuerdan 那我們下午兩點見面吧。",
+            "en": "They agree to meet at 2:00 PM."
+          }
+        }
+      ],
+      "targetWords": ["星期", "出去", "建議", "貓空", "茶館", "應該"]
+    },
+    {
+      "id": "accc_b1l9_rm_02",
+      "difficulty": "avanzado",
+      "titulo": "多久的旅行？",
+      "historia": "林先生決定這個月去臺南和臺東旅行，他打算玩五天。他朋友說：「臺南的牛肉麵特別有名，臺東的風景很美，你可以帶女朋友一起去！」林先生說：「她下個星期要回國，大概不能去。」",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l9_rm_02_q1",
+          "pregunta": "林先生打算旅行幾天？",
+          "opciones": ["兩天", "一個月", "一個星期", "五天"],
+          "respuesta_correcta": 3,
+          "explanation": {
+            "es": "El texto dice 他打算玩五天 (cinco días).",
+            "en": "The text says he plans to travel for five days (五天)."
+          }
+        },
+        {
+          "id": "accc_b1l9_rm_02_q2",
+          "pregunta": "他的女朋友為什麼大概不能去？",
+          "opciones": ["她下個星期要回國。", "她不喜歡旅行。", "她沒有錢。", "她要去逛夜市。"],
+          "respuesta_correcta": 0,
+          "explanation": {
+            "es": "Al final dice 她下個星期要回國，大概不能去。",
+            "en": "She has to return to her home country next week."
+          }
+        }
+      ],
+      "targetWords": ["決定", "旅行", "帶", "回國", "大概"]
+    }
+  ],
+  "writingPrompts": [
+    {
+      "id": "accc_b1l9_wr_01",
+      "kind": "situational",
+      "difficulty": "basico",
+      "escenario": {
+        "es": "Cuenta qué te gusta hacer cuando estás de vacaciones usando …的時候.",
+        "en": "Tell what you like doing during vacation using …的時候."
+      },
+      "pregunta": "放假的時候，你喜歡做什麼？",
+      "palabras_obligatorias": ["的時候"],
+      "estructura_objetivo": "放假的時候，我喜歡…",
+      "respuestas_modelo": [
+        "放假的時候，我喜歡去逛夜市，也喜歡去貓空喝茶。",
+        "有空的時候，我常在家看影片，有時候出去運動。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Coloca 的時候 al final de la cláusula temporal?",
+          "¿Describe actividades coherentes con vocabulario de Taiwán?",
+          "¿Estructura clara de ambas cláusulas?"
+        ],
+        "en": [
+          "Places 的時候 at the end of the temporal clause?",
+          "Describes natural activities using Taiwan vocabulary?",
+          "Clear two-clause structure?"
+        ]
+      },
+      "targetWords": ["時候", "放假", "逛", "夜市"]
+    },
+    {
+      "id": "accc_b1l9_wr_02",
+      "kind": "required_word",
+      "difficulty": "estandar",
+      "escenario": {
+        "es": "Explica un plan condicional usando 要是…就… (si ocurre A, entonces haré B).",
+        "en": "Write a conditional plan using 要是…就… (if A happens, then I'll do B)."
+      },
+      "pregunta": "請用「要是」和「就」寫一個句子。",
+      "palabras_obligatorias": ["要是", "就"],
+      "estructura_objetivo": "要是 + Condición，S + 就 + VP",
+      "respuestas_modelo": [
+        "要是下個星期不忙，我就去臺東旅行。",
+        "要是你有空，我們就一起去茶館喝烏龍茶吧！"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Usa 要是 en la primera cláusula y 就 después del sujeto en la segunda?",
+          "¿Mantiene sentido lógico entre condición y resultado?",
+          "¿No coloca 就 antes del sujeto?"
+        ],
+        "en": [
+          "Uses 要是 in the condition and 就 after the subject in the result?",
+          "Logical link between condition and outcome?",
+          "Does not place 就 before the subject?"
+        ]
+      },
+      "targetWords": ["要是", "就", "旅行", "茶館"]
+    },
+    {
+      "id": "accc_b1l9_wr_03",
+      "kind": "situational",
+      "difficulty": "avanzado",
+      "escenario": {
+        "es": "Habla sobre la duración de un viaje o de tus estudios de chino y cómo alternas tus actividades.",
+        "en": "Talk about how long a trip or your Chinese study lasts and alternate activities with 有時候…有時候…."
+      },
+      "pregunta": "請用「有時候」寫出你週末的活動。",
+      "palabras_obligatorias": ["有時候"],
+      "estructura_objetivo": "S + 有時候 + VP1，有時候 + VP2",
+      "respuestas_modelo": [
+        "週末的時候，我有時候在家寫功課，有時候跟朋友出去逛夜市。",
+        "我有時候看電視，有時候去茶館看書。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Repite 有時候 para contrastar dos actividades?",
+          "¿Combina tiempo/lugar correctamente?",
+          "¿Suena fluido y natural?"
+        ],
+        "en": [
+          "Repeats 有時候 to contrast two activities?",
+          "Orders time and place properly?",
+          "Sounds smooth and natural?"
+        ]
+      },
+      "targetWords": ["有時候", "功課", "夜市", "出去"]
+    }
+  ]
+}

@@ -14,6 +14,7 @@ const STUDY_SHOW_CAT_KEY = 'appchino_study_show_cat_v2';
 const STUDY_SHOW_NOTES_KEY = 'appchino_study_show_notes_v2';
 const STUDY_SHOW_RADS_KEY = 'appchino_study_show_rads_v2';
 const STUDY_LESSON_FILTER_KEY = 'appchino_study_lesson_filters_v2';
+const STUDY_TOCFL_FILTER_KEY = 'appchino_study_tocfl_filters_v1';
 const STUDY_BOOK_FILTER_KEY = 'appchino_study_book_filters_v1';
 const STUDY_PROGRESS_STORAGE_KEY = 'appchino_study_progress_v1';
 const STUDY_UNMASTERED_FILTER_KEY = 'appchino_study_only_unmastered_v1';
@@ -23,10 +24,11 @@ let studyIndex = 0;
 let lastStudyProgressPct = 0;
 let currentStudyBooks = ['todos'];
 let currentStudyLessons = ['todas'];
+let currentStudyTocfl = ['todos'];
 let studyOnlyUnmastered = false; // Acts as "Pendientes (SRS Due)" filter
 let studyProgress = {}; // Legacy fallback if AppSRS is unavailable
 
-const getActiveStudySkill = () => 'production';
+const getActiveStudySkill = () => (currentStudyMode === 'escucha' ? 'listening' : 'production');
 
 // Backward compatibility properties
 Object.defineProperty(window, 'currentStudyFilter', {
@@ -94,6 +96,9 @@ const getLessonFilteredStudyWords = () => {
     if (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.matchesLessonFilter === 'function') {
         words = words.filter(w => APP_CONFIG.matchesLessonFilter(w, currentStudyLessons));
     }
+    if (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.matchesTocflFilter === 'function') {
+        words = words.filter(w => APP_CONFIG.matchesTocflFilter(w, currentStudyTocfl));
+    }
     return words;
 };
 
@@ -121,10 +126,10 @@ const getStudyProgressCounts = () => {
 const loadStudyPreferences = () => {
     try {
         const savedMode = localStorage.getItem(STUDY_MODE_STORAGE_KEY);
-        if (['caracteres', 'pronunciacion', 'definicion'].includes(savedMode)) {
+        if (['caracteres', 'pronunciacion', 'definicion', 'escucha'].includes(savedMode)) {
             currentStudyMode = savedMode;
         } else if (savedMode === 'oido') {
-            currentStudyMode = 'pronunciacion';
+            currentStudyMode = 'escucha';
         }
 
         const savedCat = localStorage.getItem(STUDY_SHOW_CAT_KEY);
@@ -168,6 +173,20 @@ const loadStudyPreferences = () => {
             }
         }
 
+        const savedTocfl = localStorage.getItem(STUDY_TOCFL_FILTER_KEY);
+        if (savedTocfl) {
+            try {
+                const parsedT = JSON.parse(savedTocfl);
+                if (Array.isArray(parsedT) && parsedT.length > 0 && !parsedT.includes('todos')) {
+                    const migrated = parsedT.map(id => String(id).startsWith('tocfl:') ? String(id) : `tocfl:${id}`);
+                    const baseLessons = currentStudyLessons.filter(l => l !== 'todas');
+                    currentStudyLessons = Array.from(new Set([...baseLessons, ...migrated]));
+                }
+            } catch (_) {}
+            currentStudyTocfl = ['todos'];
+            localStorage.removeItem(STUDY_TOCFL_FILTER_KEY);
+        }
+
         const savedUnmastered = localStorage.getItem(STUDY_UNMASTERED_FILTER_KEY);
         if (savedUnmastered !== null) {
             studyOnlyUnmastered = savedUnmastered === 'true';
@@ -190,6 +209,7 @@ const saveStudyPreferences = () => {
         localStorage.setItem(STUDY_SHOW_RADS_KEY, String(studyShowRadicals));
         localStorage.setItem(STUDY_BOOK_FILTER_KEY, JSON.stringify(currentStudyBooks));
         localStorage.setItem(STUDY_LESSON_FILTER_KEY, JSON.stringify(currentStudyLessons));
+        localStorage.setItem(STUDY_TOCFL_FILTER_KEY, JSON.stringify(currentStudyTocfl));
         localStorage.setItem(STUDY_UNMASTERED_FILTER_KEY, String(studyOnlyUnmastered));
     } catch (e) {
         console.warn("No se pudieron guardar las preferencias de estudio:", e);
@@ -241,11 +261,10 @@ const initStudyMode = (lessonsArg, legacyLessonsArg) => {
  * @param {string} mode
  */
 const setStudyMode = (mode) => {
-    if (['caracteres', 'pronunciacion', 'definicion'].includes(mode)) {
+    if (['caracteres', 'pronunciacion', 'definicion', 'escucha'].includes(mode)) {
         currentStudyMode = mode;
         saveStudyPreferences();
-        updateStudyToolbarUI();
-        renderStudyCard({ autoPlay: false });
+        initStudyMode(currentStudyLessons);
     }
 };
 
@@ -415,6 +434,11 @@ const buildCardFacesHtml = (word) => {
             : `B${word.libro || word.book || 1}L${word.leccion}`)
         : '';
 
+    const tocflLabel = (studyShowCategory && typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.getTocflShortLabel === 'function')
+        ? APP_CONFIG.getTocflShortLabel(word)
+        : '';
+    const tocflPillHtml = tocflLabel ? `<span class="tocfl-pill" title="${tocflLabel}">${tocflLabel}</span>` : '';
+
     const categoryBadge = studyShowCategory ? `
         <span class="card-category-badge badge badge-${word.categoria}" title="${posBadge.tooltip || ''}">
             ${posBadge.label}${lessonShort ? ` · ${lessonShort}` : ''}
@@ -427,7 +451,7 @@ const buildCardFacesHtml = (word) => {
     let extraComponentsHtml = '';
     if ((studyShowCategory && classifierHtml) || (studyShowRadicals && radicalsHtml)) {
         extraComponentsHtml = `
-            <div class="card-components-block" style="margin-top:0.5rem; text-align:center;">
+            <div class="card-components-block">
                 ${(studyShowCategory && classifierHtml) ? `<div class="card-clf-val">${classifierHtml}</div>` : ''}
                 ${(studyShowRadicals && radicalsHtml) ? `<div class="card-rad-val">${radicalsHtml}</div>` : ''}
             </div>
@@ -438,14 +462,10 @@ const buildCardFacesHtml = (word) => {
     const notesText = (window.I18N && window.I18N.getWordNotes) ? window.I18N.getWordNotes(word) : (word.notas || '');
 
     const notesHtml = (studyShowNotes && notesText) ? `
-        <div class="study-card-notes" title="${(window.I18N && window.I18N.t) ? window.I18N.t('cardNotes') : 'Notas'}">
+        <div class="card-notes-block" title="${(window.I18N && window.I18N.t) ? window.I18N.t('cardNotes') : 'Notas'}">
             ${notesText}
         </div>
     ` : '';
-
-    const flipHint = (typeof window !== 'undefined' && window.I18N)
-        ? window.I18N.t('studyFlipHint')
-        : 'Toca o presiona espacio para voltear';
 
     const ttsListenTitle = (typeof window !== 'undefined' && window.I18N) ? window.I18N.t('ttsListenTitle') : 'Escuchar pronunciación';
     const ttsSlowTitle = (typeof window !== 'undefined' && window.I18N) ? window.I18N.t('ttsSlowTitle') : 'Escuchar lento (0.75x)';
@@ -465,91 +485,136 @@ const buildCardFacesHtml = (word) => {
         </div>
     `;
 
-    if (currentStudyMode === 'caracteres') {
-        const frontHtml = `
-            <div class="card-face card-front study-mode-caracteres-front">
-                ${categoryBadge}
-                ${studyTtsGroupHtml}
-                <div class="study-card-body">
-                    <div class="chinese-char ${lenClass}">${word.tradicional}</div>
-                </div>
-                <div class="study-flip-hint">${flipHint}</div>
+    const renderCardFace = ({ faceClass, headerLeft = '', headerRight = '', bodyClass = '', bodyHtml = '', footerHtml = '' }) => `
+        <div class="card-face ${faceClass}">
+            <div class="card-header">
+                <div class="card-header-left">${headerLeft}</div>
+                <div class="card-header-right">${headerRight}</div>
             </div>
-        `;
+            <div class="card-body${bodyClass ? ` ${bodyClass}` : ''}">
+                ${bodyHtml}
+            </div>
+            <div class="card-footer">
+                ${footerHtml}
+            </div>
+        </div>
+    `;
 
-        const backHtml = `
-            <div class="card-face card-back study-mode-caracteres-back">
-                ${categoryBadge}
-                ${studyTtsGroupHtml}
-                <div class="study-card-body">
-                    <div class="spanish-meaning">${meaningText}</div>
-                    <div class="study-pronunciation-block">
-                        <div class="pinyin-label ${pinyinLenClass}">${word.pinyin}</div>
-                        ${word.zhuyin ? `<div class="zhuyin-label">${word.zhuyin}</div>` : ''}
-                    </div>
-                    ${extraComponentsHtml}
+    if (currentStudyMode === 'caracteres') {
+        const frontHtml = renderCardFace({
+            faceClass: 'card-front study-mode-caracteres-front',
+            headerLeft: tocflPillHtml,
+            headerRight: studyTtsGroupHtml,
+            bodyHtml: `<div class="chinese-char ${lenClass}">${word.tradicional}</div>`,
+            footerHtml: categoryBadge
+        });
+
+        const backHtml = renderCardFace({
+            faceClass: 'card-back study-mode-caracteres-back',
+            headerRight: studyTtsGroupHtml,
+            bodyHtml: `
+                <div class="spanish-meaning">${meaningText}</div>
+                <div class="card-pronunciation-block">
+                    <div class="pinyin-label ${pinyinLenClass}">${word.pinyin}</div>
+                    ${word.zhuyin ? `<div class="zhuyin-label">${word.zhuyin}</div>` : ''}
                 </div>
-                ${notesHtml}
-            </div>
-        `;
+                ${extraComponentsHtml}
+            `,
+            footerHtml: notesHtml
+        });
         return { frontHtml, backHtml };
     }
 
     if (currentStudyMode === 'pronunciacion') {
-        const frontHtml = `
-            <div class="card-face card-front study-mode-pronunciacion-front">
-                ${categoryBadge}
-                ${studyTtsGroupHtml}
-                <div class="study-card-body">
-                    <div class="study-prompt-pinyin ${pinyinLenClass}">${word.pinyin}</div>
-                    ${word.zhuyin ? `<div class="study-prompt-zhuyin">${word.zhuyin}</div>` : ''}
-                </div>
-                <div class="study-flip-hint">${flipHint}</div>
-            </div>
-        `;
+        const frontHtml = renderCardFace({
+            faceClass: 'card-front study-mode-pronunciacion-front',
+            headerLeft: tocflPillHtml,
+            headerRight: studyTtsGroupHtml,
+            bodyHtml: `
+                <div class="study-prompt-pinyin ${pinyinLenClass}">${word.pinyin}</div>
+                ${word.zhuyin ? `<div class="study-prompt-zhuyin">${word.zhuyin}</div>` : ''}
+            `,
+            footerHtml: categoryBadge
+        });
 
-        const backHtml = `
-            <div class="card-face card-back study-mode-pronunciacion-back">
-                ${categoryBadge}
-                ${studyTtsGroupHtml}
-                <div class="study-card-body">
-                    <div class="chinese-char ${lenClass}" style="margin-bottom:0.4rem;">${word.tradicional}</div>
-                    <div class="spanish-meaning">${meaningText}</div>
-                    ${extraComponentsHtml}
-                </div>
-                ${notesHtml}
-            </div>
-        `;
+        const backHtml = renderCardFace({
+            faceClass: 'card-back study-mode-pronunciacion-back',
+            headerRight: studyTtsGroupHtml,
+            bodyHtml: `
+                <div class="chinese-char ${lenClass}" style="margin-bottom:0.4rem;">${word.tradicional}</div>
+                <div class="spanish-meaning">${meaningText}</div>
+                ${extraComponentsHtml}
+            `,
+            footerHtml: notesHtml
+        });
         return { frontHtml, backHtml };
     }
 
     if (currentStudyMode === 'definicion') {
-        const frontHtml = `
-            <div class="card-face card-front study-mode-definicion-front">
-                ${categoryBadge}
-                ${studyTtsGroupHtml}
-                <div class="study-card-body">
-                    <div class="study-prompt-definition">${meaningText}</div>
-                </div>
-                <div class="study-flip-hint">${flipHint}</div>
-            </div>
-        `;
+        const frontHtml = renderCardFace({
+            faceClass: 'card-front study-mode-definicion-front',
+            headerLeft: tocflPillHtml,
+            headerRight: studyTtsGroupHtml,
+            bodyHtml: `<div class="study-prompt-definition">${meaningText}</div>`,
+            footerHtml: categoryBadge
+        });
 
-        const backHtml = `
-            <div class="card-face card-back study-mode-definicion-back">
-                ${categoryBadge}
-                ${studyTtsGroupHtml}
-                <div class="study-card-body">
-                    <div class="chinese-char ${lenClass}" style="margin-bottom:0.35rem;">${word.tradicional}</div>
-                    <div class="study-pronunciation-block">
-                        <div class="pinyin-label ${pinyinLenClass}">${word.pinyin}</div>
-                        ${word.zhuyin ? `<div class="zhuyin-label">${word.zhuyin}</div>` : ''}
-                    </div>
-                    ${extraComponentsHtml}
+        const backHtml = renderCardFace({
+            faceClass: 'card-back study-mode-definicion-back',
+            headerRight: studyTtsGroupHtml,
+            bodyHtml: `
+                <div class="chinese-char ${lenClass}" style="margin-bottom:0.35rem;">${word.tradicional}</div>
+                <div class="card-pronunciation-block">
+                    <div class="pinyin-label ${pinyinLenClass}">${word.pinyin}</div>
+                    ${word.zhuyin ? `<div class="zhuyin-label">${word.zhuyin}</div>` : ''}
                 </div>
-                ${notesHtml}
-            </div>
-        `;
+                ${extraComponentsHtml}
+            `,
+            footerHtml: notesHtml
+        });
+        return { frontHtml, backHtml };
+    }
+
+    if (currentStudyMode === 'escucha') {
+        const listenPrompt = (typeof window !== 'undefined' && window.I18N)
+            ? window.I18N.t('studyListenPrompt')
+            : 'Escucha el audio e identifica la palabra';
+        const heroSpeakerIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+        const frontHtml = renderCardFace({
+            faceClass: 'card-front study-mode-escucha-front',
+            headerLeft: tocflPillHtml,
+            bodyClass: 'study-listen-hero',
+            bodyHtml: `
+                <button type="button" class="study-listen-orb-btn tts-btn study-tts-btn" data-tts-text="${safeWordText}" data-tts-rate="1" title="${ttsListenTitle}" aria-label="${ttsListenTitle}">
+                    ${heroSpeakerIcon}
+                </button>
+                <div class="study-listen-rate-row">
+                    <button type="button" class="study-listen-rate-pill tts-btn" data-tts-text="${safeWordText}" data-tts-rate="1" title="${ttsListenTitle}">
+                        1.0x
+                    </button>
+                    <button type="button" class="study-listen-rate-pill tts-slow-btn study-tts-slow-btn" data-tts-text="${safeWordText}" data-tts-rate="0.75" title="${ttsSlowTitle}">
+                        0.75x
+                    </button>
+                </div>
+                <p class="study-listen-prompt">${listenPrompt}</p>
+            `,
+            footerHtml: categoryBadge
+        });
+
+        const backHtml = renderCardFace({
+            faceClass: 'card-back study-mode-escucha-back',
+            headerRight: studyTtsGroupHtml,
+            bodyHtml: `
+                <div class="chinese-char ${lenClass}" style="margin-bottom:0.35rem;">${word.tradicional}</div>
+                <div class="spanish-meaning">${meaningText}</div>
+                <div class="card-pronunciation-block">
+                    <div class="pinyin-label ${pinyinLenClass}">${word.pinyin}</div>
+                    ${word.zhuyin ? `<div class="zhuyin-label">${word.zhuyin}</div>` : ''}
+                </div>
+                ${extraComponentsHtml}
+            `,
+            footerHtml: notesHtml
+        });
         return { frontHtml, backHtml };
     }
 
@@ -629,7 +694,7 @@ const renderStudyCard = ({ autoPlay = true } = {}) => {
         </div>
 
         <div class="study-card-wrapper" id="study-card-wrapper" style="--card-color: ${color};">
-            <div class="study-card" id="study-card">
+            <div class="flashcard study-card" id="study-card">
                 ${frontHtml}
                 ${backHtml}
             </div>
@@ -692,7 +757,7 @@ const renderStudyCard = ({ autoPlay = true } = {}) => {
         }
     };
 
-    if (autoPlay && window.AppTTS && window.AppTTS.getPrefs().autoPlayStudy && currentStudyMode === 'pronunciacion') {
+    if (autoPlay && window.AppTTS && (currentStudyMode === 'escucha' || (window.AppTTS.getPrefs().autoPlayStudy && currentStudyMode === 'pronunciacion'))) {
         const frontBtn = studyCard?.querySelector('.card-front .study-tts-btn');
         window.AppTTS.speak(word.tradicional, { rate: 1, buttonEl: frontBtn });
     }

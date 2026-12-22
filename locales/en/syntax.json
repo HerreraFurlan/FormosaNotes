@@ -7,6 +7,10 @@
     "到": "To / Until",
     "對": "To / Towards",
     "幫": "For / Help",
+    "替": "For / On behalf of",
+    "把": "(Object disposal)",
+    "被": "(Passive marker)",
+    "比": "Compared with",
     "不": "Not",
     "沒": "Did not / Have not",
     "很": "Very",
@@ -14,12 +18,19 @@
     "都": "All / Both",
     "常": "Often",
     "再": "Again",
+    "先": "First",
+    "才": "Only then / Late",
+    "就": "Right away / Early",
+    "已經": "Already",
+    "正在": "In progress",
+    "一直": "Continuously / Straight",
     "真": "Really",
     "最": "Most",
     "太": "Too",
     "的": "(Possessive / Modifier)",
     "得": "(Degree complement)",
     "了": "(Completed aspect)",
+    "著": "(Ongoing state)",
     "過": "(Experiential aspect)",
     "嗎": "(Yes/No question)",
     "呢": "(And what about...?)",
@@ -182,6 +193,10 @@
       "title": "Order with «比較»: «比較{neg}», not «*{neg}比較»",
       "message": "When negating a «比較» comparison, «比較» precedes the negation: «比較{neg} + Vs» (relatively not...), never «*{neg}比較».",
       "fixLabel": "🔄 Swap to «比較{neg}»"
+    },
+    "baIncomplete": {
+      "title": "Incomplete «把» construction",
+      "message": "In TOCFL Band A, «把» follows [S + 把 + Object + Verb + Complement/Result] (e.g., 把書放在書桌上)."
     }
   },
   "ghosts": {

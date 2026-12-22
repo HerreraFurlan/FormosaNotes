@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "banks": [
+    {
+      "id": "band-a-w1-w2",
+      "band": "A",
+      "sets": ["A-W1", "A-W2"],
+      "path": "data/tocfl/band-a-w1-w2.json"
+    }
+  ]
+}

@@ -1,0 +1,549 @@
+{
+  "bankId": "accc-b1-l7",
+  "book": 1,
+  "lesson": 7,
+  "listeningMcq": [
+    {
+      "id": "accc_b1l7_lm_01",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "請問，你的書法課幾點開始？" },
+        { "hablante": "F", "genero": "female", "texto": "從早上十點半到中午十二點。" }
+      ],
+      "pregunta": "她的書法課幾點開始？",
+      "opciones": ["九點", "十點半", "十二點", "下午一點"],
+      "respuesta_correcta": 1,
+      "targetWords": ["書法", "課", "開始", "從", "點", "半"],
+      "explanation": {
+        "es": "Ella dice 從早上十點半到中午十二點, así que empieza a las 10:30.",
+        "en": "She says from 10:30 AM to 12:00 PM, so it starts at 10:30."
+      }
+    },
+    {
+      "id": "accc_b1l7_lm_02",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "王先生在看書嗎？" },
+        { "hablante": "M", "genero": "male", "texto": "他不是在看書，他在看籃球比賽。" }
+      ],
+      "pregunta": "王先生現在在做什麼？",
+      "opciones": ["看籃球比賽", "寫書法", "去銀行", "唱歌"],
+      "respuesta_correcta": 0,
+      "targetWords": ["在", "看書", "籃球", "比賽", "不是"],
+      "explanation": {
+        "es": "Usa la negación progresiva 不是在看書 y aclara 他在看籃球比賽.",
+        "en": "Uses progressive negation 不是在看書 and clarifies he is watching a basketball game."
+      }
+    },
+    {
+      "id": "accc_b1l7_lm_03",
+      "difficulty": "estandar",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "後天下午你有空嗎？我們去大安KTV唱歌吧！" },
+        { "hablante": "F", "genero": "female", "texto": "對了，我後天下午有事，得去銀行。下次吧！" }
+      ],
+      "pregunta": "這位小姐後天下午為什麼不能去唱歌？",
+      "opciones": ["她不喜歡唱歌。", "她沒有錢。", "她有事，得去銀行。", "她要去寫書法。"],
+      "respuesta_correcta": 2,
+      "targetWords": ["後天", "下午", "有空", "有事", "得", "銀行", "KTV", "唱歌", "下次"],
+      "explanation": {
+        "es": "Ella explica 我後天下午有事，得去銀行 (estoy ocupada y debo ir al banco).",
+        "en": "She explains she is busy the day after tomorrow afternoon and has to go to the bank."
+      }
+    },
+    {
+      "id": "accc_b1l7_lm_04",
+      "difficulty": "avanzado",
+      "tipo": "enunciado",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "我每天中午都去圖書館看書，可是不可以在圖書館裡面吃午餐，所以我都剛下課先去買包子。" }
+      ],
+      "pregunta": "在圖書館裡面不可以做什麼？",
+      "opciones": ["看書", "寫字", "學中文", "吃午餐"],
+      "respuesta_correcta": 3,
+      "targetWords": ["每", "天", "可以", "圖書館", "午餐", "下課"],
+      "explanation": {
+        "es": "Dice 可是不可以在圖書館裡面吃午餐 (no se puede almorzar dentro de la biblioteca).",
+        "en": "She says you are not allowed to eat lunch inside the library."
+      }
+    }
+  ],
+  "listeningDictation": [
+    {
+      "id": "accc_b1l7_ld_01",
+      "difficulty": "basico",
+      "texto": "我們下午三點半見面吧。",
+      "pinyin": "wǒmen xiàwǔ sān diǎn bàn jiànmiàn ba",
+      "aceptables_hanzi": ["我們下午三點半見面吧"],
+      "pista": { "es": "Quedar para verse a las 3:30 de la tarde", "en": "Meeting at 3:30 PM" },
+      "targetWords": ["下午", "點", "半", "見面"],
+      "explanation": {
+        "es": "半 (media) se añade directamente tras 點 para indicar y media (三點半).",
+        "en": "半 (half) follows 點 directly to express half past (三點半)."
+      }
+    },
+    {
+      "id": "accc_b1l7_ld_02",
+      "difficulty": "estandar",
+      "texto": "我最近每天都很忙。",
+      "pinyin": "wǒ zuìjìn měi tiān dōu hěn máng",
+      "aceptables_hanzi": ["我最近每天都很忙"],
+      "pista": { "es": "Últimamente estoy ocupado todos los días", "en": "Lately I am busy every day" },
+      "targetWords": ["最近", "每", "天", "都", "忙"],
+      "explanation": {
+        "es": "每 + M (每天) requiere ir acompañado por el adverbio 都 antes del predicado.",
+        "en": "每 + M (每天) must be paired with the adverb 都 before the predicate."
+      }
+    },
+    {
+      "id": "accc_b1l7_ld_03",
+      "difficulty": "estandar",
+      "texto": "他不是在睡覺，他在寫字。",
+      "pinyin": "tā bú shì zài shuìjiào tā zài xiězì",
+      "aceptables_hanzi": ["他不是在看書他在寫字", "他不是在睡覺他在寫字"],
+      "pista": { "es": "Negación progresiva con 不是在…", "en": "Progressive negation with 不是在…" },
+      "targetWords": ["不是", "在", "寫", "字"],
+      "explanation": {
+        "es": "El aspecto progresivo 在 se niega con 不是在, no con 不在.",
+        "en": "The progressive aspect 在 is negated with 不是在, not 不在."
+      }
+    },
+    {
+      "id": "accc_b1l7_ld_04",
+      "difficulty": "avanzado",
+      "texto": "我的課從早上九點到中午十二點。",
+      "pinyin": "wǒ de kè cóng zǎoshang jiǔ diǎn dào zhōngwǔ shíèr diǎn",
+      "aceptables_hanzi": ["我的課從早上九點到中午十二點"],
+      "pista": { "es": "Horario usando 從…到…", "en": "Class schedule using 從…到…" },
+      "targetWords": ["課", "從", "到", "點", "中午"],
+      "explanation": {
+        "es": "從 A 到 B indica un rango temporal (o espacial) desde A hasta B.",
+        "en": "從 A 到 B marks a temporal (or spatial) range from A to B."
+      }
+    }
+  ],
+  "clozeDrag": [
+    {
+      "id": "accc_b1l7_cd_01",
+      "difficulty": "basico",
+      "oracion": "你後天[ ___ ]中午有空嗎？",
+      "palabra_faltante": "下午",
+      "distractores": ["書法", "銀行"],
+      "targetWords": ["後天", "下午", "有空"],
+      "explanation": {
+        "es": "Para completar un marco de tiempo antes de 有空 encaja una parte del día (下午).",
+        "en": "下午 fits as a time-of-day expression before 有空."
+      }
+    },
+    {
+      "id": "accc_b1l7_cd_02",
+      "difficulty": "basico",
+      "oracion": "[ ___ ]天早上他都在教室寫書法。",
+      "palabra_faltante": "每",
+      "distractores": ["剛", "半"],
+      "targetWords": ["每", "天", "都", "書法"],
+      "explanation": {
+        "es": "La estructura 每 + M + 都 significa cada/todos los días.",
+        "en": "The pattern 每 + M + 都 means every day."
+      }
+    },
+    {
+      "id": "accc_b1l7_cd_03",
+      "difficulty": "estandar",
+      "oracion": "我們[ ___ ]九點開始上課，十一點下課。",
+      "palabra_faltante": "從",
+      "distractores": ["得", "在"],
+      "targetWords": ["從", "開始", "上課", "下課"],
+      "explanation": {
+        "es": "從 + punto de inicio (九點) marca cuándo comienza la clase.",
+        "en": "從 + starting time (九點) marks when class begins."
+      }
+    },
+    {
+      "id": "accc_b1l7_cd_04",
+      "difficulty": "avanzado",
+      "oracion": "對不起，我明天有事，[ ___ ]去銀行。",
+      "palabra_faltante": "得",
+      "distractores": ["每", "剛"],
+      "targetWords": ["有事", "得", "銀行"],
+      "explanation": {
+        "es": "El verbo auxiliar 得 (děi) significa tener que / deber.",
+        "en": "The auxiliary verb 得 (děi) means must / have to."
+      }
+    }
+  ],
+  "sentenceScramble": [
+    {
+      "id": "accc_b1l7_ss_01",
+      "difficulty": "basico",
+      "pista": { "es": "Él tiene tiempo libre todos los días.", "en": "He has free time every day." },
+      "fichas": ["都", "每天", "有空", "他"],
+      "respuestas_validas": ["他每天都有空", "每天他都有空"],
+      "targetGrammar": "S + 每 + M + 都 + VP",
+      "targetWords": ["每", "天", "都", "有空"],
+      "explanation": {
+        "es": "每天 se acompaña siempre con 都 antes de 有空.",
+        "en": "每天 must always be paired with 都 before 有空."
+      }
+    },
+    {
+      "id": "accc_b1l7_ss_02",
+      "difficulty": "estandar",
+      "pista": { "es": "No está leyendo; está escribiendo caligrafía.", "en": "He is not reading; he is writing calligraphy." },
+      "fichas": ["他在寫書法", "看書", "不是在", "他"],
+      "respuestas_validas": ["他不是在看書他在寫書法"],
+      "targetGrammar": "S + 不是在 + VP1，S + 在 + VP2",
+      "targetWords": ["不是", "在", "寫", "書法"],
+      "explanation": {
+        "es": "La forma negativa del progresivo 在 es 不是在.",
+        "en": "The negative form of progressive 在 is 不是在."
+      }
+    },
+    {
+      "id": "accc_b1l7_ss_03",
+      "difficulty": "estandar",
+      "pista": { "es": "No se puede comer dentro de la biblioteca.", "en": "You cannot eat inside the library." },
+      "fichas": ["吃東西", "不可以", "圖書館裡面", "在"],
+      "respuestas_validas": ["不可以在圖書館裡面吃東西"],
+      "targetGrammar": "不可以 + 在 Lugar + VP",
+      "targetWords": ["可以", "圖書館", "裡面", "東西"],
+      "explanation": {
+        "es": "不可以 expresa prohibición y precede al lugar (在圖書館裡面) y al verbo (吃東西).",
+        "en": "不可以 expresses prohibition before the location and verb."
+      }
+    },
+    {
+      "id": "accc_b1l7_ss_04",
+      "difficulty": "avanzado",
+      "pista": { "es": "Mi clase de chino es de 10:20 a 12:10.", "en": "My Chinese class is from 10:20 to 12:10." },
+      "fichas": ["到十二點十分", "我的中文課", "從十點二十分"],
+      "respuestas_validas": ["我的中文課從十點二十分到十二點十分"],
+      "targetGrammar": "從 A 到 B",
+      "targetWords": ["課", "從", "到", "點", "分"],
+      "explanation": {
+        "es": "從十點二十分 va primero y 到十二點十分 cierra el rango horario.",
+        "en": "從十點二十分 opens the time span and 到十二點十分 closes it."
+      }
+    }
+  ],
+  "errorSpotting": [
+    {
+      "id": "accc_b1l7_es_01",
+      "difficulty": "basico",
+      "segmentos": ["他", "每天", "早上", "很忙。"],
+      "indice_error": 3,
+      "correcciones": ["都很忙。", "有忙。", "在忙。", "可以忙。"],
+      "correccion_correcta": 0,
+      "oracion_corregida": "他每天早上都很忙。",
+      "targetGrammar": "每 + M + 都 (都 obligatorio)",
+      "targetWords": ["每", "天", "都", "忙"],
+      "explanation": {
+        "es": "Después de 每天 siempre es obligatorio usar 都 antes del predicado.",
+        "en": "After 每天, 都 is mandatory before the predicate."
+      }
+    },
+    {
+      "id": "accc_b1l7_es_02",
+      "difficulty": "estandar",
+      "segmentos": ["王老師", "不在", "看書", "他在寫字。"],
+      "indice_error": 1,
+      "correcciones": ["從", "不是在", "去", "得"],
+      "correccion_correcta": 1,
+      "oracion_corregida": "王老師不是在看書，他在寫字。",
+      "targetGrammar": "Negación progresiva 不是在 (no 不在)",
+      "targetWords": ["不是", "在", "看書", "寫", "字"],
+      "explanation": {
+        "es": "El aspecto progresivo 在 siempre se niega con 不是在, nunca con 不在.",
+        "en": "The progressive aspect 在 is negated with 不是在, never with 不在."
+      }
+    },
+    {
+      "id": "accc_b1l7_es_03",
+      "difficulty": "avanzado",
+      "segmentos": ["你", "在", "吃午餐", "不是嗎？"],
+      "indice_error": 3,
+      "correcciones": ["了嗎", "的嗎", "嗎？", "都嗎"],
+      "correccion_correcta": 2,
+      "oracion_corregida": "你在吃午餐嗎？",
+      "targetGrammar": "Pregunta progresiva (S + 在 + VP + 嗎？)",
+      "targetWords": ["在", "午餐", "嗎"],
+      "explanation": {
+        "es": "Para preguntar si alguien está haciendo algo ahora basta añadir 嗎 al final.",
+        "en": "To ask if someone is doing an action right now, simply end with 嗎."
+      }
+    }
+  ],
+  "dialogueComplete": [
+    {
+      "id": "accc_b1l7_dc_01",
+      "difficulty": "basico",
+      "turnos": [
+        { "hablante": "A", "texto": "這是你的書法書嗎？我可以看看嗎？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["不行，我在寫書法。", "這是教室的書，我不看。", "我有空，可是沒問題。", "可以，沒問題！"],
+      "respuesta_correcta": 3,
+      "targetWords": ["可以", "沒問題", "書法"],
+      "explanation": {
+        "es": "Ante una petición de permiso con 可以…嗎？, se concede con 可以，沒問題！",
+        "en": "To grant permission after 可以…嗎？, answer 可以，沒問題！"
+      }
+    },
+    {
+      "id": "accc_b1l7_dc_02",
+      "difficulty": "estandar",
+      "turnos": [
+        { "hablante": "A", "texto": "對了，你昨天下午去哪裡？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["我到銀行去，還在教室寫字。", "我明天下午要去銀行。", "我剛下課，要去圖書館。", "今天中午我在宿舍吃午餐。"],
+      "respuesta_correcta": 0,
+      "targetWords": ["對了", "下午", "銀行", "寫", "字"],
+      "explanation": {
+        "es": "Responde exactamente a dónde fue ayer por la tarde.",
+        "en": "Directly answers where he went yesterday afternoon."
+      }
+    },
+    {
+      "id": "accc_b1l7_dc_03",
+      "difficulty": "avanzado",
+      "turnos": [
+        { "hablante": "A", "texto": "我今天下午有事，不能跟你去KTV唱歌。" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["沒問題，我們兩點半見面！", "沒問題！下次有空再一起去，再見！", "我下午也有空，可是你不能去。", "對了，KTV九點開始。"],
+      "respuesta_correcta": 1,
+      "targetWords": ["有事", "沒問題", "下次", "有空", "再見"],
+      "explanation": {
+        "es": "Cierra la conversación amablemente proponiendo verse la próxima vez (下次有空).",
+        "en": "Closes politely by suggesting going together next time (下次有空)."
+      }
+    }
+  ],
+  "readingVF": [
+    {
+      "id": "accc_b1l7_rvf_01",
+      "difficulty": "basico",
+      "titulo": "我的書法課",
+      "historia": "我最近開始學書法，覺得非常有意思！我的書法課從下午兩點到四點。每天下課的時候，我都跟朋友在教室寫字，可是今天我有事，得去銀行，不能去寫書法。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l7_rvf_01_q1",
+          "afirmacion": "他覺得學書法很有意思。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Dice 我最近開始學書法，覺得很有意思。",
+            "en": "He says learning calligraphy is very interesting (很有意思)."
+          }
+        },
+        {
+          "id": "accc_b1l7_rvf_01_q2",
+          "afirmacion": "他的書法課早上九點開始。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "El texto dice 從下午兩點到四點 (de 2 a 4 PM).",
+            "en": "The class is from 2:00 PM to 4:00 PM."
+          }
+        },
+        {
+          "id": "accc_b1l7_rvf_01_q3",
+          "afirmacion": "他今天得去銀行。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Dice 可是今天我有事，得去銀行。",
+            "en": "It states he has to go to the bank today."
+          }
+        }
+      ],
+      "targetWords": ["書法", "課", "有意思", "從", "到", "下課", "銀行", "得"]
+    },
+    {
+      "id": "accc_b1l7_rvf_02",
+      "difficulty": "estandar",
+      "titulo": "大安KTV唱歌",
+      "historia": "後天下午王先生和林小姐想去大安KTV唱歌。林小姐問：「我們幾點見面？」王先生說：「午餐結束以後，兩點半見面怎麼樣？」林小姐說：「好啊，沒問題！」",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l7_rvf_02_q1",
+          "afirmacion": "他們要去大安銀行見面。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Van al karaoke 大安KTV, no al banco.",
+            "en": "They are going to Daan KTV, not the bank."
+          }
+        },
+        {
+          "id": "accc_b1l7_rvf_02_q2",
+          "afirmacion": "他們兩點半見面。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Acordaron 兩點半見面怎麼樣？ — 好啊，沒問題！",
+            "en": "They agreed to meet at 2:30."
+          }
+        },
+        {
+          "id": "accc_b1l7_rvf_02_q3",
+          "afirmacion": "林小姐後天沒空。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Ella aceptó diciendo 好啊，沒問題！",
+            "en": "She agreed saying sounds good, no problem!"
+          }
+        }
+      ],
+      "targetWords": ["後天", "KTV", "唱歌", "見面", "午餐", "結束", "半"]
+    }
+  ],
+  "readingMcq": [
+    {
+      "id": "accc_b1l7_rm_01",
+      "difficulty": "basico",
+      "titulo": "籃球比賽",
+      "historia": "陳先生：你剛下課嗎？你現在在做什麼？\n李小姐：我剛下課。我現在在宿舍看籃球比賽。\n陳先生：我可以去看看嗎？\n李小姐：可以啊，可是這裡不可以吃東西。",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l7_rm_01_q1",
+          "pregunta": "李小姐現在在做什麼？",
+          "opciones": ["上書法課", "去銀行", "看籃球比賽", "唱歌"],
+          "respuesta_correcta": 2,
+          "explanation": {
+            "es": "Ella dice 我現在在宿舍看籃球比賽。",
+            "en": "She says she is watching a basketball game in the dorm."
+          }
+        },
+        {
+          "id": "accc_b1l7_rm_01_q2",
+          "pregunta": "在李小姐的宿舍不可以做什麼？",
+          "opciones": ["看比賽", "吃東西", "見面", "問問題"],
+          "respuesta_correcta": 1,
+          "explanation": {
+            "es": "Dice 可是這裡不可以吃東西。",
+            "en": "She says you cannot eat food there."
+          }
+        }
+      ],
+      "targetWords": ["剛", "下課", "籃球", "比賽", "可以", "東西"]
+    },
+    {
+      "id": "accc_b1l7_rm_02",
+      "difficulty": "avanzado",
+      "titulo": "忙不忙？",
+      "historia": "王同學每天都忙。早上他從八點到十點上中文課，中午去吃午餐，下午有時去寫書法。他朋友不是每天都有空，可是週末他們都會見面，一起運動或去唱歌。",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l7_rm_02_q1",
+          "pregunta": "王同學早上的中文課幾點結束？",
+          "opciones": ["八點", "九點", "十二點", "十點"],
+          "respuesta_correcta": 3,
+          "explanation": {
+            "es": "Dice 從八點到十點上中文課, así que termina a las 10:00.",
+            "en": "Class runs from 8:00 to 10:00, so it ends at 10:00."
+          }
+        },
+        {
+          "id": "accc_b1l7_rm_02_q2",
+          "pregunta": "王同學和朋友什麼時候見面？",
+          "opciones": ["週末", "每天早上", "每天中午", "每天下午"],
+          "respuesta_correcta": 0,
+          "explanation": {
+            "es": "Dice 可是週末他們都會見面。",
+            "en": "It states they meet every weekend."
+          }
+        }
+      ],
+      "targetWords": ["每", "天", "從", "到", "午餐", "有空", "見面"]
+    }
+  ],
+  "writingPrompts": [
+    {
+      "id": "accc_b1l7_wr_01",
+      "kind": "situational",
+      "difficulty": "basico",
+      "escenario": {
+        "es": "Indica a qué hora empieza y a qué hora termina una clase tuya.",
+        "en": "State what time one of your classes starts and ends."
+      },
+      "pregunta": "你的中文課幾點開始？幾點結束？",
+      "palabras_obligatorias": ["從", "到"],
+      "estructura_objetivo": "我的中文課從…點到…點。",
+      "respuestas_modelo": [
+        "我的中文課從早上九點到中午十二點。",
+        "我每天下午從兩點半到四點上中文課。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Usa correctamente 從 A 到 B?",
+          "¿Expresa las horas con 點 / 半 / 分?",
+          "¿Ordena el tiempo de mayor a menor (早上九點)?"
+        ],
+        "en": [
+          "Uses 從 A 到 B accurately?",
+          "Formats times with 點 / 半 / 分?",
+          "Orders time from larger to smaller (早上九點)?"
+        ]
+      },
+      "targetWords": ["從", "到", "點", "半", "開始", "結束"]
+    },
+    {
+      "id": "accc_b1l7_wr_02",
+      "kind": "required_word",
+      "difficulty": "estandar",
+      "escenario": {
+        "es": "Explica qué estás haciendo ahora mismo y aclara qué NO estás haciendo.",
+        "en": "Say what you are doing right now and clarify what you are NOT doing."
+      },
+      "pregunta": "請用「不是在」寫一個句子。",
+      "palabras_obligatorias": ["不是在"],
+      "estructura_objetivo": "我不是在 + VP1，我在 + VP2。",
+      "respuestas_modelo": [
+        "我不是在看書，我在寫書法。",
+        "他不是在唱歌，他在看籃球比賽。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Niega el aspecto progresivo con 不是在 (no 不在)?",
+          "¿Usa verbos de acción después de 在?",
+          "¿Contrasta ambas acciones con claridad?"
+        ],
+        "en": [
+          "Negates the progressive aspect with 不是在?",
+          "Uses action verbs after 在?",
+          "Contrasts both actions clearly?"
+        ]
+      },
+      "targetWords": ["不是", "在", "書法", "比賽"]
+    },
+    {
+      "id": "accc_b1l7_wr_03",
+      "kind": "situational",
+      "difficulty": "avanzado",
+      "escenario": {
+        "es": "Describe tu rutina diaria usando 每 y 都, o menciona una regla con 可以 / 不可以.",
+        "en": "Describe your daily routine with 每 and 都, or state a rule with 可以 / 不可以."
+      },
+      "pregunta": "請用「每」和「都」寫一個句子。",
+      "palabras_obligatorias": ["每", "都"],
+      "estructura_objetivo": "每 + M + N + 都 + VP",
+      "respuestas_modelo": [
+        "我每天早上都喝咖啡，下午去圖書館看書。",
+        "他每個週末都跟朋友去KTV唱歌。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Empareja 每 + M con 都 antes del verbo?",
+          "¿Combina tiempo y lugar en orden natural?",
+          "¿Usa vocabulario de Taiwán adecuado?"
+        ],
+        "en": [
+          "Pairs 每 + M with 都 before the verb?",
+          "Combines time and place in natural order?",
+          "Uses authentic Taiwan vocabulary?"
+        ]
+      },
+      "targetWords": ["每", "都", "天", "圖書館"]
+    }
+  ]
+}

@@ -1,0 +1,549 @@
+{
+  "bankId": "accc-b1-l2",
+  "book": 1,
+  "lesson": 2,
+  "listeningMcq": [
+    {
+      "id": "accc_b1l2_lm_01",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "請問，你家有幾個人？" },
+        { "hablante": "F", "genero": "female", "texto": "我家有五個人：爸爸、媽媽、兩個哥哥和我。" }
+      ],
+      "pregunta": "這位小姐有幾個哥哥？",
+      "opciones": ["一個", "兩個", "三個", "五個"],
+      "respuesta_correcta": 1,
+      "targetWords": ["家", "幾", "哥哥", "兩"],
+      "explanation": {
+        "es": "En su familia hay 5 personas en total, y dice específicamente 兩個哥哥 (dos hermanos mayores).",
+        "en": "There are 5 people total in her family, and she specifically says 兩個哥哥 (two older brothers)."
+      }
+    },
+    {
+      "id": "accc_b1l2_lm_02",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "這張照片真好看！他們都是你的家人嗎？" },
+        { "hablante": "M", "genero": "male", "texto": "不都是，這個漂亮的小姐是我的老師。" }
+      ],
+      "pregunta": "照片裡的人都是他的家人嗎？",
+      "opciones": ["不是，有一個是老師。", "是，他們都是家人。", "他沒有家人。", "他沒有照片。"],
+      "respuesta_correcta": 0,
+      "targetWords": ["照片", "家人", "都", "漂亮", "老師"],
+      "explanation": {
+        "es": "不都是 indica negación parcial (no todos). La señorita bonita es su maestra.",
+        "en": "不都是 expresses partial negation (not all). The pretty woman is his teacher."
+      }
+    },
+    {
+      "id": "accc_b1l2_lm_03",
+      "difficulty": "estandar",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "李老師，你有兄弟姐妹嗎？" },
+        { "hablante": "F", "genero": "female", "texto": "我沒有兄弟，我有一個姐姐和一個妹妹。" }
+      ],
+      "pregunta": "李老師有沒有哥哥？",
+      "opciones": ["她有兩個哥哥。", "她有五個兄弟。", "她沒有哥哥。", "她只有一個哥哥。"],
+      "respuesta_correcta": 2,
+      "targetWords": ["兄弟", "姐妹", "沒有", "姐姐", "妹妹"],
+      "explanation": {
+        "es": "La profesora Li dice 我沒有兄弟 (no tengo hermanos varones), solo hermanas.",
+        "en": "Teacher Li says 我沒有兄弟 (I have no brothers), only sisters."
+      }
+    },
+    {
+      "id": "accc_b1l2_lm_04",
+      "difficulty": "avanzado",
+      "tipo": "enunciado",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "伯母好！您的房子很好看。我們都很喜歡看您的照片和書。" }
+      ],
+      "pregunta": "這位小姐覺得伯母的房子怎麼樣？",
+      "opciones": ["很不好看", "她沒有房子", "她不喜歡書", "很好看"],
+      "respuesta_correcta": 3,
+      "targetWords": ["伯母", "您", "房子", "好看", "書"],
+      "explanation": {
+        "es": "Ella elogia directamente diciendo 您的房子很好看 (Su casa es muy bonita).",
+        "en": "She directly compliments her saying 您的房子很好看 (Your house is very nice)."
+      }
+    }
+  ],
+  "listeningDictation": [
+    {
+      "id": "accc_b1l2_ld_01",
+      "difficulty": "basico",
+      "texto": "伯母，您好！請進，請坐。",
+      "pinyin": "bómǔ nín hǎo qǐng jìn qǐng zuò",
+      "aceptables_hanzi": ["伯母您好請進請坐", "伯母，您好！請進，請坐"],
+      "pista": { "es": "Saludo respetuoso al recibir a una tía o señora mayor", "en": "Polite greeting welcoming an aunt or older lady" },
+      "targetWords": ["伯母", "您", "請進", "坐"],
+      "explanation": {
+        "es": "Se usa 您 (usted) para mostrar respeto hacia 伯母 (tía / señora mayor).",
+        "en": "您 (polite you) shows respect when addressing 伯母 (aunt / older woman)."
+      }
+    },
+    {
+      "id": "accc_b1l2_ld_02",
+      "difficulty": "estandar",
+      "texto": "我有兩張很好看的照片。",
+      "pinyin": "wǒ yǒu liǎng zhāng hěn hǎokàn de zhàopiàn",
+      "aceptables_hanzi": ["我有兩張很好看的照片"],
+      "pista": { "es": "Posees dos fotos muy bonitas", "en": "You have two very nice photos" },
+      "targetWords": ["有", "兩", "張", "好看", "照片"],
+      "explanation": {
+        "es": "Delante del clasificador 張 (para objetos planos como fotos) se usa 兩, no 二.",
+        "en": "Use 兩 (not 二) before measure words like 張 (for flat objects such as photos)."
+      }
+    },
+    {
+      "id": "accc_b1l2_ld_03",
+      "difficulty": "estandar",
+      "texto": "我的老師都沒有美國書。",
+      "pinyin": "wǒ de lǎoshī dōu méiyǒu měiguó shū",
+      "aceptables_hanzi": ["我的老師都沒有美國書"],
+      "pista": { "es": "Ninguno de tus profesores tiene libros estadounidenses", "en": "None of your teachers have American books" },
+      "targetWords": ["老師", "都", "沒", "書"],
+      "explanation": {
+        "es": "Con el verbo 有, la negación siempre es 沒 (沒有), nunca 不.",
+        "en": "The verb 有 is always negated with 沒 (沒有), never with 不."
+      }
+    },
+    {
+      "id": "accc_b1l2_ld_04",
+      "difficulty": "avanzado",
+      "texto": "我們不都是臺灣人，他爸爸是日本人。",
+      "pinyin": "wǒmen bù dōu shì táiwānrén tā bàba shì rìběnrén",
+      "aceptables_hanzi": ["我們不都是臺灣人他爸爸是日本人", "我們不都是臺灣人，他爸爸是日本人"],
+      "pista": { "es": "Negación parcial con 不都", "en": "Partial negation with 不都" },
+      "targetWords": ["都", "不", "爸爸", "臺灣", "日本"],
+      "explanation": {
+        "es": "不都是 significa no todos son (negación parcial), distinto de 都不是 (ninguno es).",
+        "en": "不都是 means not all are (partial negation), unlike 都不是 (none are)."
+      }
+    }
+  ],
+  "clozeDrag": [
+    {
+      "id": "accc_b1l2_cd_01",
+      "difficulty": "basico",
+      "oracion": "我媽媽有兩[ ___ ]好看的照片。",
+      "palabra_faltante": "張",
+      "distractores": ["個", "兩"],
+      "targetWords": ["張", "照片"],
+      "explanation": {
+        "es": "照片 (fotografía) es un objeto plano y usa el clasificador 張.",
+        "en": "照片 (photo) is a flat object and takes the measure word 張."
+      }
+    },
+    {
+      "id": "accc_b1l2_cd_02",
+      "difficulty": "basico",
+      "oracion": "你[ ___ ]有幾個家人？",
+      "palabra_faltante": "家",
+      "distractores": ["書", "誰"],
+      "targetWords": ["家", "幾", "家人"],
+      "explanation": {
+        "es": "你家 significa tu casa/familia. En relaciones familiares cercanas se puede omitir 的.",
+        "en": "你家 means your household/family; 的 is commonly omitted with close family nouns."
+      }
+    },
+    {
+      "id": "accc_b1l2_cd_03",
+      "difficulty": "estandar",
+      "oracion": "我們[ ___ ]沒有哥哥，只有姐姐。",
+      "palabra_faltante": "都",
+      "distractores": ["很", "的"],
+      "targetWords": ["都", "沒", "哥哥", "姐姐"],
+      "explanation": {
+        "es": "都 se coloca después del sujeto plural (我們) y antes de la negación 沒有.",
+        "en": "都 follows the plural subject (我們) and precedes the negation 沒有."
+      }
+    },
+    {
+      "id": "accc_b1l2_cd_04",
+      "difficulty": "avanzado",
+      "oracion": "這是[ ___ ]漂亮的小姐？她姓李嗎？",
+      "palabra_faltante": "誰",
+      "distractores": ["幾", "多"],
+      "targetWords": ["誰", "漂亮", "小姐"],
+      "explanation": {
+        "es": "La frase pregunta por la identidad de una persona desconocida: 誰 (quién).",
+        "en": "The sentence asks about the identity of someone unknown: 誰 (who)."
+      }
+    }
+  ],
+  "sentenceScramble": [
+    {
+      "id": "accc_b1l2_ss_01",
+      "difficulty": "basico",
+      "pista": { "es": "Todos nosotros somos taiwaneses.", "en": "We are all Taiwanese." },
+      "fichas": ["是", "臺灣人", "我們", "都"],
+      "respuestas_validas": ["我們都是臺灣人"],
+      "targetGrammar": "S (plural) + 都 + VP",
+      "targetWords": ["都", "是", "臺灣"],
+      "explanation": {
+        "es": "都 siempre va después del sujeto plural 我們 y antes del verbo 是.",
+        "en": "都 always goes after the plural subject 我們 and before the verb 是."
+      }
+    },
+    {
+      "id": "accc_b1l2_ss_02",
+      "difficulty": "estandar",
+      "pista": { "es": "El hermano mayor de él no tiene libros.", "en": "His older brother does not have books." },
+      "fichas": ["書", "哥哥", "沒有", "他的"],
+      "respuestas_validas": ["他的哥哥沒有書"],
+      "targetGrammar": "S + 沒有 + O",
+      "targetWords": ["的", "哥哥", "沒", "有", "書"],
+      "explanation": {
+        "es": "El posesivo 他的 va antes de 哥哥; 有 se niega con 沒.",
+        "en": "The possessive 他的 precedes 哥哥; 有 is negated with 沒."
+      }
+    },
+    {
+      "id": "accc_b1l2_ss_03",
+      "difficulty": "estandar",
+      "pista": { "es": "¿Cuántas fotos bonitas tienes?", "en": "How many nice photos do you have?" },
+      "fichas": ["幾張", "你有", "好看的照片"],
+      "respuestas_validas": ["你有幾張好看的照片"],
+      "targetGrammar": "幾 + M + Vs + 的 + N",
+      "targetWords": ["幾", "張", "好看", "照片"],
+      "explanation": {
+        "es": "幾張 precede al sustantivo modificado con 的: 好看的照片。",
+        "en": "幾張 precedes the noun phrase modified by 的: 好看的照片。"
+      }
+    },
+    {
+      "id": "accc_b1l2_ss_04",
+      "difficulty": "avanzado",
+      "pista": { "es": "No todos ellos son profesores.", "en": "Not all of them are teachers." },
+      "fichas": ["老師", "不都", "是", "他們"],
+      "respuestas_validas": ["他們不都是老師"],
+      "targetGrammar": "S + 不都 + V (negación parcial)",
+      "targetWords": ["不", "都", "老師"],
+      "explanation": {
+        "es": "不都 expresa negación parcial (no todos), mientras que 都不 expresa negación total (ninguno).",
+        "en": "不都 expresses partial negation (not all), whereas 都不 expresses total negation (none)."
+      }
+    }
+  ],
+  "errorSpotting": [
+    {
+      "id": "accc_b1l2_es_01",
+      "difficulty": "basico",
+      "segmentos": ["我", "有", "二個", "妹妹。"],
+      "indice_error": 2,
+      "correcciones": ["兩個", "二張", "兩張", "幾個"],
+      "correccion_correcta": 0,
+      "oracion_corregida": "我有兩個妹妹。",
+      "targetGrammar": "兩 + M + N (no 二)",
+      "targetWords": ["兩", "個", "妹妹"],
+      "explanation": {
+        "es": "Antes de un clasificador como 個 siempre se usa 兩 en lugar de 二.",
+        "en": "Before a measure word like 個, always use 兩 instead of 二."
+      }
+    },
+    {
+      "id": "accc_b1l2_es_02",
+      "difficulty": "estandar",
+      "segmentos": ["他", "不有", "漂亮的", "房子。"],
+      "indice_error": 1,
+      "correcciones": ["有不", "沒有", "都", "很"],
+      "correccion_correcta": 1,
+      "oracion_corregida": "他沒有漂亮的房子。",
+      "targetGrammar": "Negación de 有 con 沒",
+      "targetWords": ["沒", "有", "漂亮", "房子"],
+      "explanation": {
+        "es": "El verbo 有 nunca se niega con 不; siempre debe negarse con 沒 (沒有).",
+        "en": "The verb 有 is never negated with 不; always negate it with 沒 (沒有)."
+      }
+    },
+    {
+      "id": "accc_b1l2_es_03",
+      "difficulty": "avanzado",
+      "segmentos": ["都", "我們", "是", "李老師的家人。"],
+      "indice_error": 0,
+      "correcciones": ["誰", "幾", "(mover 都 después de 我們)", "沒有"],
+      "correccion_correcta": 2,
+      "oracion_corregida": "我們都是李老師的家人。",
+      "targetGrammar": "Posición de 都 (después del sujeto)",
+      "targetWords": ["都", "老師", "家人"],
+      "explanation": {
+        "es": "都 no puede ir antes del sujeto; siempre va entre el sujeto plural y el verbo.",
+        "en": "都 cannot precede the subject; it must sit between the plural subject and the verb."
+      }
+    }
+  ],
+  "dialogueComplete": [
+    {
+      "id": "accc_b1l2_dc_01",
+      "difficulty": "basico",
+      "turnos": [
+        { "hablante": "A", "texto": "請進，請坐！你要喝什麼？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["不客氣，請喝書！", "我有五個人。", "謝謝，您不喝烏龍茶嗎？", "謝謝伯母！我要烏龍茶。"],
+      "respuesta_correcta": 3,
+      "targetWords": ["請進", "坐", "伯母", "烏龍茶"],
+      "explanation": {
+        "es": "Al entrar en una casa y recibir una bebida, se agradece a la anfitriona y se responde qué se desea tomar.",
+        "en": "When invited in and offered a drink, thank the host and say what you would like to drink."
+      }
+    },
+    {
+      "id": "accc_b1l2_dc_02",
+      "difficulty": "estandar",
+      "turnos": [
+        { "hablante": "A", "texto": "這張照片上的小姐是誰？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["那是我的妹妹。", "這張照片是我的。", "小姐沒有漂亮的書。", "謝謝，我是妹妹。"],
+      "respuesta_correcta": 0,
+      "targetWords": ["照片", "小姐", "誰", "妹妹"],
+      "explanation": {
+        "es": "La pregunta pide identificar a la chica de la foto (誰), así que 那是我的妹妹 responde directamente.",
+        "en": "The question asks who the young woman in the photo is, so 那是我的妹妹 answers directly."
+      }
+    },
+    {
+      "id": "accc_b1l2_dc_03",
+      "difficulty": "avanzado",
+      "turnos": [
+        { "hablante": "A", "texto": "你和哥哥都喜歡看書嗎？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["是，我們都沒有哥哥。", "不，我們不都喜歡。我喜歡看書，哥哥喜歡照相。", "不，我喜歡看書，哥哥也喜歡看書。", "我們都喜歡照相，不喜歡看書。"],
+      "respuesta_correcta": 1,
+      "targetWords": ["都", "看書", "照相", "哥哥"],
+      "explanation": {
+        "es": "Aplica correctamente la negación parcial 不都 para contrastar gustos entre dos personas.",
+        "en": "Properly uses partial negation 不都 to contrast the two brothers’ preferences."
+      }
+    }
+  ],
+  "readingVF": [
+    {
+      "id": "accc_b1l2_rvf_01",
+      "difficulty": "basico",
+      "titulo": "我的家人照片",
+      "historia": "伯母您好！這是我的家人照片。我家有五個人：爸爸、媽媽、哥哥、妹妹和我。我哥哥的房子很好看，妹妹的書很多。我爸爸和媽媽都喜歡照相。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l2_rvf_01_q1",
+          "afirmacion": "他家有五個人。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "El texto dice 我家有五個人。",
+            "en": "The passage says 我家有五個人."
+          }
+        },
+        {
+          "id": "accc_b1l2_rvf_01_q2",
+          "afirmacion": "他沒有妹妹。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "El texto menciona a su hermana menor (妹妹) y dice 妹妹的書很多。",
+            "en": "The passage mentions his younger sister (妹妹) and notes she has many books."
+          }
+        },
+        {
+          "id": "accc_b1l2_rvf_01_q3",
+          "afirmacion": "他的爸爸和媽媽都喜歡照相。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Dice textualmente 我爸爸和媽媽都喜歡照相。",
+            "en": "It explicitly says 我爸爸和媽媽都喜歡照相."
+          }
+        }
+      ],
+      "targetWords": ["照片", "家人", "五", "房子", "書", "照相"]
+    },
+    {
+      "id": "accc_b1l2_rvf_02",
+      "difficulty": "estandar",
+      "titulo": "李老師和他的書",
+      "historia": "李老師是臺灣人。他沒有哥哥，他有兩個漂亮的姐姐。李老師有很多書，他喜歡在家看書，他爸爸和媽媽都喜歡喝好喝的烏龍茶。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l2_rvf_02_q1",
+          "afirmacion": "李老師有兩個哥哥。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "El texto dice 他沒有哥哥，他有兩個漂亮的姐姐。",
+            "en": "The text says he has no older brothers, only two older sisters."
+          }
+        },
+        {
+          "id": "accc_b1l2_rvf_02_q2",
+          "afirmacion": "李老師有很多書。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "El texto afirma 李老師有很多中文書。",
+            "en": "The text says 李老師有很多中文書."
+          }
+        },
+        {
+          "id": "accc_b1l2_rvf_02_q3",
+          "afirmacion": "李老師不喜歡烏龍茶。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "El texto dice que le gusta tomar té oolong delicioso (喜歡喝好喝的烏龍茶).",
+            "en": "The text says he likes drinking delicious oolong tea."
+          }
+        }
+      ],
+      "targetWords": ["老師", "姐姐", "多", "看書", "烏龍茶"]
+    }
+  ],
+  "readingMcq": [
+    {
+      "id": "accc_b1l2_rm_01",
+      "difficulty": "basico",
+      "titulo": "誰的書？",
+      "historia": "王小姐：請進，請坐！這兩張照片真好看！\n陳先生：謝謝！這是我爸爸和媽媽。\n王小姐：誰的書很多？\n陳先生：我姐姐的書很多，我哥哥沒有書，他喜歡照相。",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l2_rm_01_q1",
+          "pregunta": "誰的書很多？",
+          "opciones": ["陳先生的哥哥", "王小姐", "陳先生的姐姐", "陳先生的媽媽"],
+          "respuesta_correcta": 2,
+          "explanation": {
+            "es": "Chen responde 我姐姐的書很多。",
+            "en": "Chen answers 我姐姐的書很多."
+          }
+        },
+        {
+          "id": "accc_b1l2_rm_01_q2",
+          "pregunta": "陳先生的哥哥喜歡什麼？",
+          "opciones": ["看書", "照相", "喝咖啡", "看照片"],
+          "respuesta_correcta": 1,
+          "explanation": {
+            "es": "El texto dice 他喜歡照相。",
+            "en": "The text says 他喜歡照相."
+          }
+        }
+      ],
+      "targetWords": ["請進", "照片", "姐姐", "哥哥", "照相"]
+    },
+    {
+      "id": "accc_b1l2_rm_02",
+      "difficulty": "avanzado",
+      "titulo": "兄弟姐妹",
+      "historia": "我叫林華，我的家人都不是美國人，我們都是臺灣人。我有兩張家人的照片，一張好看，一張不好看。伯母說：「你們都有兄弟姐妹嗎？」我說：「我和王先生都有妹妹，李小姐沒有妹妹。」",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l2_rm_02_q1",
+          "pregunta": "誰沒有妹妹？",
+          "opciones": ["林華", "王先生", "伯母", "李小姐"],
+          "respuesta_correcta": 3,
+          "explanation": {
+            "es": "Al final dice 我和王先生都有妹妹，李小姐沒有。",
+            "en": "The last line states that Lin Hua and Mr. Wang have younger sisters, but Miss Li does not."
+          }
+        },
+        {
+          "id": "accc_b1l2_rm_02_q2",
+          "pregunta": "林華有幾張家人的照片？",
+          "opciones": ["兩張", "五張", "沒有照片", "一張"],
+          "respuesta_correcta": 0,
+          "explanation": {
+            "es": "El texto dice 我有兩張家人的照片。",
+            "en": "The text explicitly says 我有兩張家人的照片."
+          }
+        }
+      ],
+      "targetWords": ["兄弟", "姐妹", "照片", "伯母", "妹妹"]
+    }
+  ],
+  "writingPrompts": [
+    {
+      "id": "accc_b1l2_wr_01",
+      "kind": "situational",
+      "difficulty": "basico",
+      "escenario": {
+        "es": "Presenta brevemente a tu familia indicando cuántas personas son y cuántos hermanos o hermanas tienes.",
+        "en": "Briefly introduce your family, stating how many people there are and how many siblings you have."
+      },
+      "pregunta": "你家有幾個人？你有兄弟姐妹嗎？",
+      "palabras_obligatorias": ["家", "有"],
+      "estructura_objetivo": "我家有…個人 / 我沒有…",
+      "respuestas_modelo": [
+        "我家有五個人：爸爸、媽媽、哥哥、妹妹和我。",
+        "我家有兩個人。我沒有哥哥，我有一個姐姐。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Usa correctamente 家 y 有 (y 沒有 si niega)?",
+          "¿Emplea 兩 (no 二) si menciona dos personas y el clasificador 個?",
+          "¿El orden y la puntuación son claros?"
+        ],
+        "en": [
+          "Uses 家 and 有 (and 沒有 for negation) properly?",
+          "Uses 兩 (not 二) before 個 if mentioning two people?",
+          "Clear word order and punctuation?"
+        ]
+      },
+      "targetWords": ["家", "有", "個", "兄弟", "姐妹"]
+    },
+    {
+      "id": "accc_b1l2_wr_02",
+      "kind": "required_word",
+      "difficulty": "estandar",
+      "escenario": {
+        "es": "Muestras dos fotos muy bonitas a tu profesora y usas el clasificador correcto.",
+        "en": "You show two nice photos to your teacher using the correct measure word."
+      },
+      "pregunta": "請用「張」和「照片」寫一個句子。",
+      "palabras_obligatorias": ["張", "照片"],
+      "estructura_objetivo": "Num + 張 + (Adj + 的 +) 照片",
+      "respuestas_modelo": [
+        "老師，我有兩張很好看的照片。",
+        "這張照片是我的家人，漂亮嗎？"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Empareja correctamente el clasificador 張 con 照片?",
+          "¿Usa 兩 si indica dos fotos?",
+          "¿Coloca 的 correctamente si añade un adjetivo como 好看 o 漂亮?"
+        ],
+        "en": [
+          "Correctly pairs the measure word 張 with 照片?",
+          "Uses 兩 if mentioning two photos?",
+          "Places 的 properly if adding a state verb modifier?"
+        ]
+      },
+      "targetWords": ["張", "照片", "兩", "好看"]
+    },
+    {
+      "id": "accc_b1l2_wr_03",
+      "kind": "situational",
+      "difficulty": "avanzado",
+      "escenario": {
+        "es": "Aclara que no todos en un grupo son estadounidenses o que no todos tienen el mismo gusto.",
+        "en": "Clarify that not everyone in a group is American or shares the same preference."
+      },
+      "pregunta": "請用「都」回答：你們都是美國人嗎？",
+      "palabras_obligatorias": ["都"],
+      "estructura_objetivo": "我們不都是… / 我們都不是…",
+      "respuestas_modelo": [
+        "我們不都是美國人，我是臺灣人，他是美國人。",
+        "不是，我們都不是美國人，我們都是日本人。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Coloca 都 después del sujeto plural (我們)?",
+          "¿Distingue correctamente 不都 (no todos) de 都不 (ninguno)?",
+          "¿Justifica la respuesta con información coherente?"
+        ],
+        "en": [
+          "Places 都 after the plural subject (我們)?",
+          "Distinguishes 不都 (not all) from 都不 (none)?",
+          "Supports the answer coherently?"
+        ]
+      },
+      "targetWords": ["都", "美國", "臺灣", "日本"]
+    }
+  ]
+}

@@ -36,7 +36,7 @@
         rel="stylesheet">
 
     <!-- App Styles -->
-    <link rel="stylesheet" href="css/styles.css?v=4.6.1">
+    <link rel="stylesheet" href="css/styles.css?v=5.8.0">
 
     <!-- CDN Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
@@ -345,7 +345,7 @@
         <div class="section" id="section-estudio">
             <div class="page-body">
                 <div class="study-focus-bar">
-                    <!-- Izquierda: Lecciones (agrupadas por Libro) + Pendientes -->
+                    <!-- Izquierda: Lecciones (agrupadas por Libro) + TOCFL + Pendientes -->
                     <div class="study-focus-left">
                         <div class="filter-dropdown" data-dropdown="study-lessons">
                             <button type="button" class="filter-dropdown-trigger" aria-expanded="false">
@@ -363,7 +363,7 @@
                         </button>
                     </div>
 
-                    <!-- Centro: Segmented Control de Modalidad (3 pestañas) -->
+                    <!-- Centro: Segmented Control de Modalidad (4 pestañas) -->
                     <div class="study-mode-segmented" role="tablist" data-i18n-aria="studyModeTablistAria" aria-label="Modalidad de estudio">
                         <button type="button" class="study-mode-tab active" data-study-mode="caracteres" role="tab">
                             <span data-i18n="studyTabCharsShort">Caracteres</span>
@@ -373,6 +373,9 @@
                         </button>
                         <button type="button" class="study-mode-tab" data-study-mode="definicion" role="tab">
                             <span data-i18n="studyTabDefShort">Definición</span>
+                        </button>
+                        <button type="button" class="study-mode-tab" data-study-mode="escucha" role="tab">
+                            <span data-i18n="studyTabListenShort">Escucha</span>
                         </button>
                     </div>
 
@@ -684,7 +687,7 @@
             <div class="settings-section" style="margin-top: 1.25rem; padding-top: 1.15rem; border-top: 1px solid var(--border-color);">
                 <label class="settings-section-title" for="settings-gemini-key">
                     <span data-i18n="settingsGeminiTitle">Clave API de Gemini (Opcional)</span>
-                    <span class="settings-section-subtitle" data-i18n="settingsGeminiSubtitle">Para análisis pedagógico con IA y simulación de examen con Gemini</span>
+                    <span class="settings-section-subtitle" data-i18n="settingsGeminiSubtitle">Para el Constructor, Conversación y corrección opcional de redacción</span>
                 </label>
                 <div style="position:relative; margin-top: 0.35rem;">
                     <input type="password" id="settings-gemini-key" placeholder="AIzaSy..." style="width:100%; padding-right:2.5rem; height: 40px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); padding-left: 0.75rem;">
@@ -734,21 +737,22 @@
 
     <!-- ======================== JAVASCRIPT MODULES ======================== -->
     <!-- Load order matters: config → i18n (loads core.json + active locale JSONs) → storage → srs → syntax-engine → components → ai → builder → study → pdf → exam → tts → app -->
-    <script src="js/config.js?v=5.1.1"></script>
-    <script src="js/i18n.js?v=5.1.1"></script>
-    <script src="js/storage.js?v=5.1.1"></script>
-    <script src="js/srs.js?v=5.1.1"></script>
-    <script src="js/syntax-engine.js?v=5.1.1"></script>
-    <script src="js/components.js?v=5.1.1"></script>
-    <script src="js/ai.js?v=5.1.1"></script>
-    <script src="js/stt.js?v=5.1.1"></script>
-    <script src="js/builder.js?v=5.1.1"></script>
-    <script src="js/quick-oral.js?v=5.1.1"></script>
-    <script src="js/study.js?v=5.1.1"></script>
-    <script src="js/pdf.js?v=5.1.1"></script>
-    <script src="js/exam.js?v=5.1.1"></script>
-    <script src="js/tts.js?v=5.1.1"></script>
-    <script src="js/app.js?v=5.1.1"></script>
+    <script src="js/config.js?v=5.8.0"></script>
+    <script src="js/i18n.js?v=5.8.0"></script>
+    <script src="js/storage.js?v=5.8.0"></script>
+    <script src="js/srs.js?v=5.8.0"></script>
+    <script src="js/syntax-engine.js?v=5.8.0"></script>
+    <script src="js/components.js?v=5.8.0"></script>
+    <script src="js/ai.js?v=5.8.0"></script>
+    <script src="js/stt.js?v=5.8.0"></script>
+    <script src="js/builder.js?v=5.8.0"></script>
+    <script src="js/quick-oral.js?v=5.8.0"></script>
+    <script src="js/study.js?v=5.8.0"></script>
+    <script src="js/pdf.js?v=5.8.0"></script>
+    <script src="js/tocfl-exam.js?v=5.8.0"></script>
+    <script src="js/exam.js?v=5.8.0"></script>
+    <script src="js/tts.js?v=5.8.0"></script>
+    <script src="js/app.js?v=5.8.0"></script>
 
 </body>
 

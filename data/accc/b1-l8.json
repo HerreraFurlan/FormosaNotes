@@ -1,0 +1,549 @@
+{
+  "bankId": "accc-b1-l8",
+  "book": 1,
+  "lesson": 8,
+  "listeningMcq": [
+    {
+      "id": "accc_b1l8_lm_01",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "你們怎麼去故宮博物院？" },
+        { "hablante": "F", "genero": "female", "texto": "我們先坐捷運，再坐公車。不騎機車。" }
+      ],
+      "pregunta": "他們怎麼去故宮博物院？",
+      "opciones": ["坐捷運和公車", "騎機車", "坐火車", "坐計程車"],
+      "respuesta_correcta": 0,
+      "targetWords": ["怎麼", "故宮博物院", "捷運", "公車", "機車"],
+      "explanation": {
+        "es": "Ella explica 我們先坐捷運，再坐公車 (primero tomamos el MRT y luego el autobús).",
+        "en": "She explains they take the MRT first, then the bus."
+      }
+    },
+    {
+      "id": "accc_b1l8_lm_02",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "去臺南坐高鐵好還是坐火車好？" },
+        { "hablante": "M", "genero": "male", "texto": "坐高鐵又快又舒服，可是車票比火車貴。" }
+      ],
+      "pregunta": "坐高鐵怎麼樣？",
+      "opciones": ["又慢又貴", "又快又舒服，可是比較貴", "比火車便宜", "非常慢"],
+      "respuesta_correcta": 1,
+      "targetWords": ["臺南", "高鐵", "火車", "又", "快", "舒服", "車票", "比"],
+      "explanation": {
+        "es": "Dice 坐高鐵又快又舒服，可是車票比火車貴 (rápido y cómodo, pero el boleto es más caro que el tren).",
+        "en": "He says the HSR is fast and comfortable, though the ticket costs more than the regular train."
+      }
+    },
+    {
+      "id": "accc_b1l8_lm_03",
+      "difficulty": "estandar",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "你明天跟誰去參觀故宮？" },
+        { "hablante": "F", "genero": "female", "texto": "我跟我的美國同學一起去，我們想看古代的東西。" }
+      ],
+      "pregunta": "這位小姐明天跟誰去參觀故宮？",
+      "opciones": ["跟爸爸", "跟老闆", "跟美國同學", "跟老師"],
+      "respuesta_correcta": 2,
+      "targetWords": ["跟", "參觀", "故宮", "同學", "古代"],
+      "explanation": {
+        "es": "Ella responde 我跟我的美國同學一起去 (voy con mi compañero estadounidense).",
+        "en": "She replies she is going with her American classmate."
+      }
+    },
+    {
+      "id": "accc_b1l8_lm_04",
+      "difficulty": "avanzado",
+      "tipo": "enunciado",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "我昨天在便利商店買高鐵車票，非常方便！可是今天去網路上看，差不多都賣完了。我們坐公車去臺南要五個鐘頭，太慢了。" }
+      ],
+      "pregunta": "他昨天在哪裡買高鐵車票？",
+      "opciones": ["捷運站", "網路上", "火車站", "便利商店"],
+      "respuesta_correcta": 3,
+      "targetWords": ["便利商店", "高鐵", "車票", "網路上", "鐘頭", "慢"],
+      "explanation": {
+        "es": "Primera oración: 我昨天在便利商店買高鐵車票 (compró el boleto en una tienda de conveniencia).",
+        "en": "First sentence: he bought the HSR ticket at a convenience store."
+      }
+    }
+  ],
+  "listeningDictation": [
+    {
+      "id": "accc_b1l8_ld_01",
+      "difficulty": "basico",
+      "texto": "坐捷運比坐公車快。",
+      "pinyin": "zuò jiéyùn bǐ zuò gōngchē kuài",
+      "aceptables_hanzi": ["坐捷運比坐公車快", "坐捷運比公車快"],
+      "pista": { "es": "Comparación explícita con 比: MRT vs autobús", "en": "Explicit comparison with 比: MRT vs bus" },
+      "targetWords": ["坐", "捷運", "比", "公車", "快"],
+      "explanation": {
+        "es": "Patrón comparativo A + 比 + B + Vs (sin 很 ni 非常).",
+        "en": "Comparison pattern A + 比 + B + Vs (without 很 or 非常)."
+      }
+    },
+    {
+      "id": "accc_b1l8_ld_02",
+      "difficulty": "estandar",
+      "texto": "這家餐廳又便宜又好吃。",
+      "pinyin": "zhè jiā cāntīng yòu piányí yòu hǎochī",
+      "aceptables_hanzi": ["這家餐廳又便宜又好吃"],
+      "pista": { "es": "Patrón correlativo 又…又…", "en": "Correlative pattern 又…又…" },
+      "targetWords": ["又", "便宜", "好吃"],
+      "explanation": {
+        "es": "又 + Vs1 + 又 + Vs2 une dos cualidades simultáneas (barato y rico).",
+        "en": "又 + Vs1 + 又 + Vs2 joins two simultaneous qualities (cheap and delicious)."
+      }
+    },
+    {
+      "id": "accc_b1l8_ld_03",
+      "difficulty": "estandar",
+      "texto": "我週末跟同學去參觀故宮。",
+      "pinyin": "wǒ zhōumò gēn tóngxué qù cānguān gùgōng",
+      "aceptables_hanzi": ["我週末跟同學去參觀故宮", "週末我跟同學去參觀故宮"],
+      "pista": { "es": "Ir con un compañero a visitar el Museo del Palacio Nacional", "en": "Going with a classmate to visit the National Palace Museum" },
+      "targetWords": ["跟", "同學", "參觀", "故宮"],
+      "explanation": {
+        "es": "跟 + persona va antes del verbo 去參觀.",
+        "en": "跟 + person goes before the verb phrase 去參觀."
+      }
+    },
+    {
+      "id": "accc_b1l8_ld_04",
+      "difficulty": "avanzado",
+      "texto": "坐高鐵到臺南差不多兩個鐘頭。",
+      "pinyin": "zuò gāotiě dào táinán chàbùduō liǎng ge zhōngtóu",
+      "aceptables_hanzi": ["坐高鐵到臺南差不多兩個鐘頭", "坐高鐵到台南差不多兩個鐘頭"],
+      "pista": { "es": "Duración aproximada en tren de alta velocidad", "en": "Approximate travel time on the HSR" },
+      "targetWords": ["高鐵", "臺南", "差不多", "鐘頭"],
+      "explanation": {
+        "es": "差不多 significa aproximadamente; 鐘頭 es el término natural en Taiwán para hora (duración).",
+        "en": "差不多 means approximately; 鐘頭 is the common Taiwan word for hour (duration)."
+      }
+    }
+  ],
+  "clozeDrag": [
+    {
+      "id": "accc_b1l8_cd_01",
+      "difficulty": "basico",
+      "oracion": "爸爸每天[ ___ ]機車去學校。",
+      "palabra_faltante": "騎",
+      "distractores": ["坐", "逛"],
+      "targetWords": ["騎", "機車"],
+      "explanation": {
+        "es": "En Taiwán para 機車 (moto/scooter) se usa 騎 (montar), no 坐.",
+        "en": "In Taiwan, scooters (機車) take the verb 騎 (ride), not 坐."
+      }
+    },
+    {
+      "id": "accc_b1l8_cd_02",
+      "difficulty": "basico",
+      "oracion": "坐高鐵去臺南要買兩[ ___ ]車票。",
+      "palabra_faltante": "張",
+      "distractores": ["支", "碗"],
+      "targetWords": ["張", "車票", "高鐵"],
+      "explanation": {
+        "es": "車票 (boleto) es un objeto plano y usa el clasificador 張.",
+        "en": "車票 (ticket) is a flat object and takes the measure word 張."
+      }
+    },
+    {
+      "id": "accc_b1l8_cd_03",
+      "difficulty": "estandar",
+      "oracion": "去便利商店，[ ___ ]公車比較快還是坐捷運？",
+      "palabra_faltante": "坐",
+      "distractores": ["騎", "比"],
+      "targetWords": ["坐", "公車", "捷運", "比較"],
+      "explanation": {
+        "es": "Para autobús (公車) y MRT (捷運) siempre se usa el verbo 坐.",
+        "en": "For buses (公車) and MRT (捷運), always use the verb 坐."
+      }
+    },
+    {
+      "id": "accc_b1l8_cd_04",
+      "difficulty": "avanzado",
+      "oracion": "這個手機[ ___ ]便宜又好看，我很喜歡。",
+      "palabra_faltante": "又",
+      "distractores": ["比", "跟"],
+      "targetWords": ["又", "便宜", "好看"],
+      "explanation": {
+        "es": "La estructura correlativa es 又 + A + 又 + B.",
+        "en": "The correlative pattern is 又 + A + 又 + B."
+      }
+    }
+  ],
+  "sentenceScramble": [
+    {
+      "id": "accc_b1l8_ss_01",
+      "difficulty": "basico",
+      "pista": { "es": "¿Cómo van ustedes?", "en": "How are you going?" },
+      "fichas": ["去", "你們", "怎麼"],
+      "respuestas_validas": ["你們怎麼去"],
+      "targetGrammar": "S + 怎麼 + V？",
+      "targetWords": ["怎麼", "去"],
+      "explanation": {
+        "es": "怎麼 va justo delante del verbo 去 para preguntar el medio o manera.",
+        "en": "怎麼 precedes the verb 去 to ask how/by what means."
+      }
+    },
+    {
+      "id": "accc_b1l8_ss_02",
+      "difficulty": "estandar",
+      "pista": { "es": "Ir en MRT es más rápido que ir en autobús.", "en": "Taking the MRT is faster than taking the bus." },
+      "fichas": ["快", "比坐公車", "坐捷運"],
+      "respuestas_validas": ["坐捷運比坐公車快"],
+      "targetGrammar": "A + 比 + B + Vs",
+      "targetWords": ["捷運", "比", "公車", "快"],
+      "explanation": {
+        "es": "En A 比 B Vs, el verbo de estado 快 va al final sin 很.",
+        "en": "In A 比 B Vs, the state verb 快 goes at the end without 很."
+      }
+    },
+    {
+      "id": "accc_b1l8_ss_03",
+      "difficulty": "estandar",
+      "pista": { "es": "El tren de alta velocidad es rápido y cómodo.", "en": "Taking the HSR is both fast and comfortable." },
+      "fichas": ["又舒服", "坐高鐵", "又快"],
+      "respuestas_validas": ["坐高鐵又快又舒服"],
+      "targetGrammar": "S + 又 + Vs1 + 又 + Vs2",
+      "targetWords": ["高鐵", "又", "快", "舒服"],
+      "explanation": {
+        "es": "又快又舒服 combina dos adjetivos positivos con 又…又….",
+        "en": "又快又舒服 combines two positive traits with 又…又…."
+      }
+    },
+    {
+      "id": "accc_b1l8_ss_04",
+      "difficulty": "avanzado",
+      "pista": { "es": "A él no le gusta tanto nadar (prefiere menos nadar).", "en": "He comparatively dislikes swimming." },
+      "fichas": ["游泳", "不喜歡", "他", "比較"],
+      "respuestas_validas": ["他比較不喜歡游泳"],
+      "targetGrammar": "比較 + 不 + VP",
+      "targetWords": ["比較", "不", "喜歡", "游泳"],
+      "explanation": {
+        "es": "La negación siempre va DESPUÉS de 比較: 比較不喜歡 (nunca 不比較).",
+        "en": "Negation always FOLLOWS 比較: 比較不喜歡 (never 不比較)."
+      }
+    }
+  ],
+  "errorSpotting": [
+    {
+      "id": "accc_b1l8_es_01",
+      "difficulty": "basico",
+      "segmentos": ["坐捷運", "比", "坐公車", "很快。"],
+      "indice_error": 3,
+      "correcciones": ["快", "非常快", "太快", "真快"],
+      "correccion_correcta": 0,
+      "oracion_corregida": "坐捷運比坐公車快。",
+      "targetGrammar": "比 sin 很/非常/太",
+      "targetWords": ["比", "捷運", "公車", "快"],
+      "explanation": {
+        "es": "En comparaciones con 比 está prohibido usar 很, 非常 o 太 antes del verbo de estado.",
+        "en": "In 比 comparisons, never use 很, 非常, or 太 before the state verb."
+      }
+    },
+    {
+      "id": "accc_b1l8_es_02",
+      "difficulty": "estandar",
+      "segmentos": ["今天", "我", "不比較", "忙。"],
+      "indice_error": 2,
+      "correcciones": ["沒有比較", "比較不", "很比較", "都比較"],
+      "correccion_correcta": 1,
+      "oracion_corregida": "今天我比較不忙。",
+      "targetGrammar": "比較 + 不 (no 不比較)",
+      "targetWords": ["比較", "不", "忙"],
+      "explanation": {
+        "es": "La negación va detrás de 比較: 比較不忙, nunca 不比較忙.",
+        "en": "Negation goes after 比較: 比較不忙, never 不比較忙."
+      }
+    },
+    {
+      "id": "accc_b1l8_es_03",
+      "difficulty": "avanzado",
+      "segmentos": ["我同學", "每天", "坐機車", "去上課。"],
+      "indice_error": 2,
+      "correcciones": ["打機車", "踢機車", "騎機車", "參觀機車"],
+      "correccion_correcta": 2,
+      "oracion_corregida": "我同學每天騎機車去上課。",
+      "targetGrammar": "騎機車 vs 坐捷運/公車",
+      "targetWords": ["騎", "機車", "同學"],
+      "explanation": {
+        "es": "La moto/scooter (機車) se monta con el verbo 騎, no 坐.",
+        "en": "A scooter (機車) uses the verb 騎 (ride), not 坐."
+      }
+    }
+  ],
+  "dialogueComplete": [
+    {
+      "id": "accc_b1l8_dc_01",
+      "difficulty": "basico",
+      "turnos": [
+        { "hablante": "A", "texto": "你怎麼去捷運站？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["車票在便利商店買。", "我坐捷運去臺南玩。", "坐公車到公車站不方便。", "我騎機車去，比較快！"],
+      "respuesta_correcta": 3,
+      "targetWords": ["怎麼", "捷運", "站", "騎", "機車", "比較"],
+      "explanation": {
+        "es": "Responde al medio de transporte (騎機車) y agrega la ventaja (比較快).",
+        "en": "Answers the transport method (騎機車) and adds why (比較快)."
+      }
+    },
+    {
+      "id": "accc_b1l8_dc_02",
+      "difficulty": "estandar",
+      "turnos": [
+        { "hablante": "A", "texto": "這個週末你想跟誰去參觀故宮？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["我想跟同學一起去。", "我坐捷運去參觀故宮。", "我週末去參觀故宮。", "我覺得古代的東西很有意思。"],
+      "respuesta_correcta": 0,
+      "targetWords": ["跟", "同學", "參觀", "故宮"],
+      "explanation": {
+        "es": "跟誰 pregunta con quién irás; 我想跟同學一起去 responde directamente.",
+        "en": "跟誰 asks who you are going with; 我想跟同學一起去 answers directly."
+      }
+    },
+    {
+      "id": "accc_b1l8_dc_03",
+      "difficulty": "avanzado",
+      "turnos": [
+        { "hablante": "A", "texto": "我們坐計程車去臺南吧？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["好啊，坐計程車又快又便宜。", "不行，坐計程車太貴了，還是坐高鐵比較舒服。", "不對，火車比高鐵慢，也比高鐵貴。", "坐公車到臺南差不多一個鐘頭。"],
+      "respuesta_correcta": 1,
+      "targetWords": ["不行", "計程車", "高鐵", "比較", "舒服"],
+      "explanation": {
+        "es": "Rechaza con 不行 dando una razón práctica y sugiere una mejor alternativa (高鐵).",
+        "en": "Declines with 不行, gives a practical reason, and proposes a better option (高鐵)."
+      }
+    }
+  ],
+  "readingVF": [
+    {
+      "id": "accc_b1l8_rvf_01",
+      "difficulty": "basico",
+      "titulo": "去臺南玩",
+      "historia": "這個週末我要跟同學去臺南玩。昨天我們在便利商店買了兩張高鐵車票。坐高鐵非常快，差不多兩個鐘頭就到了，比坐火車舒服多了。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l8_rvf_01_q1",
+          "afirmacion": "他們要去臺南玩。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Primera línea: 這個週末我要跟同學去臺南玩。",
+            "en": "First sentence states they are going to Tainan to have fun."
+          }
+        },
+        {
+          "id": "accc_b1l8_rvf_01_q2",
+          "afirmacion": "他們坐火車去臺南。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Compraron boletos de 高鐵 (tren de alta velocidad), no de tren regular.",
+            "en": "They bought HSR (高鐵) tickets, not regular train tickets."
+          }
+        },
+        {
+          "id": "accc_b1l8_rvf_01_q3",
+          "afirmacion": "坐高鐵比坐火車舒服。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "El texto dice 比坐火車舒服 (más cómodo que el tren regular).",
+            "en": "The text says HSR is more comfortable than the regular train."
+          }
+        }
+      ],
+      "targetWords": ["臺南", "便利商店", "高鐵", "車票", "鐘頭", "火車", "舒服"]
+    },
+    {
+      "id": "accc_b1l8_rvf_02",
+      "difficulty": "estandar",
+      "titulo": "參觀故宮",
+      "historia": "故宮博物院有很多古代的東西，非常有名。從我們學校坐公車去有一點慢，但是坐捷運比較快。我常騎機車載朋友去附近的捷運站，我們都不坐計程車，因為太貴了。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l8_rvf_02_q1",
+          "afirmacion": "故宮博物院有很多古代的東西。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Dice 故宮博物院有很多古代的東西。",
+            "en": "It states the museum has many ancient objects."
+          }
+        },
+        {
+          "id": "accc_b1l8_rvf_02_q2",
+          "afirmacion": "坐公車比坐捷運快。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Dice 坐公車去有一點慢，但是坐捷運比較快。",
+            "en": "The bus is a bit slow; the MRT is faster."
+          }
+        },
+        {
+          "id": "accc_b1l8_rvf_02_q3",
+          "afirmacion": "他們常坐計程車去捷運站。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Dice 我們都不坐計程車 (ninguno toma taxi).",
+            "en": "They say none of them take taxis."
+          }
+        }
+      ],
+      "targetWords": ["故宮博物院", "古代", "公車", "捷運", "慢", "騎", "機車", "載", "計程車"]
+    }
+  ],
+  "readingMcq": [
+    {
+      "id": "accc_b1l8_rm_01",
+      "difficulty": "basico",
+      "titulo": "怎麼去方便？",
+      "historia": "林先生：明天我們去學校附近的便利商店見面吧！你怎麼去？\n陳小姐：我離那裡很近，騎機車比較快。\n林先生：好，我沒有機車，我坐公車去。差不多二十分鐘到。",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l8_rm_01_q1",
+          "pregunta": "陳小姐怎麼去便利商店？",
+          "opciones": ["坐公車", "坐捷運", "騎機車", "坐計程車"],
+          "respuesta_correcta": 2,
+          "explanation": {
+            "es": "Ella dice 騎機車比較快。",
+            "en": "She says riding a scooter is faster."
+          }
+        },
+        {
+          "id": "accc_b1l8_rm_01_q2",
+          "pregunta": "林先生為什麼不騎機車？",
+          "opciones": ["他覺得太快了。", "他沒有機車。", "他不喜歡機車。", "他去臺南了。"],
+          "respuesta_correcta": 1,
+          "explanation": {
+            "es": "Dice 我沒有機車，我坐公車去。",
+            "en": "He says he does not have a scooter, so he takes the bus."
+          }
+        }
+      ],
+      "targetWords": ["便利商店", "騎", "機車", "公車", "差不多"]
+    },
+    {
+      "id": "accc_b1l8_rm_02",
+      "difficulty": "avanzado",
+      "titulo": "網路上買車票",
+      "historia": "我的中國同學說明天想去花蓮玩。他不知道去哪裡買火車票。我告訴他：「你可以在便利商店買，或是上網買。」火車票比高鐵便宜，可是坐火車比較慢，要差不多兩個半鐘頭。",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l8_rm_02_q1",
+          "pregunta": "可以在哪裡買車票？",
+          "opciones": ["故宮博物院", "圖書館", "游泳池", "便利商店或是網路上"],
+          "respuesta_correcta": 3,
+          "explanation": {
+            "es": "El texto indica 你可以在便利商店買，或是上網買。",
+            "en": "It says tickets can be bought at a convenience store or online."
+          }
+        },
+        {
+          "id": "accc_b1l8_rm_02_q2",
+          "pregunta": "火車和高鐵哪個比較快？",
+          "opciones": ["高鐵比較快", "火車比較快", "差不多快", "都很慢"],
+          "respuesta_correcta": 0,
+          "explanation": {
+            "es": "Dice 可是坐火車比較慢, implicando que el 高鐵 es más rápido.",
+            "en": "It notes the regular train is slower, so HSR is faster."
+          }
+        }
+      ],
+      "targetWords": ["網路上", "便利商店", "或是", "車票", "高鐵", "火車", "慢", "鐘頭"]
+    }
+  ],
+  "writingPrompts": [
+    {
+      "id": "accc_b1l8_wr_01",
+      "kind": "situational",
+      "difficulty": "basico",
+      "escenario": {
+        "es": "Compara dos medios de transporte en Taiwán (MRT, autobús, moto, taxi o HSR) usando 比.",
+        "en": "Compare two forms of transport in Taiwan (MRT, bus, scooter, taxi, or HSR) using 比."
+      },
+      "pregunta": "坐捷運和坐公車，哪個比較快？",
+      "palabras_obligatorias": ["比"],
+      "estructura_objetivo": "A + 比 + B + Vs (sin 很)",
+      "respuestas_modelo": [
+        "坐捷運比坐公車快，也比較舒服。",
+        "騎機車比坐公車快，可是坐高鐵比火車貴。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Usa correctamente A + 比 + B + Vs?",
+          "¿Evita poner 很 / 非常 / 太 antes del adjetivo comparativo?",
+          "¿Usa verbos de transporte exactos (坐捷運 / 騎機車)?"
+        ],
+        "en": [
+          "Uses A + 比 + B + Vs properly?",
+          "Avoids 很 / 非常 / 太 before the compared state verb?",
+          "Uses accurate transport verbs (坐捷運 / 騎機車)?"
+        ]
+      },
+      "targetWords": ["比", "捷運", "公車", "快", "舒服"]
+    },
+    {
+      "id": "accc_b1l8_wr_02",
+      "kind": "required_word",
+      "difficulty": "estandar",
+      "escenario": {
+        "es": "Describe un transporte, restaurante o producto que tenga dos cualidades a la vez con 又…又….",
+        "en": "Describe a transport option, restaurant, or item having two traits at once with 又…又…."
+      },
+      "pregunta": "請用「又」和「高鐵」寫一個句子。",
+      "palabras_obligatorias": ["又", "高鐵"],
+      "estructura_objetivo": "S + 又 + Vs1 + 又 + Vs2",
+      "respuestas_modelo": [
+        "坐高鐵去臺南又快又舒服，可是車票有一點貴。",
+        "高鐵又快又方便，我很喜歡坐高鐵旅行。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Repite 又 dos veces (又…又…)?",
+          "¿Las dos cualidades son coherentes (ambas positivas o ambas negativas)?",
+          "¿Incluye 高鐵 con naturalidad?"
+        ],
+        "en": [
+          "Uses 又 twice (又…又…)?",
+          "Both qualities share the same polarity?",
+          "Integrates 高鐵 naturally?"
+        ]
+      },
+      "targetWords": ["又", "高鐵", "快", "舒服"]
+    },
+    {
+      "id": "accc_b1l8_wr_03",
+      "kind": "situational",
+      "difficulty": "avanzado",
+      "escenario": {
+        "es": "Invita a un compañero de clase a visitar el Museo del Palacio Nacional y explica cómo irán.",
+        "en": "Tell a classmate who you are visiting the National Palace Museum with and how you'll get there."
+      },
+      "pregunta": "請用「跟」和「參觀」寫出你的週末計畫。",
+      "palabras_obligatorias": ["跟", "參觀"],
+      "estructura_objetivo": "S + 跟 + Persona + 去參觀 + Lugar + (怎麼去)",
+      "respuestas_modelo": [
+        "週末我要跟同學去參觀故宮博物院，我們坐捷運再坐公車去。",
+        "明天我跟朋友去參觀故宮，騎機車去比較快。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Coloca 跟 + persona antes del verbo 去參觀?",
+          "¿Indica el medio de transporte con verbo correcto (坐 / 騎)?",
+          "¿La oración es natural en mandarín de Taiwán?"
+        ],
+        "en": [
+          "Places 跟 + person before 去參觀?",
+          "Gives transport mode with the right verb (坐 / 騎)?",
+          "Natural Taiwanese Mandarin phrasing?"
+        ]
+      },
+      "targetWords": ["跟", "參觀", "故宮博物院", "捷運"]
+    }
+  ]
+}

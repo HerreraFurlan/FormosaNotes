@@ -35,6 +35,10 @@ const SyntaxEngine = (() => {
         '到': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepPlace', 'prepTime', 'allowsPostPlace'], pinyin: 'dào' },
         '對': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepTarget'], pinyin: 'duì' },
         '幫': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepBeneficiary', 'action'], pinyin: 'bāng' },
+        '替': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepBeneficiary'], pinyin: 'tì' },
+        '把': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepDisposal'], pinyin: 'bǎ' },
+        '被': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepPassive'], pinyin: 'bèi' },
+        '比': { categoria: 'Prep', posSymbol: 'Prep', semanticTags: ['prepComparison'], pinyin: 'bǐ' },
         '不': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['negation'], pinyin: 'bù' },
         '沒': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['negation', 'pastNegation'], pinyin: 'méi' },
         '很': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['degree'], pinyin: 'hěn' },
@@ -42,12 +46,19 @@ const SyntaxEngine = (() => {
         '都': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['scope', 'all'], pinyin: 'dōu' },
         '常': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['frequency'], pinyin: 'cháng' },
         '再': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['frequency', 'repetition'], pinyin: 'zài' },
+        '先': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['time'], pinyin: 'xiān' },
+        '才': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['time', 'condition'], pinyin: 'cái' },
+        '就': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['time', 'immediacy'], pinyin: 'jiù' },
+        '已經': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['time'], pinyin: 'yǐjīng' },
+        '正在': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['aspect'], pinyin: 'zhèngzài' },
+        '一直': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['frequency'], pinyin: 'yīzhí' },
         '真': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['degree'], pinyin: 'zhēn' },
         '最': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['degree', 'superlative'], pinyin: 'zuì' },
         '太': { categoria: 'Adv', posSymbol: 'Adv', semanticTags: ['degree', 'excessive'], pinyin: 'tài' },
         '的': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['structural', 'attributiveDe'], pinyin: 'de' },
         '得': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['structural', 'complementDe'], pinyin: 'de' },
         '了': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['aspect', 'finalModal'], pinyin: 'le' },
+        '著': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['aspect', 'durative'], pinyin: 'zhe' },
         '過': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['aspect', 'experiential'], pinyin: 'guò' },
         '嗎': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['finalModal', 'question'], pinyin: 'ma' },
         '呢': { categoria: 'Ptc', posSymbol: 'Ptc', semanticTags: ['finalModal', 'question'], pinyin: 'ne' },
@@ -86,6 +97,7 @@ const SyntaxEngine = (() => {
     const EXACT_TIME_WORDS = new Set([
         '今天', '明天', '昨天', '前天', '後天', '現在', '早上', '上午', '中午', '下午', '晚上', '半夜',
         '週末', '今年', '明年', '去年', '什麼時候', '幾點', '以前', '以後', '從前', '最近', '有時候', '多久',
+        '一會兒', '一會兒 / 一會', '平常', '剛剛',
         '點', '點鐘', '分', '分鐘', '刻', '號', '日', '年', '月', '天', '禮拜', '星期', '小時', '鐘頭',
         '禮拜一', '禮拜二', '禮拜三', '禮拜四', '禮拜五', '禮拜六', '禮拜日', '禮拜天', '禮拜幾',
         '星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日', '星期天', '星期幾'
@@ -93,10 +105,10 @@ const SyntaxEngine = (() => {
     const SAFE_TIME_REGEX = /^(禮拜[一二三四五六日天幾]|星期[一二三四五六日天幾]|(上|下|這)個?(禮拜|星期|月|週末)|[一二三四五六七八九十]+月|[一二三四五六七八九十零〇兩千]+年|[一二三四五六七八九十兩幾半]+(點|點鐘|分|分鐘|刻|天|號|日|個?月|個?禮拜|個?星期|個?小時|個?鐘頭))$/;
 
     const EXACT_PLACE_WORDS = new Set([
-        '學校', '家', '教室', '餐廳', '店', '台灣', '臺灣', '中國', '美國', '日本', '越南', '英國', '法國', '德國', '韓國', '泰國',
-        '房子', '哪裡', '那裡', '這裡', '山上', '山', '海', '海邊', '前面', '後面', '外面', '裡面', '旁邊', '附近', '樓下', '樓上',
+        '學校', '大學', '公司', '語言中心', '國家', '家', '教室', '餐廳', '店', '台灣', '臺灣', '中國', '美國', '日本', '越南', '英國', '法國', '德國', '韓國', '泰國',
+        '房子', '房間', '客廳', '廚房', '浴室', '套房', '左邊', '右邊', '醫院', '路口', '城市', '公園', '郵局', '哪裡', '那裡', '這裡', '山上', '山', '海', '海邊', '前面', '後面', '外面', '裡面', '旁邊', '附近', '樓下', '樓上',
         '樓', '一樓', '二樓', '三樓', '大樓', '地方', '花蓮', '台北', '臺北', '高雄', '台南', '臺南', '台中', '臺中', '台東', '臺東', '墾丁', '故宮', '夜市', '貓空', '茶館',
-        '商店', '書店', '宿舍', '圖書館', '游泳池', '銀行', '郵局', '超市', 'KTV', '飯館', '咖啡店', '洗手間', '公園', '電影院', '捷運站', '火車站'
+        '商店', '書店', '宿舍', '圖書館', '游泳池', '銀行', '超市', 'KTV', '飯館', '咖啡店', '洗手間', '電影院', '捷運站', '火車站'
     ]);
 
     const NUMERAL_WORDS = new Set([
@@ -1530,6 +1542,25 @@ const SyntaxEngine = (() => {
                     message: tSyn('rules.buBeforeBijiao.message', { neg: cur.tradicional }),
                     fixLabel: tSyn('rules.buBeforeBijiao.fixLabel', { neg: cur.tradicional }),
                     applyFix: (currentList) => moveTokenSlice(currentList, k + 1, k + 1, k)
+                });
+            }
+        }
+
+        // -----------------------------------------------------------------
+        // REGLA 18: Construcción `把` incompleta (TOCFL Band A: S + 把 + O + V + Complemento)
+        // -----------------------------------------------------------------
+        const baIdx = tokens.findIndex(t => t.tradicional === '把' && isPOS(t, 'Prep'));
+        if (baIdx !== -1) {
+            const afterBa = tokens.slice(baIdx + 1);
+            const hasObjAfterBa = afterBa.some(t => isPOS(t, 'N'));
+            const hasVerbAfterBa = afterBa.some(t => isPOS(t, 'V'));
+            if (!hasObjAfterBa || !hasVerbAfterBa) {
+                issues.push({
+                    code: 'BA_INCOMPLETE',
+                    severity: 'warning',
+                    offendingTokenIndices: [baIdx],
+                    title: tSyn('rules.baIncomplete.title'),
+                    message: tSyn('rules.baIncomplete.message')
                 });
             }
         }

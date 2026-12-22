@@ -1,0 +1,550 @@
+{
+  "bankId": "accc-b1-l1",
+  "book": 1,
+  "lesson": 1,
+  "listeningMcq": [
+    {
+      "id": "accc_b1l1_lm_01",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "請問，你是哪國人？" },
+        { "hablante": "F", "genero": "female", "texto": "我不是美國人，我是臺灣人。" }
+      ],
+      "pregunta": "這位小姐是哪國人？",
+      "opciones": ["臺灣人", "美國人", "日本人", "王先生"],
+      "respuesta_correcta": 0,
+      "targetWords": ["請問", "哪國", "臺灣", "美國"],
+      "explanation": {
+        "es": "Ella aclara explícitamente: 我不是美國人，我是臺灣人 (No soy estadounidense, soy taiwanesa).",
+        "en": "She explicitly clarifies: 我不是美國人，我是臺灣人 (I am not American; I am Taiwanese)."
+      }
+    },
+    {
+      "id": "accc_b1l1_lm_02",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "李先生，你喝咖啡嗎？" },
+        { "hablante": "M", "genero": "male", "texto": "我不喝咖啡，我要喝烏龍茶。烏龍茶很好喝！" }
+      ],
+      "pregunta": "李先生要喝什麼？",
+      "opciones": ["咖啡", "烏龍茶", "好喝的美國咖啡", "什麼都不喝"],
+      "respuesta_correcta": 1,
+      "targetWords": ["喝", "咖啡", "烏龍茶", "好喝"],
+      "explanation": {
+        "es": "El señor Li dice 我不喝咖啡，我要喝烏龍茶 (No tomo café, quiero tomar té oolong).",
+        "en": "Mr. Li says 我不喝咖啡，我要喝烏龍茶 (I do not drink coffee; I want oolong tea)."
+      }
+    },
+    {
+      "id": "accc_b1l1_lm_03",
+      "difficulty": "estandar",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "你好！請問你貴姓？" },
+        { "hablante": "F", "genero": "female", "texto": "對不起，我不姓陳，我姓李。你呢？" },
+        { "hablante": "M", "genero": "male", "texto": "我姓王。" }
+      ],
+      "pregunta": "這位小姐姓什麼？",
+      "opciones": ["姓陳", "姓王", "姓李", "她不是小姐"],
+      "respuesta_correcta": 2,
+      "targetWords": ["對不起", "姓", "呢"],
+      "explanation": {
+        "es": "Con la excepción de 姓, niega diciendo 我不姓陳，我姓李 (No me apellido Chen, me apellido Li).",
+        "en": "Using the negative pattern for 姓, she says 我不姓陳，我姓李 (My surname is not Chen; it is Li)."
+      }
+    },
+    {
+      "id": "accc_b1l1_lm_04",
+      "difficulty": "avanzado",
+      "tipo": "enunciado",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "歡迎你們來臺灣！我是林小姐，我來接你們。你們喜歡喝茶嗎？" }
+      ],
+      "pregunta": "林小姐來做什麼？",
+      "opciones": ["她要來美國。", "她不喜歡喝茶。", "她是日本人。", "她來接他們。"],
+      "respuesta_correcta": 3,
+      "targetWords": ["歡迎", "來", "臺灣", "接"],
+      "explanation": {
+        "es": "La señorita Lin da la bienvenida a Taiwán y dice 我來接你們 (Vengo a recogerlos).",
+        "en": "Miss Lin welcomes them to Taiwan and says 我來接你們 (I came to pick you up)."
+      }
+    }
+  ],
+  "listeningDictation": [
+    {
+      "id": "accc_b1l1_ld_01",
+      "difficulty": "basico",
+      "texto": "請問你喝什麼茶？",
+      "pinyin": "qǐngwèn nǐ hē shénme chá",
+      "aceptables_hanzi": ["請問你喝什麼茶", "請問，你喝什麼茶"],
+      "pista": { "es": "Pregunta cortés sobre qué té toma", "en": "Polite question asking what tea you drink" },
+      "targetWords": ["請問", "喝", "什麼", "茶"],
+      "explanation": {
+        "es": "請問 (disculpe / podría preguntar) inicia la oración; 什麼 va justo antes de 茶.",
+        "en": "請問 (excuse me / may I ask) opens the polite question, and 什麼 precedes 茶."
+      }
+    },
+    {
+      "id": "accc_b1l1_ld_02",
+      "difficulty": "estandar",
+      "texto": "烏龍茶很好喝。",
+      "pinyin": "wūlóngchá hěn hǎohē",
+      "aceptables_hanzi": ["烏龍茶很好喝"],
+      "pista": { "es": "Comentario positivo sobre el té oolong", "en": "Positive comment about oolong tea" },
+      "targetWords": ["烏龍茶", "很", "好喝"],
+      "explanation": {
+        "es": "Con verbos de estado como 好喝 se usa 很 como marcador de predicado, no 是.",
+        "en": "State verbs like 好喝 take 很 as the predicate linker, never 是."
+      }
+    },
+    {
+      "id": "accc_b1l1_ld_03",
+      "difficulty": "estandar",
+      "texto": "他不是美國人，他是日本人。",
+      "pinyin": "tā bú shì měiguórén tā shì rìběnrén",
+      "aceptables_hanzi": ["他不是美國人他是日本人", "他不是美國人，他是日本人"],
+      "pista": { "es": "Aclaración de nacionalidad", "en": "Clarifying someone’s nationality" },
+      "targetWords": ["不是", "美國", "日本", "人"],
+      "explanation": {
+        "es": "Contrasta la negación 不是 con la afirmación 是 para indicar nacionalidad.",
+        "en": "Contrasts negated 不是 with affirmative 是 to state nationality."
+      }
+    },
+    {
+      "id": "accc_b1l1_ld_04",
+      "difficulty": "avanzado",
+      "texto": "臺灣人喜歡不喜歡喝咖啡？",
+      "pinyin": "táiwānrén xǐhuān bù xǐhuān hē kāfēi",
+      "aceptables_hanzi": ["臺灣人喜歡不喜歡喝咖啡", "臺灣人喜不喜歡喝咖啡"],
+      "pista": { "es": "Pregunta A-not-A sobre el café", "en": "A-not-A question about coffee" },
+      "targetWords": ["臺灣", "喜歡", "喝", "咖啡"],
+      "explanation": {
+        "es": "Tanto 喜歡不喜歡 como la forma abreviada disilábica 喜不喜歡 son correctas en preguntas A-not-A.",
+        "en": "Both 喜歡不喜歡 and the abbreviated disyllabic form 喜不喜歡 are valid A-not-A questions."
+      }
+    }
+  ],
+  "clozeDrag": [
+    {
+      "id": "accc_b1l1_cd_01",
+      "difficulty": "basico",
+      "oracion": "王先生喜歡喝[ ___ ]。",
+      "palabra_faltante": "烏龍茶",
+      "distractores": ["美國", "哪國"],
+      "targetWords": ["喜歡", "喝", "烏龍茶"],
+      "explanation": {
+        "es": "El verbo 喝 (beber) necesita una bebida como objeto: 烏龍茶 (té oolong).",
+        "en": "The verb 喝 (to drink) requires a beverage object: 烏龍茶 (oolong tea)."
+      }
+    },
+    {
+      "id": "accc_b1l1_cd_02",
+      "difficulty": "basico",
+      "oracion": "謝謝你來[ ___ ]我們！",
+      "palabra_faltante": "接",
+      "distractores": ["姓", "叫"],
+      "targetWords": ["謝謝", "來", "接"],
+      "explanation": {
+        "es": "來接我們 significa venir a recogernos; 謝謝 agradece la acción.",
+        "en": "來接我們 means coming to pick us up; 謝謝 expresses thanks for it."
+      }
+    },
+    {
+      "id": "accc_b1l1_cd_03",
+      "difficulty": "estandar",
+      "oracion": "我不是王小姐，你[ ___ ]。",
+      "palabra_faltante": "呢",
+      "distractores": ["嗎", "很"],
+      "targetWords": ["不是", "小姐", "呢"],
+      "explanation": {
+        "es": "呢 se usa para devolver la pregunta de seguimiento (¿y tú?).",
+        "en": "呢 is used for follow-up questions meaning and you?."
+      }
+    },
+    {
+      "id": "accc_b1l1_cd_04",
+      "difficulty": "avanzado",
+      "oracion": "對不起，請問[ ___ ]咖啡好不好喝？",
+      "palabra_faltante": "這",
+      "distractores": ["什麼", "很"],
+      "targetWords": ["對不起", "請問", "這", "好喝"],
+      "explanation": {
+        "es": "這 (este/esta) especifica el café concreto del que preguntas si está rico.",
+        "en": "這 (this) points to the specific coffee you are asking about."
+      }
+    }
+  ],
+  "sentenceScramble": [
+    {
+      "id": "accc_b1l1_ss_01",
+      "difficulty": "basico",
+      "pista": { "es": "Bienvenido a Taiwán.", "en": "Welcome to Taiwan." },
+      "fichas": ["來", "歡迎", "臺灣", "你"],
+      "respuestas_validas": ["歡迎你來臺灣"],
+      "targetGrammar": "歡迎 + Persona + 來 + Lugar",
+      "targetWords": ["歡迎", "來", "臺灣"],
+      "explanation": {
+        "es": "El patrón de bienvenida es 歡迎 + persona + 來 + lugar: 歡迎你來臺灣。",
+        "en": "The welcome pattern is 歡迎 + person + 來 + place: 歡迎你來臺灣."
+      }
+    },
+    {
+      "id": "accc_b1l1_ss_02",
+      "difficulty": "estandar",
+      "pista": { "es": "Él es estadounidense, ¿y tú?", "en": "He is American, and you?" },
+      "fichas": ["美國人", "你呢", "是", "他"],
+      "respuestas_validas": ["他是美國人你呢"],
+      "targetGrammar": "S1 + 是 + N，S2 + 呢？",
+      "targetWords": ["美國", "是", "呢"],
+      "explanation": {
+        "es": "Primero se afirma 他是美國人 y luego se pregunta en contraste con 你呢？",
+        "en": "First state 他是美國人, then ask the follow-up contrast with 你呢？"
+      }
+    },
+    {
+      "id": "accc_b1l1_ss_03",
+      "difficulty": "estandar",
+      "pista": { "es": "A mí me gusta mucho tomar té oolong.", "en": "I really like drinking oolong tea." },
+      "fichas": ["烏龍茶", "我", "喝", "很喜歡"],
+      "respuestas_validas": ["我很喜歡喝烏龍茶"],
+      "targetGrammar": "S + 很 + Vst + V + O",
+      "targetWords": ["很", "喜歡", "喝", "烏龍茶"],
+      "explanation": {
+        "es": "El adverbio 很 modifica al verbo de estado 喜歡 antes del verbo principal 喝.",
+        "en": "The degree adverb 很 modifies the state verb 喜歡 before the action verb 喝."
+      }
+    },
+    {
+      "id": "accc_b1l1_ss_04",
+      "difficulty": "avanzado",
+      "pista": { "es": "¿Te gusta o no te gusta Taiwán?", "en": "Do you like Taiwan or not?" },
+      "fichas": ["臺灣", "你", "不喜歡", "喜歡"],
+      "respuestas_validas": ["你喜歡不喜歡臺灣"],
+      "targetGrammar": "A-not-A (V + 不 + V)",
+      "targetWords": ["喜歡", "不", "臺灣"],
+      "explanation": {
+        "es": "La forma interrogativa A-not-A repite el verbo con 不 en medio, sin usar 嗎 al final.",
+        "en": "An A-not-A question repeats the verb with 不 in between and never takes 嗎."
+      }
+    }
+  ],
+  "errorSpotting": [
+    {
+      "id": "accc_b1l1_es_01",
+      "difficulty": "basico",
+      "segmentos": ["這杯", "烏龍茶", "是", "很好喝。"],
+      "indice_error": 2,
+      "correcciones": ["(eliminar 是)", "不", "什麼", "嗎"],
+      "correccion_correcta": 0,
+      "oracion_corregida": "這杯烏龍茶很好喝。",
+      "targetGrammar": "很 + Vs (sin 是)",
+      "targetWords": ["烏龍茶", "很", "好喝"],
+      "explanation": {
+        "es": "En mandarín no se usa 是 antes de un verbo de estado como 好喝; se enlaza directamente con 很.",
+        "en": "Mandarin does not use 是 before a state verb like 好喝; link it directly with 很."
+      }
+    },
+    {
+      "id": "accc_b1l1_es_02",
+      "difficulty": "estandar",
+      "segmentos": ["你", "喜不喜歡", "喝茶", "嗎？"],
+      "indice_error": 3,
+      "correcciones": ["呢？", "(eliminar 嗎)", "不客氣", "好喝"],
+      "correccion_correcta": 1,
+      "oracion_corregida": "你喜不喜歡喝茶？",
+      "targetGrammar": "A-not-A sin 嗎",
+      "targetWords": ["喜歡", "喝", "茶", "嗎"],
+      "explanation": {
+        "es": "No se puede combinar una pregunta A-not-A (喜不喜歡) con la partícula final 嗎.",
+        "en": "You cannot combine an A-not-A question (喜不喜歡) with the final particle 嗎."
+      }
+    },
+    {
+      "id": "accc_b1l1_es_03",
+      "difficulty": "avanzado",
+      "segmentos": ["對不起，", "我", "不叫", "陳。"],
+      "indice_error": 2,
+      "correcciones": ["不是", "不喝", "不姓", "不來"],
+      "correccion_correcta": 2,
+      "oracion_corregida": "對不起，我不姓陳。",
+      "targetGrammar": "不姓 + Apellido vs 不叫 + Nombre",
+      "targetWords": ["對不起", "姓", "叫"],
+      "explanation": {
+        "es": "Para apellidos solos (como 陳) se usa 姓, no 叫. 叫 se emplea para el nombre completo o de pila.",
+        "en": "Use 姓 for a surname alone (like 陳), not 叫. 叫 is used for a full or given name."
+      }
+    }
+  ],
+  "dialogueComplete": [
+    {
+      "id": "accc_b1l1_dc_01",
+      "difficulty": "basico",
+      "turnos": [
+        { "hablante": "A", "texto": "謝謝你來接我！" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["謝謝，你不來接我嗎？", "不客氣，我來接他。", "對不起，我不是來接你的。", "不客氣！"],
+      "respuesta_correcta": 3,
+      "targetWords": ["謝謝", "接", "不客氣"],
+      "explanation": {
+        "es": "La respuesta cortés estándar a 謝謝 (gracias) es 不客氣 (de nada).",
+        "en": "The standard polite reply to 謝謝 (thank you) is 不客氣 (you are welcome)."
+      }
+    },
+    {
+      "id": "accc_b1l1_dc_02",
+      "difficulty": "estandar",
+      "turnos": [
+        { "hablante": "A", "texto": "請問，您是李先生嗎？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["是的，他叫李先生。", "是的，我姓李。", "不是，我姓李，請問您貴姓？", "是的，我不姓李。"],
+      "respuesta_correcta": 1,
+      "targetWords": ["請問", "是的", "姓"],
+      "explanation": {
+        "es": "Ante una pregunta de confirmación 是…嗎？, la respuesta natural es 是的，我姓李。",
+        "en": "To confirm a 是…嗎？ question, the natural reply is 是的，我姓李。"
+      }
+    },
+    {
+      "id": "accc_b1l1_dc_03",
+      "difficulty": "avanzado",
+      "turnos": [
+        { "hablante": "A", "texto": "我喜歡喝烏龍茶，咖啡呢？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["我也很喜歡喝咖啡！", "咖啡呢？我不喝茶。", "我喜歡喝臺灣人，咖啡很好。", "是的，我叫咖啡。"],
+      "respuesta_correcta": 0,
+      "targetWords": ["喜歡", "烏龍茶", "咖啡", "呢"],
+      "explanation": {
+        "es": "La pregunta 咖啡呢？ contrasta con el café como bebida, por lo que la respuesta coherente habla de tomar café.",
+        "en": "The follow-up 咖啡呢？ asks about coffee, so the coherent response addresses drinking coffee."
+      }
+    }
+  ],
+  "readingVF": [
+    {
+      "id": "accc_b1l1_rvf_01",
+      "difficulty": "basico",
+      "titulo": "陳小姐來接王先生",
+      "historia": "你好！我叫陳美美，我是臺灣人。今天我來接王先生和李小姐。王先生是美國人，他很喜歡喝臺灣茶。李小姐不是美國人，她是日本人，她不喜歡喝茶，她喜歡喝咖啡。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l1_rvf_01_q1",
+          "afirmacion": "陳美美是臺灣人。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "El texto dice claramente 我叫陳美美，我是臺灣人。",
+            "en": "The text clearly states 我叫陳美美，我是臺灣人。"
+          }
+        },
+        {
+          "id": "accc_b1l1_rvf_01_q2",
+          "afirmacion": "李小姐是美國人。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "El texto aclara 李小姐不是美國人，她是日本人。",
+            "en": "The text states 李小姐不是美國人，她是日本人。"
+          }
+        },
+        {
+          "id": "accc_b1l1_rvf_01_q3",
+          "afirmacion": "王先生喜歡喝咖啡，不喜歡喝茶。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Es al revés: 王先生很喜歡喝臺灣茶; quien toma café es 李小姐.",
+            "en": "It is the opposite: 王先生 likes Taiwanese tea, while 李小姐 prefers coffee."
+          }
+        }
+      ],
+      "targetWords": ["臺灣", "美國", "日本", "喜歡", "喝", "茶", "咖啡"]
+    },
+    {
+      "id": "accc_b1l1_rvf_02",
+      "difficulty": "estandar",
+      "titulo": "烏龍茶很好喝",
+      "historia": "請問，你們喜歡喝茶嗎？我們是臺灣人，我們很喜歡烏龍茶，烏龍茶很好喝！我的美國朋友不喝茶，他要喝咖啡。咖啡呢？我覺得好喝，他不喜歡。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l1_rvf_02_q1",
+          "afirmacion": "他們覺得烏龍茶很好喝。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "El texto dice 我們很喜歡烏龍茶，烏龍茶很好喝。",
+            "en": "The passage states 我們很喜歡烏龍茶，烏龍茶很好喝。"
+          }
+        },
+        {
+          "id": "accc_b1l1_rvf_02_q2",
+          "afirmacion": "美國朋友喜歡喝烏龍茶。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "El texto afirma 我的美國朋友不喝茶，他要喝咖啡。",
+            "en": "The text says 我的美國朋友不喝茶，他要喝咖啡。"
+          }
+        },
+        {
+          "id": "accc_b1l1_rvf_02_q3",
+          "afirmacion": "美國朋友不喜歡咖啡。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Dice 他要喝咖啡, por lo que es falso que no le guste el café (aunque no le guste el té).",
+            "en": "It says 他要喝咖啡 (he wants coffee); the final line is a contrast to double-check who likes what."
+          }
+        }
+      ],
+      "targetWords": ["烏龍茶", "好喝", "咖啡", "美國", "臺灣"]
+    }
+  ],
+  "readingMcq": [
+    {
+      "id": "accc_b1l1_rm_01",
+      "difficulty": "basico",
+      "titulo": "歡迎來臺灣",
+      "historia": "王先生：你好！歡迎你們來臺灣。請問你是哪國人？\n林小姐：謝謝！我叫林心，我是日本人。\n王先生：你喜歡喝烏龍茶嗎？\n林小姐：我喜歡！臺灣的烏龍茶很好喝。",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l1_rm_01_q1",
+          "pregunta": "林小姐是哪國人？",
+          "opciones": ["臺灣人", "美國人", "日本人", "她不說"],
+          "respuesta_correcta": 2,
+          "explanation": {
+            "es": "Lin Xin dice directamente 我是日本人。",
+            "en": "Lin Xin directly says 我是日本人."
+          }
+        },
+        {
+          "id": "accc_b1l1_rm_01_q2",
+          "pregunta": "林小姐覺得烏龍茶怎麼樣？",
+          "opciones": ["不好喝", "很好喝", "她不喜歡茶", "她要喝咖啡"],
+          "respuesta_correcta": 1,
+          "explanation": {
+            "es": "Ella responde 臺灣的烏龍茶很好喝。",
+            "en": "She replies 臺灣的烏龍茶很好喝."
+          }
+        }
+      ],
+      "targetWords": ["歡迎", "臺灣", "日本", "烏龍茶", "好喝"]
+    },
+    {
+      "id": "accc_b1l1_rm_02",
+      "difficulty": "avanzado",
+      "titulo": "我姓陳，不姓王",
+      "historia": "李先生：對不起，請問您是王先生嗎？\n陳先生：不是，我不姓王，我姓陳。我是來接日本小姐的。\n李先生：對不起！我叫李明，我是臺灣人。你要喝茶嗎？\n陳先生：謝謝你，我要喝咖啡，不喝茶。",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l1_rm_02_q1",
+          "pregunta": "李先生為什麼說對不起？",
+          "opciones": ["他不姓李。", "他不喜歡咖啡。", "他沒有烏龍茶。", "他叫錯陳先生的姓。"],
+          "respuesta_correcta": 3,
+          "explanation": {
+            "es": "El señor Li confundió el apellido del señor Chen preguntándole si era 王先生.",
+            "en": "Mr. Li mistook Mr. Chen’s surname by asking if he was 王先生."
+          }
+        },
+        {
+          "id": "accc_b1l1_rm_02_q2",
+          "pregunta": "陳先生要喝什麼？",
+          "opciones": ["咖啡", "茶", "烏龍茶", "什麼都不喝"],
+          "respuesta_correcta": 0,
+          "explanation": {
+            "es": "El señor Chen dice 謝謝你，我要喝咖啡，不喝茶。",
+            "en": "Mr. Chen says 謝謝你，我要喝咖啡，不喝茶。"
+          }
+        }
+      ],
+      "targetWords": ["對不起", "姓", "接", "咖啡", "茶"]
+    }
+  ],
+  "writingPrompts": [
+    {
+      "id": "accc_b1l1_wr_01",
+      "kind": "situational",
+      "difficulty": "basico",
+      "escenario": {
+        "es": "Conoces a un compañero japonés en clase y le preguntas si le gusta tomar té de Taiwán.",
+        "en": "You meet a Japanese classmate and ask if they like drinking Taiwanese tea."
+      },
+      "pregunta": "你會怎麼問他？",
+      "palabras_obligatorias": ["喜歡"],
+      "estructura_objetivo": "V + 不 + V / …嗎？",
+      "respuestas_modelo": [
+        "你好！請問你喜歡喝臺灣茶嗎？",
+        "請問你喜不喜歡喝烏龍茶？"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Saluda y pregunta con cortesía (你好 / 請問)?",
+          "¿Usa correctamente 喜歡 y una forma interrogativa (嗎 o A-not-A)?",
+          "¿El orden SVO es natural?"
+        ],
+        "en": [
+          "Greets and asks politely (你好 / 請問)?",
+          "Uses 喜歡 with a valid question pattern (嗎 or A-not-A)?",
+          "Natural SVO word order?"
+        ]
+      },
+      "targetWords": ["喜歡", "喝", "茶", "臺灣"]
+    },
+    {
+      "id": "accc_b1l1_wr_02",
+      "kind": "required_word",
+      "difficulty": "estandar",
+      "escenario": {
+        "es": "Alguien te llama por otro apellido por error. Aclaras con cortesía cuál es tu apellido.",
+        "en": "Someone calls you by the wrong surname. Politely clarify your actual surname."
+      },
+      "pregunta": "請用「姓」回答：請問您是陳先生嗎？",
+      "palabras_obligatorias": ["姓"],
+      "estructura_objetivo": "我不姓…，我姓…",
+      "respuestas_modelo": [
+        "對不起，我不姓陳，我姓王。",
+        "不是，我不姓陳，我姓李。你呢？"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Niega correctamente con 不姓 + apellido (no 不是姓)?",
+          "¿Indica el apellido propio con 我姓…?",
+          "¿Mantiene tono cortés?"
+        ],
+        "en": [
+          "Negates properly with 不姓 + surname?",
+          "States own surname with 我姓…?",
+          "Keeps a polite tone?"
+        ]
+      },
+      "targetWords": ["姓", "對不起", "不是"]
+    },
+    {
+      "id": "accc_b1l1_wr_03",
+      "kind": "situational",
+      "difficulty": "avanzado",
+      "escenario": {
+        "es": "Recibes a unos amigos extranjeros en Taiwán: dales la bienvenida y ofréceles té oolong o café.",
+        "en": "You welcome foreign friends arriving in Taiwan and offer them oolong tea or coffee."
+      },
+      "pregunta": "你會怎麼說？",
+      "palabras_obligatorias": ["歡迎", "烏龍茶"],
+      "estructura_objetivo": "歡迎…來臺灣 + 很 + 好喝",
+      "respuestas_modelo": [
+        "歡迎你們來臺灣！你們喜歡喝烏龍茶嗎？烏龍茶很好喝！",
+        "歡迎你來臺灣！我喝咖啡，你呢？你要不要喝烏龍茶？"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Incluye 歡迎 y 烏龍茶 de forma natural?",
+          "¿Usa 很 antes de 好喝 (sin 是)?",
+          "¿Formula una oferta o pregunta clara?"
+        ],
+        "en": [
+          "Includes 歡迎 and 烏龍茶 naturally?",
+          "Uses 很 before 好喝 (without 是)?",
+          "Makes a clear offer or question?"
+        ]
+      },
+      "targetWords": ["歡迎", "烏龍茶", "臺灣", "好喝"]
+    }
+  ]
+}

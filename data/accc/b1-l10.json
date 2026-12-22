@@ -1,0 +1,549 @@
+{
+  "bankId": "accc-b1-l10",
+  "book": 1,
+  "lesson": 10,
+  "listeningMcq": [
+    {
+      "id": "accc_b1l10_lm_01",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "這些芒果黃黃的，真香！你吃吃看！" },
+        { "hablante": "M", "genero": "male", "texto": "哇，甜甜的，非常好吃！" }
+      ],
+      "pregunta": "這個芒果吃起來怎麼樣？",
+      "opciones": ["甜甜的，很好吃", "很辣", "不好吃", "太舊了"],
+      "respuesta_correcta": 0,
+      "targetWords": ["這些", "芒果", "黃色", "香", "吃吃看", "甜"],
+      "explanation": {
+        "es": "Él lo prueba y exclama 甜甜的，非常好吃 (dulce y muy rico).",
+        "en": "He tries it and says it is sweet and very delicious (甜甜的，非常好吃)."
+      }
+    },
+    {
+      "id": "accc_b1l10_lm_02",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "坐在窗戶旁邊的那位小姐是誰？" },
+        { "hablante": "F", "genero": "female", "texto": "穿紅色衣服的那個人是陳太太，她昨天剛到這家旅館。" }
+      ],
+      "pregunta": "陳太太穿什麼顏色的衣服？",
+      "opciones": ["藍色", "紅色", "黃色", "不知道"],
+      "respuesta_correcta": 1,
+      "targetWords": ["窗戶", "穿", "紅色", "衣服", "太太", "旅館"],
+      "explanation": {
+        "es": "Ella describe 穿紅色衣服的那個人是陳太太 (la persona con ropa roja es la señora Chen).",
+        "en": "She identifies Mrs. Chen as the one wearing red clothes."
+      }
+    },
+    {
+      "id": "accc_b1l10_lm_03",
+      "difficulty": "estandar",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "弟弟以前不喜歡吃水果，現在呢？" },
+        { "hablante": "M", "genero": "male", "texto": "因為臺灣的西瓜很甜，所以他現在常吃了！" }
+      ],
+      "pregunta": "弟弟現在為什麼常吃水果了？",
+      "opciones": ["因為水果很貴。", "因為他不開心。", "因為臺灣的西瓜很甜。", "因為沒有菜了。"],
+      "respuesta_correcta": 2,
+      "targetWords": ["弟弟", "以前", "水果", "因為", "西瓜", "甜", "了"],
+      "explanation": {
+        "es": "Usa 因為…所以…: porque las sandías de Taiwán son muy dulces, ahora suele comer fruta.",
+        "en": "Uses 因為…所以…: because Taiwan watermelons are very sweet, he often eats fruit now."
+      }
+    },
+    {
+      "id": "accc_b1l10_lm_04",
+      "difficulty": "avanzado",
+      "tipo": "enunciado",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "這家旅館雖然不大，可是非常乾淨。窗戶外面就是海，上個月住這裡的時候，我每天都很開心，還拍了很多照片。" }
+      ],
+      "pregunta": "這位先生覺得這家旅館怎麼樣？",
+      "opciones": ["很舊也不乾淨", "離海非常遠", "太貴了，他不開心", "不大，可是很乾淨"],
+      "respuesta_correcta": 3,
+      "targetWords": ["旅館", "乾淨", "窗戶", "上個月", "住", "開心", "拍"],
+      "explanation": {
+        "es": "Dice 這家旅館雖然不大，可是非常乾淨 (no es grande, pero está muy limpio).",
+        "en": "He says the hotel is not large, yet very clean."
+      }
+    }
+  ],
+  "listeningDictation": [
+    {
+      "id": "accc_b1l10_ld_01",
+      "difficulty": "basico",
+      "texto": "這個芒果甜甜的，很好吃。",
+      "pinyin": "zhè ge mángguǒ tiántián de hěn hǎochī",
+      "aceptables_hanzi": ["這個芒果甜甜的很好吃", "這個芒果甜甜的，很好吃"],
+      "pista": { "es": "Reduplicación de estado AA的: dulcecito", "en": "Reduplicated state verb AA的: nice and sweet" },
+      "targetWords": ["芒果", "甜", "好吃"],
+      "explanation": {
+        "es": "Reduplicar el verbo de estado monosílabo (甜→甜甜的) intensifica la sensación de forma afectiva.",
+        "en": "Reduplicating a monosyllabic state verb (甜→甜甜的) adds vivid softness."
+      }
+    },
+    {
+      "id": "accc_b1l10_ld_02",
+      "difficulty": "estandar",
+      "texto": "這是我昨天拍的照片。",
+      "pinyin": "zhè shì wǒ zuótiān pāi de zhàopiàn",
+      "aceptables_hanzi": ["這是我昨天拍的照片"],
+      "pista": { "es": "Cláusula modificadora con …的 + N", "en": "Modifier clause with …的 + N" },
+      "targetWords": ["拍", "的", "照片", "昨天"],
+      "explanation": {
+        "es": "Toda la cláusula 我昨天拍 va antes de 的 y del sustantivo núcleo 照片.",
+        "en": "The modifier clause 我昨天拍 precedes 的 and the head noun 照片."
+      }
+    },
+    {
+      "id": "accc_b1l10_ld_03",
+      "difficulty": "estandar",
+      "texto": "因為今天很忙，所以我不去了。",
+      "pinyin": "yīnwèi jīntiān hěn máng suǒyǐ wǒ bú qù le",
+      "aceptables_hanzi": ["因為今天很忙所以我不去了", "因為今天很忙，所以我不去了"],
+      "pista": { "es": "Causa y efecto + 了 de cambio de situación", "en": "Cause and effect + sentence-final 了" },
+      "targetWords": ["因為", "所以", "了"],
+      "explanation": {
+        "es": "因為 introduce la causa, 所以 el efecto, y 了 al final marca el cambio de plan.",
+        "en": "因為 gives the cause, 所以 the result, and final 了 marks a change of plan."
+      }
+    },
+    {
+      "id": "accc_b1l10_ld_04",
+      "difficulty": "avanzado",
+      "texto": "媽媽買的水果都很香很甜。",
+      "pinyin": "māma mǎi de shuǐguǒ dōu hěn xiāng hěn tián",
+      "aceptables_hanzi": ["媽媽買的水果都很香很甜"],
+      "pista": { "es": "Modificador clausal + fruta aromática y dulce", "en": "Clause modifier + fragrant and sweet fruit" },
+      "targetWords": ["買", "的", "水果", "香", "甜"],
+      "explanation": {
+        "es": "媽媽買的 modifica a 水果; 都 retoma el conjunto de frutas.",
+        "en": "媽媽買的 modifies 水果; 都 summarizes all of the fruit."
+      }
+    }
+  ],
+  "clozeDrag": [
+    {
+      "id": "accc_b1l10_cd_01",
+      "difficulty": "basico",
+      "oracion": "這家餐廳的菜很香，你[ ___ ]！",
+      "palabra_faltante": "吃吃看",
+      "distractores": ["上個月", "藍色"],
+      "targetWords": ["吃吃看", "香", "餐廳"],
+      "explanation": {
+        "es": "El patrón V + V + 看 significa probar a ver qué tal (吃吃看: prueba a comerlo).",
+        "en": "The V + V + 看 pattern means to try doing something (吃吃看: try eating it)."
+      }
+    },
+    {
+      "id": "accc_b1l10_cd_02",
+      "difficulty": "basico",
+      "oracion": "爸爸比弟弟[ ___ ]很多。",
+      "palabra_faltante": "高",
+      "distractores": ["乾淨", "甜"],
+      "targetWords": ["高", "弟弟", "比"],
+      "explanation": {
+        "es": "Para comparar estatura entre personas encaja 高 (alto) o 矮 (bajo).",
+        "en": "Comparing people's height fits 高 (tall) or 矮 (short)."
+      }
+    },
+    {
+      "id": "accc_b1l10_cd_03",
+      "difficulty": "estandar",
+      "oracion": "他以前不會說中文，現在會說[ ___ ]。",
+      "palabra_faltante": "了",
+      "distractores": ["因為", "往"],
+      "targetWords": ["以前", "了", "會"],
+      "explanation": {
+        "es": "El 了 oracional al final marca un cambio de situación (antes no sabía, ahora sí).",
+        "en": "Sentence-final 了 marks a change of state (couldn't before, can now)."
+      }
+    },
+    {
+      "id": "accc_b1l10_cd_04",
+      "difficulty": "avanzado",
+      "oracion": "[ ___ ]這家旅館又乾淨又便宜，所以很多人住。",
+      "palabra_faltante": "因為",
+      "distractores": ["這些", "機會"],
+      "targetWords": ["因為", "旅館", "乾淨", "住"],
+      "explanation": {
+        "es": "La segunda cláusula empieza con 所以, así que la primera necesita 因為.",
+        "en": "The second clause opens with 所以, so the first requires 因為."
+      }
+    }
+  ],
+  "sentenceScramble": [
+    {
+      "id": "accc_b1l10_ss_01",
+      "difficulty": "basico",
+      "pista": { "es": "La fruta que compró mamá está muy dulce.", "en": "The fruit mom bought is very sweet." },
+      "fichas": ["水果", "很甜", "媽媽買的"],
+      "respuestas_validas": ["媽媽買的水果很甜"],
+      "targetGrammar": "Cláusula + 的 + N",
+      "targetWords": ["買", "的", "水果", "甜"],
+      "explanation": {
+        "es": "La cláusula modificadora 媽媽買的 va siempre delante del sustantivo 水果.",
+        "en": "The modifier clause 媽媽買的 always precedes the head noun 水果."
+      }
+    },
+    {
+      "id": "accc_b1l10_ss_02",
+      "difficulty": "estandar",
+      "pista": { "es": "La persona sentada al lado de la ventana es mi compañero.", "en": "The person sitting next to the window is my classmate." },
+      "fichas": ["那個人", "是我同學", "坐在窗戶旁邊的"],
+      "respuestas_validas": ["坐在窗戶旁邊的那個人是我同學"],
+      "targetGrammar": "Cláusula locativa + 的 + N",
+      "targetWords": ["坐", "窗戶", "旁邊", "同學"],
+      "explanation": {
+        "es": "坐在窗戶旁邊的 modifica a 那個人 antes del predicado 是我同學.",
+        "en": "坐在窗戶旁邊的 modifies 那個人 before the predicate 是我同學."
+      }
+    },
+    {
+      "id": "accc_b1l10_ss_03",
+      "difficulty": "estandar",
+      "pista": { "es": "Porque ayer no estaba libre, hoy vengo.", "en": "Because I was busy yesterday, I am coming today." },
+      "fichas": ["所以我", "因為昨天", "今天來了", "很忙"],
+      "respuestas_validas": ["因為昨天很忙所以我今天來了"],
+      "targetGrammar": "因為 + Causa，所以 + Efecto + 了",
+      "targetWords": ["因為", "所以", "了"],
+      "explanation": {
+        "es": "因為 va en la primera parte (causa) y 所以 en la segunda (efecto).",
+        "en": "因為 opens the cause clause and 所以 opens the result clause."
+      }
+    },
+    {
+      "id": "accc_b1l10_ss_04",
+      "difficulty": "avanzado",
+      "pista": { "es": "Este café huele muy rico, pruébalo.", "en": "This coffee smells fragrant, try drinking it." },
+      "fichas": ["你喝喝看", "很香", "這杯咖啡"],
+      "respuestas_validas": ["這杯咖啡很香你喝喝看"],
+      "targetGrammar": "V + V + 看 (intento)",
+      "targetWords": ["杯", "香", "喝"],
+      "explanation": {
+        "es": "El patrón reduplicado 喝喝看 no lleva objeto detrás porque 咖啡 ya es el tópico.",
+        "en": "The reduplicated pattern 喝喝看 takes no following object since 咖啡 is already the topic."
+      }
+    }
+  ],
+  "errorSpotting": [
+    {
+      "id": "accc_b1l10_es_01",
+      "difficulty": "basico",
+      "segmentos": ["這個", "芒果", "吃吃看", "西瓜。"],
+      "indice_error": 3,
+      "correcciones": ["(eliminar 西瓜)", "很香", "紅色", "因為"],
+      "correccion_correcta": 0,
+      "oracion_corregida": "這個芒果吃吃看。",
+      "targetGrammar": "V + V + 看 sin objeto detrás",
+      "targetWords": ["吃吃看", "芒果"],
+      "explanation": {
+        "es": "En la construcción V + V + 看 el objeto se pone como tópico antes, nunca después de 看.",
+        "en": "In V + V + 看, the object is placed before as a topic, not after 看."
+      }
+    },
+    {
+      "id": "accc_b1l10_es_02",
+      "difficulty": "estandar",
+      "segmentos": ["這家旅館", "的房間", "很", "乾淨乾淨的。"],
+      "indice_error": 2,
+      "correcciones": ["因為", "(eliminar 很)", "往", "給"],
+      "correccion_correcta": 1,
+      "oracion_corregida": "這家旅館的房間乾淨乾淨的。",
+      "targetGrammar": "AA的 sin adverbio 很",
+      "targetWords": ["乾淨", "旅館"],
+      "explanation": {
+        "es": "Los verbos de estado reduplicados (AA的 / AABB) ya están intensificados y NO llevan 很.",
+        "en": "Reduplicated state verbs (AA的) already carry intensity and never take 很."
+      }
+    },
+    {
+      "id": "accc_b1l10_es_03",
+      "difficulty": "avanzado",
+      "segmentos": ["照片", "昨天我拍的", "在", "這裡。"],
+      "indice_error": 1,
+      "correcciones": ["我拍照片", "的昨天我拍", "(mover 昨天我拍的 antes de 照片)", "不拍"],
+      "correccion_correcta": 2,
+      "oracion_corregida": "昨天我拍的照片在這裡。",
+      "targetGrammar": "Modificador con 的 antes del núcleo",
+      "targetWords": ["拍", "的", "照片"],
+      "explanation": {
+        "es": "En mandarín toda cláusula modificadora con 的 debe preceder al sustantivo (昨天我拍的照片).",
+        "en": "In Mandarin any modifying clause with 的 must precede the noun (昨天我拍的照片)."
+      }
+    }
+  ],
+  "dialogueComplete": [
+    {
+      "id": "accc_b1l10_dc_01",
+      "difficulty": "basico",
+      "turnos": [
+        { "hablante": "A", "texto": "這是我昨天買的芒果，你吃吃看！" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["這些芒果是在夜市買的。", "黃黃的西瓜非常香。", "我覺得旅館非常乾淨。", "哇，甜甜的，真好吃！"],
+      "respuesta_correcta": 3,
+      "targetWords": ["芒果", "吃吃看", "甜"],
+      "explanation": {
+        "es": "Reacciona al probar la fruta usando la reduplicación de estado 甜甜的.",
+        "en": "Reacts after trying the fruit using reduplicated 甜甜的."
+      }
+    },
+    {
+      "id": "accc_b1l10_dc_02",
+      "difficulty": "estandar",
+      "turnos": [
+        { "hablante": "A", "texto": "你弟弟穿什麼顏色的衣服？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["他穿藍色的衣服。", "藍色的衣服比紅色的貴。", "穿紅色衣服的是我媽媽。", "弟弟昨天買了新衣服。"],
+      "respuesta_correcta": 0,
+      "targetWords": ["弟弟", "穿", "藍色", "衣服"],
+      "explanation": {
+        "es": "Responde indicando el color de la ropa que lleva puesta (藍色的衣服).",
+        "en": "Answers by stating the color of the clothes he wears (藍色的衣服)."
+      }
+    },
+    {
+      "id": "accc_b1l10_dc_03",
+      "difficulty": "avanzado",
+      "turnos": [
+        { "hablante": "A", "texto": "為什麼你現在不常喝咖啡了？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["因為咖啡很香，所以我常喝。", "因為咖啡太貴了，我現在都喝茶了。", "以前我喜歡茶，現在喜歡咖啡。", "因為這裡沒有茶館，所以我喝咖啡。"],
+      "respuesta_correcta": 1,
+      "targetWords": ["因為", "了", "現在", "咖啡"],
+      "explanation": {
+        "es": "Combina 因為 para la causa y 了 oracional para explicar el cambio de hábito.",
+        "en": "Combines 因為 for the reason and sentence-final 了 for the changed habit."
+      }
+    }
+  ],
+  "readingVF": [
+    {
+      "id": "accc_b1l10_rvf_01",
+      "difficulty": "basico",
+      "titulo": "好吃的水果",
+      "historia": "臺灣的水果又香又甜！上個月爸爸帶弟弟去買芒果和西瓜。紅紅的西瓜特別甜，黃黃的芒果也非常香。因為弟弟很喜歡吃這些水果，所以爸爸買了很多。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l10_rvf_01_q1",
+          "afirmacion": "爸爸上個月帶弟弟去買水果。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Dice 上個月爸爸帶弟弟去買芒果和西瓜.",
+            "en": "It says dad took the younger brother to buy fruit last month."
+          }
+        },
+        {
+          "id": "accc_b1l10_rvf_01_q2",
+          "afirmacion": "弟弟不喜歡吃芒果和西瓜。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Dice 因為弟弟很喜歡吃這些水果.",
+            "en": "It states the younger brother loves eating these fruits."
+          }
+        },
+        {
+          "id": "accc_b1l10_rvf_01_q3",
+          "afirmacion": "那些芒果不香也不甜。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "El texto dice 黃黃的芒果也非常香.",
+            "en": "The text says the yellow mangoes are very fragrant."
+          }
+        }
+      ],
+      "targetWords": ["水果", "上個月", "芒果", "西瓜", "紅色", "黃色", "香", "甜", "這些"]
+    },
+    {
+      "id": "accc_b1l10_rvf_02",
+      "difficulty": "estandar",
+      "titulo": "穿紅色衣服的陳太太",
+      "historia": "昨天我在旅館拍照的時候，看到一位穿紅色衣服的太太。她很高，也很愛笑，看起來非常開心。我給她看我拍的照片，她覺得很好看，我們就一起喝咖啡了。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l10_rvf_02_q1",
+          "afirmacion": "陳太太穿藍色衣服。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "El texto dice 一位穿紅色衣服的太太 (ropa roja).",
+            "en": "The text says she wears red clothes (紅色衣服)."
+          }
+        },
+        {
+          "id": "accc_b1l10_rvf_02_q2",
+          "afirmacion": "她看起來很開心。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Dice 她也很愛笑，看起來非常開心。",
+            "en": "It says she loves smiling and looks very happy."
+          }
+        },
+        {
+          "id": "accc_b1l10_rvf_02_q3",
+          "afirmacion": "她覺得照片很好看。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Dice 她覺得很好看。",
+            "en": "It says she thought the photos were very nice."
+          }
+        }
+      ],
+      "targetWords": ["旅館", "拍", "穿", "紅色", "衣服", "太太", "高", "笑", "開心", "給"]
+    }
+  ],
+  "readingMcq": [
+    {
+      "id": "accc_b1l10_rm_01",
+      "difficulty": "basico",
+      "titulo": "乾淨的旅館",
+      "historia": "王先生：上個月我們住的那家旅館怎麼樣？\n陳太太：非常乾淨！窗戶外面就是山和海，弟弟每天都很開心。\n王先生：有機會我們再去住吧！\n陳太太：好啊！",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l10_rm_01_q1",
+          "pregunta": "他們覺得那家旅館怎麼樣？",
+          "opciones": ["很舊", "非常慢", "非常乾淨", "不舒服"],
+          "respuesta_correcta": 2,
+          "explanation": {
+            "es": "陳太太 responde 非常乾淨！",
+            "en": "Mrs. Chen replies 非常乾淨 (very clean)!"
+          }
+        },
+        {
+          "id": "accc_b1l10_rm_01_q2",
+          "pregunta": "窗戶外面可以看到什麼？",
+          "opciones": ["銀行", "山和海", "圖書館", "捷運站"],
+          "respuesta_correcta": 1,
+          "explanation": {
+            "es": "Dice 窗戶外面就是山和海。",
+            "en": "Outside the window are mountains and the sea."
+          }
+        }
+      ],
+      "targetWords": ["上個月", "住", "旅館", "乾淨", "窗戶", "開心", "機會"]
+    },
+    {
+      "id": "accc_b1l10_rm_02",
+      "difficulty": "avanzado",
+      "titulo": "弟弟現在喜歡水果了",
+      "historia": "弟弟以前不喜歡吃水果，也不喜歡喝茶。因為去年媽媽買的西瓜和芒果都很甜，所以他現在常吃水果了。穿藍色衣服的那個男孩就是我弟弟，他比以前高了。",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l10_rm_02_q1",
+          "pregunta": "哪個男孩是說話人的弟弟？",
+          "opciones": ["穿紅色衣服的", "穿黃色衣服的", "很矮的那個", "穿藍色衣服的"],
+          "respuesta_correcta": 3,
+          "explanation": {
+            "es": "Dice 穿藍色衣服的那個男孩就是我弟弟。",
+            "en": "The boy wearing blue clothes is his younger brother."
+          }
+        },
+        {
+          "id": "accc_b1l10_rm_02_q2",
+          "pregunta": "弟弟現在比以前怎麼樣？",
+          "opciones": ["比以前高了", "比以前矮了", "不喜歡水果了", "不喝水了"],
+          "respuesta_correcta": 0,
+          "explanation": {
+            "es": "Al final dice 他比以前高了 (es más alto que antes).",
+            "en": "The last clause states he is taller than before."
+          }
+        }
+      ],
+      "targetWords": ["弟弟", "以前", "水果", "因為", "所以", "藍色", "男", "高", "了"]
+    }
+  ],
+  "writingPrompts": [
+    {
+      "id": "accc_b1l10_wr_01",
+      "kind": "situational",
+      "difficulty": "basico",
+      "escenario": {
+        "es": "Describe un cambio en tu vida o en tus gustos usando 以前…現在…了.",
+        "en": "Describe a change in your life or tastes using 以前…現在…了."
+      },
+      "pregunta": "你以前和現在有什麼不一樣？",
+      "palabras_obligatorias": ["以前", "了"],
+      "estructura_objetivo": "我以前不…，現在…了。",
+      "respuestas_modelo": [
+        "我以前不會說中文，現在會說一點了。",
+        "弟弟以前不喜歡吃芒果，現在很喜歡吃了。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Contrasta el pasado (以前) con el presente (現在)?",
+          "¿Usa correctamente 了 oracional al final para marcar el cambio?",
+          "¿La oración es natural y clara?"
+        ],
+        "en": [
+          "Contrasts past (以前) with present (現在)?",
+          "Uses sentence-final 了 to mark the change of state?",
+          "Clear and natural sentence?"
+        ]
+      },
+      "targetWords": ["以前", "了", "現在"]
+    },
+    {
+      "id": "accc_b1l10_wr_02",
+      "kind": "required_word",
+      "difficulty": "estandar",
+      "escenario": {
+        "es": "Explica la causa y el efecto de una decisión tuya usando 因為…所以….",
+        "en": "Explain the cause and effect of a decision using 因為…所以…."
+      },
+      "pregunta": "請用「因為」和「所以」寫一個句子。",
+      "palabras_obligatorias": ["因為", "所以"],
+      "estructura_objetivo": "因為 + Causa，所以 + Efecto",
+      "respuestas_modelo": [
+        "因為這家旅館又乾淨又便宜，所以我決定住這裡。",
+        "因為臺灣的水果很甜，所以我每天都吃芒果。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Conecta adecuadamente 因為 y 所以?",
+          "¿Mantiene coherencia entre la causa y la consecuencia?",
+          "¿Usa vocabulario de la lección?"
+        ],
+        "en": [
+          "Pairs 因為 and 所以 properly?",
+          "Logical link between cause and effect?",
+          "Uses lesson vocabulary?"
+        ]
+      },
+      "targetWords": ["因為", "所以", "旅館", "乾淨"]
+    },
+    {
+      "id": "accc_b1l10_wr_03",
+      "kind": "situational",
+      "difficulty": "avanzado",
+      "escenario": {
+        "es": "Invita a alguien a probar comida o fruta usando el patrón V + V + 看 o AA的.",
+        "en": "Invite someone to try food or fruit using V + V + 看 or AA的."
+      },
+      "pregunta": "請用「吃吃看」或「甜甜的」推薦一種水果。",
+      "palabras_obligatorias": ["吃吃看"],
+      "estructura_objetivo": "這個水果甜甜的，你吃吃看！",
+      "respuestas_modelo": [
+        "這些黃黃的芒果很香，你吃吃看！",
+        "媽媽買的西瓜甜甜的，很好吃，你吃吃看！"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Usa 吃吃看 sin colocar un objeto detrás?",
+          "¿Coloca el adjetivo reduplicado (AA的) sin 很 si lo usa?",
+          "¿Usa correctamente …的 si modifica un sustantivo?"
+        ],
+        "en": [
+          "Uses 吃吃看 without a trailing object?",
+          "Avoids 很 before reduplicated AA的 if used?",
+          "Uses …的 properly when modifying a noun?"
+        ]
+      },
+      "targetWords": ["吃吃看", "芒果", "香", "甜"]
+    }
+  ]
+}

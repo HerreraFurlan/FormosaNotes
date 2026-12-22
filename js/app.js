@@ -58,12 +58,16 @@ try {
 let currentCategoriesFilter = ['todos'];
 let currentBookFilter = ['todos'];
 let currentLessonFilter = ['todas'];
+let currentTocflFilter = ['todos'];
 let currentStructLessonFilter = ['todas'];
+let currentStructTocflFilter = ['todos'];
 let currentBankCategories = ['todos'];
 let currentBankBooks = ['todos'];
 let currentBankLessons = ['todas'];
+let currentBankTocfl = ['todos'];
 let currentPrintBooks = ['todos'];
 let currentPrintLessons = ['todas'];
+let currentPrintTocfl = ['todos'];
 let currentSearch = '';
 let currentStructSearch = '';
 let currentPrintSearch = '';
@@ -71,6 +75,7 @@ let currentPrintSearch = '';
 window.currentBankCategories = currentBankCategories;
 window.currentBankBooks = currentBankBooks;
 window.currentBankLessons = currentBankLessons;
+window.currentBankTocfl = currentBankTocfl;
 
 let libraryGridObserver = null;
 let exportGridObserver = null;
@@ -208,6 +213,45 @@ const buildLessonDropdownHtml = (activeList, lessonsCfg, tFn) => {
         <span class="dropdown-check" aria-hidden="true">✓</span>
     </button>`;
 
+    // Unified TOCFL groups BEFORE Book 1
+    const tocflCfg = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.tocfl) ? APP_CONFIG.tocfl : null;
+    if (tocflCfg && Array.isArray(tocflCfg.bands) && tocflCfg.bands.length > 0) {
+        const allShort = tFn('dropdownAllShort');
+        const setsByBand = new Map();
+        (tocflCfg.sets || []).forEach(s => {
+            if (!setsByBand.has(s.band)) setsByBand.set(s.band, []);
+            setsByBand.get(s.band).push(s);
+        });
+
+        tocflCfg.bands.forEach(b => {
+            const bandSets = setsByBand.get(b.id) || [];
+            const setFilterIds = bandSets.map(s => `tocfl:${s.id}`);
+            const allBandSelected = !activeList.includes(allKey)
+                && setFilterIds.length > 0
+                && setFilterIds.every(fid => activeList.includes(fid));
+
+            html += `
+                <button type="button" class="dropdown-group-header ${allBandSelected ? 'active' : ''}" data-tocfl-band-toggle="${b.id}">
+                    <span class="dropdown-group-title">TOCFL ${b.shortLabel}</span>
+                    <span class="dropdown-group-toggle-hint">${allBandSelected ? '✓' : allShort}</span>
+                </button>
+            `;
+
+            bandSets.forEach(s => {
+                const filterId = `tocfl:${s.id}`;
+                const isActive = activeList.includes(filterId) || activeList.includes(`tocfl:band:${b.id}`);
+                const weekLabel = tFn('tocflWeekLabel').replace('{week}', String(s.week));
+                html += `<button type="button" class="dropdown-option dropdown-lesson-option ${isActive ? 'active' : ''}" data-lesson-filter="${filterId}" data-tocfl-band="${b.id}">
+                    <span class="dropdown-option-label-wrap">
+                        <span class="lesson-code-tag tocfl-code-tag">${s.shortLabel}</span>
+                        <span class="dropdown-option-text">${weekLabel}</span>
+                    </span>
+                    <span class="dropdown-check" aria-hidden="true">✓</span>
+                </button>`;
+            });
+        });
+    }
+
     // Group lessons by book number
     const byBook = new Map();
     lessonItems.forEach(item => {
@@ -274,6 +318,25 @@ window.buildLessonDropdownHtml = buildLessonDropdownHtml;
  * Returns the updated active lessons array, or null if click wasn't on a valid option.
  */
 const toggleLessonOrBookFilter = (currentList, targetEl, allKey = 'todas') => {
+    const bandHeader = targetEl.closest('.dropdown-group-header[data-tocfl-band-toggle]');
+    if (bandHeader) {
+        const bandId = bandHeader.dataset.tocflBandToggle;
+        const tocflSets = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.tocfl?.sets) || [];
+        const bandFilterIds = tocflSets.filter(s => s.band === bandId).map(s => `tocfl:${s.id}`);
+        if (bandFilterIds.length === 0) return null;
+
+        let next = (currentList || []).filter(v => v !== allKey && v !== `tocfl:band:${bandId}`);
+        const allAlreadySelected = bandFilterIds.every(id => next.includes(id));
+        if (allAlreadySelected) {
+            next = next.filter(id => !bandFilterIds.includes(id));
+        } else {
+            bandFilterIds.forEach(id => {
+                if (!next.includes(id)) next.push(id);
+            });
+        }
+        return next.length === 0 ? [allKey] : next;
+    }
+
     const groupHeader = targetEl.closest('.dropdown-group-header[data-book-toggle]');
     if (groupHeader) {
         const bookNum = Number(groupHeader.dataset.bookToggle) || 1;
@@ -319,7 +382,21 @@ const syncLessonDropdownActiveStates = (menuEl, activeList, allKey = 'todas') =>
     const list = activeList || [allKey];
 
     menuEl.querySelectorAll('.dropdown-option[data-lesson-filter]').forEach(o => {
-        o.classList.toggle('active', list.includes(o.dataset.lessonFilter));
+        const val = o.dataset.lessonFilter;
+        const band = o.dataset.tocflBand;
+        const active = list.includes(val) || (band && list.includes(`tocfl:band:${band}`));
+        o.classList.toggle('active', Boolean(active));
+    });
+
+    menuEl.querySelectorAll('.dropdown-group-header[data-tocfl-band-toggle]').forEach(hdr => {
+        const bId = hdr.dataset.tocflBandToggle;
+        const bandOpts = Array.from(menuEl.querySelectorAll(`.dropdown-option[data-tocfl-band="${bId}"]`));
+        const allSelected = !list.includes(allKey)
+            && bandOpts.length > 0
+            && bandOpts.every(o => list.includes(o.dataset.lessonFilter));
+        hdr.classList.toggle('active', allSelected);
+        const hint = hdr.querySelector('.dropdown-group-toggle-hint');
+        if (hint) hint.textContent = allSelected ? '✓' : allShort;
     });
 
     menuEl.querySelectorAll('.dropdown-group-header[data-book-toggle]').forEach(hdr => {
@@ -334,6 +411,112 @@ const syncLessonDropdownActiveStates = (menuEl, activeList, allKey = 'todas') =>
     });
 };
 window.syncLessonDropdownActiveStates = syncLessonDropdownActiveStates;
+
+const buildTocflDropdownHtml = (activeList, tocflCfg, tFn) => {
+    const allKey = tocflCfg?.allFilterId || 'todos';
+    const bands = tocflCfg?.bands || [];
+    const sets = tocflCfg?.sets || [];
+    const allShort = tFn('dropdownAllShort');
+
+    let html = `<button type="button" class="dropdown-option ${activeList.includes(allKey) ? 'active' : ''}" data-tocfl-filter="${allKey}">
+        <span class="dropdown-option-text" data-i18n="allTocfl">${tFn('allTocfl')}</span>
+        <span class="dropdown-check" aria-hidden="true">✓</span>
+    </button>`;
+
+    const setsByBand = new Map();
+    sets.forEach(s => {
+        if (!setsByBand.has(s.band)) setsByBand.set(s.band, []);
+        setsByBand.get(s.band).push(s);
+    });
+
+    bands.forEach(b => {
+        const bandSets = setsByBand.get(b.id) || [];
+        const setIds = bandSets.map(s => s.id);
+        const allBandSelected = !activeList.includes(allKey)
+            && ((setIds.length > 0 && setIds.every(id => activeList.includes(id))) || activeList.includes(`band:${b.id}`));
+
+        html += `
+            <button type="button" class="dropdown-group-header ${allBandSelected ? 'active' : ''}" data-tocfl-band-toggle="${b.id}">
+                <span class="dropdown-group-title">TOCFL ${b.shortLabel}</span>
+                <span class="dropdown-group-toggle-hint">${allBandSelected ? '✓' : allShort}</span>
+            </button>
+        `;
+
+        bandSets.forEach(s => {
+            const isActive = activeList.includes(s.id) || activeList.includes(`band:${b.id}`);
+            const weekLabel = tFn('tocflWeekLabel').replace('{week}', String(s.week));
+            html += `<button type="button" class="dropdown-option dropdown-lesson-option ${isActive ? 'active' : ''}" data-tocfl-filter="${s.id}" data-tocfl-band="${b.id}">
+                <span class="dropdown-option-label-wrap">
+                    <span class="lesson-code-tag tocfl-code-tag">${s.shortLabel}</span>
+                    <span class="dropdown-option-text">${weekLabel}</span>
+                </span>
+                <span class="dropdown-check" aria-hidden="true">✓</span>
+            </button>`;
+        });
+    });
+
+    return html;
+};
+window.buildTocflDropdownHtml = buildTocflDropdownHtml;
+
+const toggleTocflFilter = (currentList, targetEl, allKey = 'todos') => {
+    const bandHeader = targetEl.closest('.dropdown-group-header[data-tocfl-band-toggle]');
+    if (bandHeader) {
+        const bandId = bandHeader.dataset.tocflBandToggle;
+        const tocflSets = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.tocfl?.sets) || [];
+        const bandSetIds = tocflSets.filter(s => s.band === bandId).map(s => s.id);
+        if (bandSetIds.length === 0) return null;
+
+        let next = (currentList || []).filter(v => v !== allKey && v !== `band:${bandId}`);
+        const allAlreadySelected = bandSetIds.every(id => next.includes(id));
+        if (allAlreadySelected) {
+            next = next.filter(id => !bandSetIds.includes(id));
+        } else {
+            bandSetIds.forEach(id => {
+                if (!next.includes(id)) next.push(id);
+            });
+        }
+        return next.length === 0 ? [allKey] : next;
+    }
+
+    const opt = targetEl.closest('.dropdown-option[data-tocfl-filter]');
+    if (!opt) return null;
+    const val = opt.dataset.tocflFilter || allKey;
+    if (val === allKey) return [allKey];
+
+    let next = (currentList || []).filter(v => v !== allKey);
+    if (next.includes(val)) {
+        next = next.filter(v => v !== val);
+    } else {
+        next.push(val);
+    }
+    return next.length === 0 ? [allKey] : next;
+};
+window.toggleTocflFilter = toggleTocflFilter;
+
+const syncTocflDropdownActiveStates = (menuEl, activeList, allKey = 'todos') => {
+    if (!menuEl) return;
+    const allShort = (typeof I18N !== 'undefined' && I18N.t) ? I18N.t('dropdownAllShort') : 'Todo';
+    const list = activeList || [allKey];
+
+    menuEl.querySelectorAll('.dropdown-option[data-tocfl-filter]').forEach(o => {
+        const val = o.dataset.tocflFilter;
+        const band = o.dataset.tocflBand;
+        const active = list.includes(val) || (band && list.includes(`band:${band}`));
+        o.classList.toggle('active', Boolean(active));
+    });
+
+    menuEl.querySelectorAll('.dropdown-group-header[data-tocfl-band-toggle]').forEach(hdr => {
+        const bId = hdr.dataset.tocflBandToggle;
+        const bandOpts = Array.from(menuEl.querySelectorAll(`.dropdown-option[data-tocfl-band="${bId}"]`));
+        const allSelected = !list.includes(allKey)
+            && ((bandOpts.length > 0 && bandOpts.every(o => list.includes(o.dataset.tocflFilter))) || list.includes(`band:${bId}`));
+        hdr.classList.toggle('active', allSelected);
+        const hint = hdr.querySelector('.dropdown-group-toggle-hint');
+        if (hint) hint.textContent = allSelected ? '✓' : allShort;
+    });
+};
+window.syncTocflDropdownActiveStates = syncTocflDropdownActiveStates;
 
 const buildCategoryDropdownHtml = (activeList, categories, tFn, getCatLbl) => {
     let html = `<button type="button" class="dropdown-option ${activeList.includes('todos') ? 'active' : ''}" data-filter="todos">
@@ -634,6 +817,9 @@ const renderGrid = () => {
     if (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.matchesLessonFilter === 'function') {
         words = words.filter(w => APP_CONFIG.matchesLessonFilter(w, currentLessonFilter));
     }
+    if (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.matchesTocflFilter === 'function') {
+        words = words.filter(w => APP_CONFIG.matchesTocflFilter(w, currentTocflFilter));
+    }
 
     if (currentSearch) {
         words = window.searchAndSortWords(currentSearch, words);
@@ -651,6 +837,7 @@ const renderGrid = () => {
         const hasFilters = Boolean(currentSearch.trim())
             || !currentBookFilter.includes('todos')
             || !currentLessonFilter.includes('todas')
+            || !currentTocflFilter.includes('todos')
             || !currentCategoriesFilter.includes('todos');
         clearLibBtn.style.display = hasFilters ? 'inline-flex' : 'none';
     }
@@ -723,6 +910,9 @@ const renderStructures = () => {
     if (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.matchesLessonFilter === 'function') {
         structures = structures.filter(s => APP_CONFIG.matchesLessonFilter(s, currentStructLessonFilter));
     }
+    if (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.matchesTocflFilter === 'function') {
+        structures = structures.filter(s => APP_CONFIG.matchesTocflFilter(s, currentStructTocflFilter));
+    }
 
     if (currentStructSearch) {
         const q = currentStructSearch.toLowerCase().trim();
@@ -777,6 +967,9 @@ const getFilteredExportWords = () => {
     }
     if (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.matchesLessonFilter === 'function') {
         words = words.filter(w => APP_CONFIG.matchesLessonFilter(w, currentPrintLessons));
+    }
+    if (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.matchesTocflFilter === 'function') {
+        words = words.filter(w => APP_CONFIG.matchesTocflFilter(w, currentPrintTocfl));
     }
     if (currentPrintSearch) {
         words = window.searchAndSortWords(currentPrintSearch, words);
@@ -1123,7 +1316,7 @@ const navigateTo = (sectionName) => {
     });
 
     if (sectionName === 'constructor') {
-        renderWordBank(currentBankCategories, currentBankLessons, currentBankBooks);
+        renderWordBank(currentBankCategories, currentBankLessons, currentBankBooks, currentBankTocfl);
     } else if (sectionName === 'pregunta-rapida') {
         if (typeof renderQuickOralPanel === 'function') renderQuickOralPanel();
     } else if (sectionName === 'estudio') {
@@ -1138,6 +1331,18 @@ const navigateTo = (sectionName) => {
 
     document.getElementById('sidebar').classList.remove('open');
     document.getElementById('sidebar-overlay').classList.remove('open');
+};
+window.navigateTo = navigateTo;
+window.setBankTocflFilter = (tocflList = ['todos']) => {
+    const allKey = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.allFilterId) || 'todas';
+    const mapped = (Array.isArray(tocflList) ? tocflList : [tocflList])
+        .filter(id => id && id !== 'todos')
+        .map(id => String(id).startsWith('tocfl:') ? String(id) : `tocfl:${id}`);
+    currentBankLessons = mapped.length > 0 ? mapped : [allKey];
+    window.currentBankLessons = currentBankLessons;
+    const bankLessonChips = document.getElementById('bank-lesson-chips');
+    if (bankLessonChips) syncLessonDropdownActiveStates(bankLessonChips, currentBankLessons, allKey);
+    updateDropdownTriggerState('bank-lessons', currentBankLessons, allKey);
 };
 
 // ==========================================================
@@ -1278,7 +1483,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderGrid();
     });
 
-    // 9. Library unified Book -> Lesson filter dropdown (multi-select)
+    // 9. Library unified TOCFL -> Book -> Lesson filter dropdown (multi-select)
     const libraryLessonChips = document.getElementById('library-lesson-chips');
     if (libraryLessonChips) {
         libraryLessonChips.addEventListener('click', (e) => {
@@ -1292,7 +1497,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // 9b. Structures unified Book -> Lesson filter dropdown (multi-select)
+    // 9b. Structures unified TOCFL -> Book -> Lesson filter dropdown (multi-select)
     const structLessonChips = document.getElementById('structures-lesson-chips');
     if (structLessonChips) {
         structLessonChips.addEventListener('click', (e) => {
@@ -1335,9 +1540,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 10b. Clear library filters button
     document.getElementById('btn-clear-library-filters')?.addEventListener('click', () => {
         const allKey = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.allFilterId) || 'todas';
+        const allTocflKey = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.tocfl?.allFilterId) || 'todos';
         currentSearch = '';
         currentBookFilter = ['todos'];
         currentLessonFilter = [allKey];
+        currentTocflFilter = [allTocflKey];
         currentCategoriesFilter = ['todos'];
 
         const searchEl = document.getElementById('search-input');
@@ -1351,7 +1558,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderGrid();
     });
 
-    // 11. Builder bank unified Book -> Lesson & category filter dropdowns (multi-select)
+    // 11. Builder bank unified TOCFL -> Book -> Lesson & category filter dropdowns (multi-select)
     const bankLessonChips = document.getElementById('bank-lesson-chips');
     if (bankLessonChips) {
         bankLessonChips.addEventListener('click', (e) => {
@@ -1362,7 +1569,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             window.currentBankLessons = currentBankLessons;
             syncLessonDropdownActiveStates(bankLessonChips, currentBankLessons, allKey);
             updateDropdownTriggerState('bank-lessons', currentBankLessons, allKey);
-            renderWordBank(currentBankCategories, currentBankLessons);
+            renderWordBank(currentBankCategories, currentBankLessons, currentBankBooks, currentBankTocfl);
         });
     }
 
@@ -1379,11 +1586,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 o.classList.toggle('active', currentBankCategories.includes(o.dataset.filter));
             });
             updateDropdownTriggerState('bank-categories', currentBankCategories, 'todos');
-            renderWordBank(currentBankCategories, currentBankLessons);
+            renderWordBank(currentBankCategories, currentBankLessons, currentBankBooks, currentBankTocfl);
         });
     }
 
-    // 11b. Print / Export unified Book -> Lesson filter dropdown (multi-select)
+    // 11b. Print / Export unified TOCFL -> Book -> Lesson filter dropdown (multi-select)
     const printLessonChips = document.getElementById('print-lesson-chips');
     if (printLessonChips) {
         printLessonChips.addEventListener('click', (e) => {
@@ -1466,7 +1673,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             popover.innerHTML = `
                 <div class="card-back" style="padding: 1.25rem; min-width: 220px;">
-                    <div class="card-back-body" style="margin: auto 0; text-align: center;">
+                    <div class="card-body" style="margin: auto 0; text-align: center;">
                         <div class="spanish-meaning" style="margin-bottom: 0.5rem;">${getMeaning(word)}</div>
                         <div class="chinese-char" style="font-size: 2.2rem; line-height: 1.1; margin-bottom: 0.5rem; color: ${popoverCatColor};">${word.tradicional}</div>
                         <div class="card-pronunciation-block" style="margin-bottom: 0.5rem;">

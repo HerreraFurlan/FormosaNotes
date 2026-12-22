@@ -1,0 +1,549 @@
+{
+  "bankId": "accc-b1-l5",
+  "book": 1,
+  "lesson": 5,
+  "listeningMcq": [
+    {
+      "id": "accc_b1l5_lm_01",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "這家餐廳的牛肉麵怎麼樣？" },
+        { "hablante": "M", "genero": "male", "texto": "非常好吃，可是湯有一點辣！" }
+      ],
+      "pregunta": "這位先生覺得牛肉麵怎麼樣？",
+      "opciones": ["不好吃", "好吃，可是有一點辣", "太貴了", "太小碗了"],
+      "respuesta_correcta": 1,
+      "targetWords": ["家", "餐廳", "牛肉", "麵", "湯", "有一點", "辣"],
+      "explanation": {
+        "es": "Dice que está delicioso pero el caldo es un poco picante (有一點辣).",
+        "en": "He says it is delicious but the broth is a little spicy (有一點辣)."
+      }
+    },
+    {
+      "id": "accc_b1l5_lm_02",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "陳小姐，你會不會做飯？" },
+        { "hablante": "F", "genero": "female", "texto": "我會做飯，可是不會做甜點。我爸爸做飯做得真好吃！" }
+      ],
+      "pregunta": "陳小姐不會做什麼？",
+      "opciones": ["甜點", "做飯", "牛肉麵", "喝茶"],
+      "respuesta_correcta": 0,
+      "targetWords": ["會", "做飯", "甜點", "得", "真"],
+      "explanation": {
+        "es": "Ella aclara 可是不會做甜點 (pero no sé hacer postres).",
+        "en": "She clarifies 可是不會做甜點 (but I don't know how to make desserts)."
+      }
+    },
+    {
+      "id": "accc_b1l5_lm_03",
+      "difficulty": "estandar",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "你昨天去哪家店？" },
+        { "hablante": "M", "genero": "male", "texto": "我昨天到一家很有名的臺灣小吃店。他們的小籠包不錯，臭豆腐我怕太臭了，沒點。" }
+      ],
+      "pregunta": "這位先生昨天沒點什麼？",
+      "opciones": ["小籠包", "湯", "臭豆腐", "牛肉麵"],
+      "respuesta_correcta": 2,
+      "targetWords": ["昨天", "到", "小吃", "有名", "小籠包", "臭豆腐", "怕", "點"],
+      "explanation": {
+        "es": "Él dice 臭豆腐我怕太臭了，沒點 (tenía miedo de que el tofu apestoso oliera demasiado fuerte, así que no lo pidió).",
+        "en": "He says he was afraid stinky tofu would be too smelly, so he did not order it."
+      }
+    },
+    {
+      "id": "accc_b1l5_lm_04",
+      "difficulty": "avanzado",
+      "tipo": "enunciado",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "王先生說中文說得很好，可是他媽媽不會說中文。他這個週末要到臺灣來，我想教他做臺灣菜。" }
+      ],
+      "pregunta": "她想教王先生做什麼？",
+      "opciones": ["說中文", "買手機", "看電影", "做臺灣菜"],
+      "respuesta_correcta": 3,
+      "targetWords": ["說", "中文", "得", "到", "教"],
+      "explanation": {
+        "es": "Al final dice 我想教他做臺灣菜 (quiero enseñarle a cocinar comida taiwanesa).",
+        "en": "At the end she says 我想教他做臺灣菜 (I want to teach him to cook Taiwanese food)."
+      }
+    }
+  ],
+  "listeningDictation": [
+    {
+      "id": "accc_b1l5_ld_01",
+      "difficulty": "basico",
+      "texto": "這碗牛肉麵有一點辣。",
+      "pinyin": "zhè wǎn niúròumiàn yǒu yìdiǎn là",
+      "aceptables_hanzi": ["這碗牛肉麵有一點辣"],
+      "pista": { "es": "Matiz desfavorable leve con 有一點", "en": "Slightly negative nuance with 有一點" },
+      "targetWords": ["碗", "牛肉", "麵", "有一點", "辣"],
+      "explanation": {
+        "es": "碗 es el clasificador de cuenco; 有一點 se coloca antes de un Vs negativo (辣).",
+        "en": "碗 is the measure word for bowls; 有一點 precedes a negative-leaning state verb (辣)."
+      }
+    },
+    {
+      "id": "accc_b1l5_ld_02",
+      "difficulty": "estandar",
+      "texto": "你做飯做得真好吃。",
+      "pinyin": "nǐ zuòfàn zuò de zhēn hǎochī",
+      "aceptables_hanzi": ["你做飯做得真好吃"],
+      "pista": { "es": "Complemento de grado con repetición verbal y 得", "en": "Degree complement with verb repetition and 得" },
+      "targetWords": ["做飯", "得", "真", "好吃"],
+      "explanation": {
+        "es": "En 做飯, se repite el verbo 做 antes de 得: 做飯做得真好吃。",
+        "en": "With the separable verb 做飯, repeat 做 before 得: 做飯做得真好吃。"
+      }
+    },
+    {
+      "id": "accc_b1l5_ld_03",
+      "difficulty": "estandar",
+      "texto": "這家餐廳的小籠包很有名。",
+      "pinyin": "zhè jiā cāntīng de xiǎolóngbāo hěn yǒumíng",
+      "aceptables_hanzi": ["這家餐廳的小籠包很有名"],
+      "pista": { "es": "Los xiaolongbao de este restaurante son famosos", "en": "This restaurant's xiaolongbao are famous" },
+      "targetWords": ["家", "餐廳", "小籠包", "有名"],
+      "explanation": {
+        "es": "家 es el clasificador correcto para restaurantes y tiendas (這家餐廳).",
+        "en": "家 is the right measure word for restaurants and shops (這家餐廳)."
+      }
+    },
+    {
+      "id": "accc_b1l5_ld_04",
+      "difficulty": "avanzado",
+      "texto": "可是我怕辣，所以我點甜點。",
+      "pinyin": "kěshì wǒ pà là suǒyǐ wǒ diǎn tiándiǎn",
+      "aceptables_hanzi": ["可是我怕辣所以我點甜點", "可是我怕辣，所以我點甜點"],
+      "pista": { "es": "Contraste y consecuencia al pedir comida", "en": "Contrast and result when ordering food" },
+      "targetWords": ["可是", "怕", "辣", "所以", "點", "甜點"],
+      "explanation": {
+        "es": "怕 expresa temor/aversión (temer el picante), 所以 introduce la consecuencia (pedir postre).",
+        "en": "怕 expresses dislike/fear (of spicy food), and 所以 introduces the result (ordering dessert)."
+      }
+    }
+  ],
+  "clozeDrag": [
+    {
+      "id": "accc_b1l5_cd_01",
+      "difficulty": "basico",
+      "oracion": "我要點兩[ ___ ]牛肉麵和一個湯。",
+      "palabra_faltante": "碗",
+      "distractores": ["張", "支"],
+      "targetWords": ["碗", "牛肉", "麵", "點"],
+      "explanation": {
+        "es": "碗 (tazón/cuenco) es el clasificador para fideos y sopas (兩碗牛肉麵).",
+        "en": "碗 (bowl) is the measure word for noodles and soups (兩碗牛肉麵)."
+      }
+    },
+    {
+      "id": "accc_b1l5_cd_02",
+      "difficulty": "basico",
+      "oracion": "中文，他說[ ___ ]很不錯。",
+      "palabra_faltante": "得",
+      "distractores": ["的", "吧"],
+      "targetWords": ["得", "說", "不錯"],
+      "explanation": {
+        "es": "Después de un verbo para evaluar cómo se realiza la acción se usa 得, no 的.",
+        "en": "After a verb to introduce a degree/manner complement, use 得, not 的."
+      }
+    },
+    {
+      "id": "accc_b1l5_cd_03",
+      "difficulty": "estandar",
+      "oracion": "這家店的臭豆腐[ ___ ]辣，我怕辣。",
+      "palabra_faltante": "有一點",
+      "distractores": ["太好了", "一定"],
+      "targetWords": ["有一點", "辣", "怕", "臭豆腐"],
+      "explanation": {
+        "es": "有一點 se coloca delante de verbos de estado desfavorables para suavizar (un poco picante).",
+        "en": "有一點 goes before slightly negative state verbs to soften them (a little spicy)."
+      }
+    },
+    {
+      "id": "accc_b1l5_cd_04",
+      "difficulty": "avanzado",
+      "oracion": "他昨天[ ___ ]臺灣來，我們去吃小吃吧。",
+      "palabra_faltante": "到",
+      "distractores": ["幫", "怕"],
+      "targetWords": ["到", "昨天", "小吃"],
+      "explanation": {
+        "es": "El patrón de destino es 到 + lugar + 來/去: 到臺灣來。",
+        "en": "The destination pattern is 到 + place + 來/去: 到臺灣來。"
+      }
+    }
+  ],
+  "sentenceScramble": [
+    {
+      "id": "accc_b1l5_ss_01",
+      "difficulty": "basico",
+      "pista": { "es": "Él sabe hablar chino.", "en": "He knows how to speak Chinese." },
+      "fichas": ["中文", "他", "說", "會"],
+      "respuestas_validas": ["他會說中文"],
+      "targetGrammar": "S + 會 + VP (habilidad aprendida)",
+      "targetWords": ["會", "說", "中文"],
+      "explanation": {
+        "es": "會 expresa una habilidad aprendida y va justo antes del verbo 說.",
+        "en": "會 expresses a learned skill and precedes the verb 說."
+      }
+    },
+    {
+      "id": "accc_b1l5_ss_02",
+      "difficulty": "estandar",
+      "pista": { "es": "Él cocina realmente delicioso.", "en": "He cooks really deliciously." },
+      "fichas": ["真好吃", "做得", "他", "做飯"],
+      "respuestas_validas": ["他做飯做得真好吃"],
+      "targetGrammar": "S + V + O + V + 得 + Adv + Vs",
+      "targetWords": ["做飯", "得", "真", "好吃"],
+      "explanation": {
+        "es": "Se repite el verbo 做 delante de 得 para evaluar la manera en que cocina.",
+        "en": "Repeat the verb 做 before 得 to evaluate how well he cooks."
+      }
+    },
+    {
+      "id": "accc_b1l5_ss_03",
+      "difficulty": "estandar",
+      "pista": { "es": "Este tazón de fideos con carne está un poco picante.", "en": "This bowl of beef noodles is a bit spicy." },
+      "fichas": ["辣", "有一點", "這碗牛肉麵"],
+      "respuestas_validas": ["這碗牛肉麵有一點辣"],
+      "targetGrammar": "S + 有一點 + Vs",
+      "targetWords": ["碗", "牛肉", "麵", "有一點", "辣"],
+      "explanation": {
+        "es": "有一點 va directamente delante del adjetivo/verbo de estado 辣.",
+        "en": "有一點 directly precedes the state verb 辣."
+      }
+    },
+    {
+      "id": "accc_b1l5_ss_04",
+      "difficulty": "avanzado",
+      "pista": { "es": "Este restaurante hace comida taiwanesa, no la hace bien.", "en": "This restaurant doesn't make Taiwanese food well." },
+      "fichas": ["做得不好", "這家餐廳", "臺灣菜"],
+      "respuestas_validas": ["臺灣菜這家餐廳做得不好", "這家餐廳臺灣菜做得不好"],
+      "targetGrammar": "O (tópico), S + V + 得 + 不 + Vs",
+      "targetWords": ["餐廳", "得", "不好"],
+      "explanation": {
+        "es": "Al topicalizar 臺灣菜 primero, la negación del complemento va después de 得: 做得不好。",
+        "en": "With 臺灣菜 topicalized, negation inside a 得 complement goes after 得: 做得不好。"
+      }
+    }
+  ],
+  "errorSpotting": [
+    {
+      "id": "accc_b1l5_es_01",
+      "difficulty": "basico",
+      "segmentos": ["媽媽", "做飯", "做的", "很好吃。"],
+      "indice_error": 2,
+      "correcciones": ["做得", "做吧", "做呢", "做嗎"],
+      "correccion_correcta": 0,
+      "oracion_corregida": "媽媽做飯做得很好吃。",
+      "targetGrammar": "Partícula 得 vs 的",
+      "targetWords": ["得", "的", "做飯"],
+      "explanation": {
+        "es": "Para el complemento de grado después de un verbo se usa 得 (de), no 的.",
+        "en": "Use 得 (not 的) to introduce a degree complement after a verb."
+      }
+    },
+    {
+      "id": "accc_b1l5_es_02",
+      "difficulty": "estandar",
+      "segmentos": ["我", "說中文", "不說得", "很好。"],
+      "indice_error": 2,
+      "correcciones": ["說的", "說得不", "不說", "說啊"],
+      "correccion_correcta": 1,
+      "oracion_corregida": "我說中文說得不好。",
+      "targetGrammar": "Negación del complemento de grado (V + 得 + 不 + Vs)",
+      "targetWords": ["得", "不", "說"],
+      "explanation": {
+        "es": "La negación en un complemento con 得 siempre va después de 得 y sin 很: 說得不好。",
+        "en": "Negation with a 得 complement goes after 得 without 很: 說得不好。"
+      }
+    },
+    {
+      "id": "accc_b1l5_es_03",
+      "difficulty": "avanzado",
+      "segmentos": ["這家店", "的甜點", "有一點", "好吃。"],
+      "indice_error": 2,
+      "correcciones": ["誰", "沒", "很", "到"],
+      "correccion_correcta": 2,
+      "oracion_corregida": "這家店的甜點很好吃。",
+      "targetGrammar": "有一點 solo con matiz negativo",
+      "targetWords": ["有一點", "甜點", "好吃"],
+      "explanation": {
+        "es": "有一點 suele usarse con cualidades desfavorables (辣, 貴, 舊), no con elogios como 好吃; ahí usa 很 o 不錯.",
+        "en": "有一點 is used for slightly undesirable traits (辣, 貴, 舊), not compliments like 好吃; use 很 or 不錯."
+      }
+    }
+  ],
+  "dialogueComplete": [
+    {
+      "id": "accc_b1l5_dc_01",
+      "difficulty": "basico",
+      "turnos": [
+        { "hablante": "A", "texto": "這家店的小籠包很好吃，你怕辣嗎？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["我不怕辣，所以我要點甜點。", "這家小籠包太小碗了。", "我覺得臭豆腐真不錯。", "我怕辣，我要點甜點。"],
+      "respuesta_correcta": 3,
+      "targetWords": ["小籠包", "怕", "辣", "甜點"],
+      "explanation": {
+        "es": "Responde directamente a 你怕辣嗎？ y elige una opción sin picante (甜點).",
+        "en": "Directly answers 你怕辣嗎？ and chooses a non-spicy dish (甜點)."
+      }
+    },
+    {
+      "id": "accc_b1l5_dc_02",
+      "difficulty": "estandar",
+      "turnos": [
+        { "hablante": "A", "texto": "你會不會做越南菜？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["會，可是做得不太好。", "不會，我常做越南菜。", "我會做飯，可是不吃飯。", "做飯做得不好吃，謝謝。"],
+      "respuesta_correcta": 0,
+      "targetWords": ["會", "越南", "菜", "得"],
+      "explanation": {
+        "es": "A la pregunta A-not-A 會不會 se responde con 會 (o 不會) y se añade cómo lo hace con 得.",
+        "en": "Answer 會不會 with 會 (or 不會) and add how well using 得."
+      }
+    },
+    {
+      "id": "accc_b1l5_dc_03",
+      "difficulty": "avanzado",
+      "turnos": [
+        { "hablante": "A", "texto": "我明天可以教你做牛肉麵！" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["不好，我最喜歡牛肉麵。", "太好了！我最喜歡牛肉麵。", "我怕辣，可是教我做牛肉麵吧。", "謝謝，可是你會不會做飯？"],
+      "respuesta_correcta": 1,
+      "targetWords": ["教", "牛肉", "麵", "太好了", "最"],
+      "explanation": {
+        "es": "太好了！ (¡genial!) es la expresión exacta para celebrar una buena noticia u ofrecimiento.",
+        "en": "太好了！ (that's great!) is the exact response to welcome an offer."
+      }
+    }
+  ],
+  "readingVF": [
+    {
+      "id": "accc_b1l5_rvf_01",
+      "difficulty": "basico",
+      "titulo": "有名的臺灣小吃店",
+      "historia": "昨天晚上我和朋友到一家很有名的臺灣小吃店吃飯。我們點了一碗牛肉麵、小籠包和臭豆腐。小籠包真好吃，可是牛肉麵有一點辣。我不怕辣，可是我的朋友怕辣，所以他只吃小籠包和甜點。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l5_rvf_01_q1",
+          "afirmacion": "那家臺灣小吃店很有名。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "El texto dice 一家很有名的臺灣小吃店。",
+            "en": "The text states 一家很有名的臺灣小吃店。"
+          }
+        },
+        {
+          "id": "accc_b1l5_rvf_01_q2",
+          "afirmacion": "他的朋友不怕辣。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "El texto aclara 可是我的朋友怕辣。",
+            "en": "The text explicitly says 可是我的朋友怕辣。"
+          }
+        },
+        {
+          "id": "accc_b1l5_rvf_01_q3",
+          "afirmacion": "牛肉麵有一點辣。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Dice textualmente 可是牛肉麵有一點辣。",
+            "en": "It literally says 可是牛肉麵有一點辣。"
+          }
+        }
+      ],
+      "targetWords": ["昨天", "小吃", "有名", "牛肉", "麵", "小籠包", "辣", "甜點"]
+    },
+    {
+      "id": "accc_b1l5_rvf_02",
+      "difficulty": "estandar",
+      "titulo": "媽媽做飯做得真好吃",
+      "historia": "我媽媽很會做飯，她做的菜都很好吃。我爸爸不會做飯，他只會喝茶、看書。我也想學做甜點，媽媽說：「太好了！這個週末我可以教你自己做。」",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l5_rvf_02_q1",
+          "afirmacion": "爸爸很會做飯。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Dice 我爸爸不會做飯。",
+            "en": "The text says 我爸爸不會做飯。"
+          }
+        },
+        {
+          "id": "accc_b1l5_rvf_02_q2",
+          "afirmacion": "媽媽會教她做甜點。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "La madre dice 這個週末我可以教你自己做。",
+            "en": "The mother says 這個週末我可以教你自己做。"
+          }
+        },
+        {
+          "id": "accc_b1l5_rvf_02_q3",
+          "afirmacion": "媽媽做的菜不好吃。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Dice 她做的菜都很好吃。",
+            "en": "It says 她做的菜都很好吃。"
+          }
+        }
+      ],
+      "targetWords": ["會", "做飯", "甜點", "教", "自己", "太好了"]
+    }
+  ],
+  "readingMcq": [
+    {
+      "id": "accc_b1l5_rm_01",
+      "difficulty": "basico",
+      "titulo": "誰做飯做得最好？",
+      "historia": "李先生：你妹妹會做飯嗎？\n王小姐：她會一點，可是做得不太好。我哥哥做飯做得最好！\n李先生：他會不會做牛肉麵？\n王小姐：他一定會！他週末常做牛肉麵和湯。",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l5_rm_01_q1",
+          "pregunta": "誰做飯做得最好？",
+          "opciones": ["李先生", "王小姐", "王小姐的哥哥", "王小姐的妹妹"],
+          "respuesta_correcta": 2,
+          "explanation": {
+            "es": "王小姐 dice 我哥哥做飯做得最好！",
+            "en": "Miss Wang says 我哥哥做飯做得最好！"
+          }
+        },
+        {
+          "id": "accc_b1l5_rm_01_q2",
+          "pregunta": "王小姐的哥哥週末常做什麼？",
+          "opciones": ["甜點", "牛肉麵和湯", "咖啡", "臭豆腐"],
+          "respuesta_correcta": 1,
+          "explanation": {
+            "es": "Dice 他週末常做牛肉麵和湯。",
+            "en": "It says 他週末常做牛肉麵和湯。"
+          }
+        }
+      ],
+      "targetWords": ["做飯", "得", "最", "一定", "牛肉", "麵", "湯"]
+    },
+    {
+      "id": "accc_b1l5_rm_02",
+      "difficulty": "avanzado",
+      "titulo": "不知道點什麼",
+      "historia": "這家新餐廳很大，賣很多種菜和甜點。陳小姐說：「我不知道點什麼好。」林先生說：「我知道！他們的湯和越南菜都很好吃，可是不要點臭豆腐，有一點臭。」最後，他們點了兩碗湯和一種甜點。",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l5_rm_02_q1",
+          "pregunta": "林先生建議不要點什麼？",
+          "opciones": ["湯", "越南菜", "甜點", "臭豆腐"],
+          "respuesta_correcta": 3,
+          "explanation": {
+            "es": "Él recomienda 可是不要點臭豆腐，有一點臭。",
+            "en": "He advises not to order stinky tofu because it smells a bit strong."
+          }
+        },
+        {
+          "id": "accc_b1l5_rm_02_q2",
+          "pregunta": "他們點了幾碗湯？",
+          "opciones": ["兩碗", "一碗", "三碗", "沒點湯"],
+          "respuesta_correcta": 0,
+          "explanation": {
+            "es": "Al final dice 他們點了兩碗湯和一種甜點。",
+            "en": "At the end it states they ordered two bowls of soup and one dessert."
+          }
+        }
+      ],
+      "targetWords": ["知道", "點", "碗", "湯", "臭豆腐", "甜點"]
+    }
+  ],
+  "writingPrompts": [
+    {
+      "id": "accc_b1l5_wr_01",
+      "kind": "situational",
+      "difficulty": "basico",
+      "escenario": {
+        "es": "Probaste un plato de fideos con carne en Taiwán: di que está muy rico pero un poco picante.",
+        "en": "You tried beef noodles in Taiwan: say it is delicious but a little spicy."
+      },
+      "pregunta": "這碗牛肉麵怎麼樣？",
+      "palabras_obligatorias": ["有一點", "辣"],
+      "estructura_objetivo": "這碗牛肉麵很好吃，可是有一點辣。",
+      "respuestas_modelo": [
+        "這碗牛肉麵很好吃，可是有一點辣。",
+        "湯真好喝！可是麵有一點辣，我有一點怕辣。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Usa 有一點 antes de 辣 (matiz negativo leve)?",
+          "¿Usa 可是 para contrastar con 好吃?",
+          "¿Usa el clasificador 碗 si menciona fideos/sopa?"
+        ],
+        "en": [
+          "Uses 有一點 before 辣 (slight negative nuance)?",
+          "Uses 可是 to contrast with 好吃?",
+          "Uses measure word 碗 when mentioning noodles/soup?"
+        ]
+      },
+      "targetWords": ["有一點", "辣", "碗", "牛肉", "麵", "好吃"]
+    },
+    {
+      "id": "accc_b1l5_wr_02",
+      "kind": "required_word",
+      "difficulty": "estandar",
+      "escenario": {
+        "es": "Elogia cómo habla chino o cómo cocina un amigo o familiar usando el complemento de grado 得.",
+        "en": "Compliment how well a friend or family member speaks Chinese or cooks using 得."
+      },
+      "pregunta": "請用「得」和「不錯」寫一個句子。",
+      "palabras_obligatorias": ["得", "不錯"],
+      "estructura_objetivo": "S + V + O + V + 得 + 很不錯 / O，S + V + 得 + 不錯",
+      "respuestas_modelo": [
+        "她學中文學得不錯！",
+        "這家店的臭豆腐做得真不錯。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Usa 得 (no 的) tras el verbo?",
+          "¿Repite el verbo si conserva el objeto (做飯做得 / 學中文學得)?",
+          "¿Integra 不錯 de forma natural?"
+        ],
+        "en": [
+          "Uses 得 (not 的) after the verb?",
+          "Repeats the verb if the object is kept (做飯做得 / 學中文學得)?",
+          "Uses 不錯 naturally?"
+        ]
+      },
+      "targetWords": ["得", "不錯", "做飯", "學"]
+    },
+    {
+      "id": "accc_b1l5_wr_03",
+      "kind": "situational",
+      "difficulty": "avanzado",
+      "escenario": {
+        "es": "Explica qué comida sabes hacer y qué comida no sabes hacer, e invita a alguien a probar o aprender.",
+        "en": "Explain what dish you know how to make and what you do not, and mention learning/teaching."
+      },
+      "pregunta": "請用「會」和「所以」回答：你會不會做臺灣小吃？",
+      "palabras_obligatorias": ["會", "所以"],
+      "estructura_objetivo": "我會…，可是不會…，所以…",
+      "respuestas_modelo": [
+        "我會做飯，可是不會做甜點，所以我週末想學。",
+        "我不會做小籠包，可是我媽媽會，所以她可以教我。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Distingue 會 (habilidad aprendida) de 能?",
+          "¿Conecta causa y efecto con 所以?",
+          "¿Escribe en chino tradicional fluido?"
+        ],
+        "en": [
+          "Uses 會 properly for learned skill?",
+          "Connects cause and effect with 所以?",
+          "Writes natural Traditional Chinese?"
+        ]
+      },
+      "targetWords": ["會", "所以", "教", "小吃"]
+    }
+  ]
+}

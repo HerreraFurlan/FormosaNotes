@@ -1,0 +1,549 @@
+{
+  "bankId": "accc-b1-l6",
+  "book": 1,
+  "lesson": 6,
+  "listeningMcq": [
+    {
+      "id": "accc_b1l6_lm_01",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "請問，圖書館在哪裡？" },
+        { "hablante": "F", "genero": "female", "texto": "圖書館在宿舍的旁邊，商店的後面。" }
+      ],
+      "pregunta": "圖書館在哪裡？",
+      "opciones": ["在宿舍的旁邊", "在山上", "在游泳池裡面", "在花蓮"],
+      "respuesta_correcta": 0,
+      "targetWords": ["圖書館", "在", "宿舍", "旁邊", "商店", "後面"],
+      "explanation": {
+        "es": "Ella ubica la biblioteca claramente: 圖書館在宿舍的旁邊 (al lado del dormitorio).",
+        "en": "She clearly locates it: 圖書館在宿舍的旁邊 (next to the dorm)."
+      }
+    },
+    {
+      "id": "accc_b1l6_lm_02",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "你現在在哪裡？我們要吃晚飯了。" },
+        { "hablante": "M", "genero": "male", "texto": "我在教室裡面看書，樓下有一家咖啡店，我在那裡找你。" }
+      ],
+      "pregunta": "這位先生現在在哪裡？",
+      "opciones": ["在商店外面", "在教室裡面", "在海旁邊", "在家做飯"],
+      "respuesta_correcta": 1,
+      "targetWords": ["現在", "教室", "裡面", "樓下", "找"],
+      "explanation": {
+        "es": "Él responde 我在教室裡面看書 (estoy leyendo dentro del aula).",
+        "en": "He replies 我在教室裡面看書 (I am reading inside the classroom)."
+      }
+    },
+    {
+      "id": "accc_b1l6_lm_03",
+      "difficulty": "estandar",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "聽說花蓮的風景很美！學校離那裡遠不遠？" },
+        { "hablante": "F", "genero": "female", "texto": "不近，有一點遠。可是山上前面是海，後面是山，真漂亮！" }
+      ],
+      "pregunta": "花蓮山上的風景怎麼樣？",
+      "opciones": ["沒有海也沒有山", "離學校很近", "很美，有海也有山", "不方便看"],
+      "respuesta_correcta": 2,
+      "targetWords": ["聽說", "花蓮", "風景", "美", "山上", "海", "遠", "近"],
+      "explanation": {
+        "es": "Ella describe 山上前面是海，後面是山，真漂亮 (delante está el mar, detrás la montaña, ¡muy hermoso!).",
+        "en": "She describes sea in front, mountains behind, very pretty."
+      }
+    },
+    {
+      "id": "accc_b1l6_lm_04",
+      "difficulty": "avanzado",
+      "tipo": "enunciado",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "他們學校有很多學生，但是宿舍附近沒有游泳池。學生都去樓下的商店買東西，非常方便。" }
+      ],
+      "pregunta": "宿舍附近有什麼？沒有什麼？",
+      "opciones": ["有游泳池，沒有商店。", "沒有學生，也沒有大樓。", "有很多咖啡店，沒有學校。", "沒有游泳池，有商店。"],
+      "respuesta_correcta": 3,
+      "targetWords": ["學校", "宿舍", "附近", "游泳池", "商店", "方便"],
+      "explanation": {
+        "es": "Dice 宿舍附近沒有游泳池, y abajo hay tiendas (樓下的商店), muy conveniente.",
+        "en": "It states there is no swimming pool near the dorm, while shops are conveniently downstairs."
+      }
+    }
+  ],
+  "listeningDictation": [
+    {
+      "id": "accc_b1l6_ld_01",
+      "difficulty": "basico",
+      "texto": "圖書館在宿舍的旁邊。",
+      "pinyin": "túshūguǎn zài sùshè de pángbiān",
+      "aceptables_hanzi": ["圖書館在宿舍的旁邊", "圖書館在宿舍旁邊"],
+      "pista": { "es": "La biblioteca está al lado del dormitorio", "en": "The library is next to the dormitory" },
+      "targetWords": ["圖書館", "在", "宿舍", "旁邊"],
+      "explanation": {
+        "es": "Patrón locativo Tipo C: S + 在 + Referencia + (的) + Localizador.",
+        "en": "Locative pattern Type C: S + 在 + Reference + (的) + Localizer."
+      }
+    },
+    {
+      "id": "accc_b1l6_ld_02",
+      "difficulty": "estandar",
+      "texto": "樓下有一家很有名的書店。",
+      "pinyin": "lóuxià yǒu yì jiā hěn yǒumíng de shūdiàn",
+      "aceptables_hanzi": ["樓下有一家很有名的書店", "樓下有一家很有名的商店"],
+      "pista": { "es": "Existencia con 有: abajo hay una tienda/librería famosa", "en": "Existential 有: downstairs there is a famous shop/bookstore" },
+      "targetWords": ["樓下", "有", "家", "有名"],
+      "explanation": {
+        "es": "Las oraciones de existencia empiezan con la ubicación: 樓下有…",
+        "en": "Existential sentences open with the location: 樓下有…"
+      }
+    },
+    {
+      "id": "accc_b1l6_ld_03",
+      "difficulty": "estandar",
+      "texto": "我爸爸媽媽都在家吃飯。",
+      "pinyin": "wǒ bàba māma dōu zài jiā chīfàn",
+      "aceptables_hanzi": ["我爸爸媽媽都在家吃飯", "爸爸媽媽都在家吃飯"],
+      "pista": { "es": "Dónde ocurre la actividad: S + 在 + Lugar + VP", "en": "Activity location: S + 在 + Place + VP" },
+      "targetWords": ["在", "家", "吃飯", "都"],
+      "explanation": {
+        "es": "La frase locativa 在家 va delante del verbo principal 吃飯.",
+        "en": "The location phrase 在家 precedes the main verb 吃飯."
+      }
+    },
+    {
+      "id": "accc_b1l6_ld_04",
+      "difficulty": "avanzado",
+      "texto": "我不是不來，我週末去花蓮。",
+      "pinyin": "wǒ bú shì bù lái wǒ zhōumò qù huālián",
+      "aceptables_hanzi": ["我不是不來我週末去花蓮", "我不是不來，我週末去花蓮"],
+      "pista": { "es": "Refutar una suposición con 不是", "en": "Refuting an assumption with 不是" },
+      "targetWords": ["不是", "來", "週末", "花蓮"],
+      "explanation": {
+        "es": "不是 + 不 + VP niega la presuposición previa (no es que no venga…).",
+        "en": "不是 + 不 + VP refutes a prior assumption (it's not that I'm not coming…)."
+      }
+    }
+  ],
+  "clozeDrag": [
+    {
+      "id": "accc_b1l6_cd_01",
+      "difficulty": "basico",
+      "oracion": "我們學校有兩[ ___ ]大樓。",
+      "palabra_faltante": "棟",
+      "distractores": ["張", "碗"],
+      "targetWords": ["棟", "大樓", "學校"],
+      "explanation": {
+        "es": "El clasificador para edificios y casas grandes (大樓 / 宿舍 / 學校) es 棟.",
+        "en": "The measure word for buildings (大樓 / 宿舍 / 學校) is 棟."
+      }
+    },
+    {
+      "id": "accc_b1l6_cd_02",
+      "difficulty": "basico",
+      "oracion": "宿舍[ ___ ]有一家商店。",
+      "palabra_faltante": "附近",
+      "distractores": ["現在", "哪裡"],
+      "targetWords": ["附近", "宿舍", "商店"],
+      "explanation": {
+        "es": "附近 (cerca de / en los alrededores) ubica la tienda respecto al dormitorio.",
+        "en": "附近 (nearby) locates the shop relative to the dormitory."
+      }
+    },
+    {
+      "id": "accc_b1l6_cd_03",
+      "difficulty": "estandar",
+      "oracion": "你週末[ ___ ]哪裡上課？",
+      "palabra_faltante": "在",
+      "distractores": ["有", "很"],
+      "targetWords": ["在", "哪裡", "上課"],
+      "explanation": {
+        "es": "Para expresar el lugar donde ocurre una acción se usa 在 + lugar + VP.",
+        "en": "To express where an action happens, use 在 + place + VP."
+      }
+    },
+    {
+      "id": "accc_b1l6_cd_04",
+      "difficulty": "avanzado",
+      "oracion": "咖啡店[ ___ ]買東西很方便，就在外面。",
+      "palabra_faltante": "離這裡很近",
+      "distractores": ["真的不遠", "裡面沒有"],
+      "targetWords": ["近", "這裡", "外面", "方便"],
+      "explanation": {
+        "es": "離這裡很近 describe cercanía antes de agregar la comodidad para comprar.",
+        "en": "離這裡很近 (very close to here) fits the idea of convenience."
+      }
+    }
+  ],
+  "sentenceScramble": [
+    {
+      "id": "accc_b1l6_ss_01",
+      "difficulty": "basico",
+      "pista": { "es": "La tienda está fuera del edificio.", "en": "The shop is outside the building." },
+      "fichas": ["商店", "在", "大樓", "外面"],
+      "respuestas_validas": ["商店在大樓外面"],
+      "targetGrammar": "S + 在 + Lugar + Localizador",
+      "targetWords": ["商店", "在", "大樓", "外面"],
+      "explanation": {
+        "es": "El localizador 外面 siempre va después del lugar de referencia 大樓.",
+        "en": "The localizer 外面 always follows the reference place 大樓."
+      }
+    },
+    {
+      "id": "accc_b1l6_ss_02",
+      "difficulty": "estandar",
+      "pista": { "es": "En la montaña hay dos cafeterías famosas.", "en": "On the mountain there are two famous coffee shops." },
+      "fichas": ["有兩家", "咖啡店", "山上", "很有名的"],
+      "respuestas_validas": ["山上有兩家很有名的咖啡店"],
+      "targetGrammar": "Ubicación + 有 + Sustantivo",
+      "targetWords": ["山上", "有", "家", "有名"],
+      "explanation": {
+        "es": "En oraciones existenciales la ubicación (山上) abre la oración antes de 有.",
+        "en": "In existential sentences the location (山上) comes before 有."
+      }
+    },
+    {
+      "id": "accc_b1l6_ss_03",
+      "difficulty": "estandar",
+      "pista": { "es": "Hoy ellos no cenan en casa.", "en": "They are not eating dinner at home today." },
+      "fichas": ["吃晚飯", "今天", "在家", "他們", "不"],
+      "respuestas_validas": ["他們今天不在家吃晚飯", "今天他們不在家吃晚飯"],
+      "targetGrammar": "S + Tiempo + 不 + 在 Lugar + VP",
+      "targetWords": ["今天", "在", "家", "晚飯"],
+      "explanation": {
+        "es": "La negación 不 precede a toda la frase locativa 在家: 不在家吃晚飯。",
+        "en": "Negation 不 precedes the entire location phrase 在家: 不在家吃晚飯。"
+      }
+    },
+    {
+      "id": "accc_b1l6_ss_04",
+      "difficulty": "avanzado",
+      "pista": { "es": "En casa leo un poco, tomo café y navego por internet.", "en": "At home I read a bit, drink coffee, and browse the web." },
+      "fichas": ["上上網", "在家", "看看書", "喝喝咖啡"],
+      "respuestas_validas": ["在家看看書喝喝咖啡上上網"],
+      "targetGrammar": "Reduplicación V-sep AAB (看看書 / 上上網)",
+      "targetWords": ["在", "看書", "上網", "咖啡"],
+      "explanation": {
+        "es": "Los verbos separables se reduplican en patrón AAB (看→看看書, 上→上上網) para sonar relajado.",
+        "en": "Separable verbs reduplicate in AAB pattern (看看書, 上上網) for a casual tone."
+      }
+    }
+  ],
+  "errorSpotting": [
+    {
+      "id": "accc_b1l6_es_01",
+      "difficulty": "basico",
+      "segmentos": ["我", "吃飯", "在家", "今天。"],
+      "indice_error": 2,
+      "correcciones": ["(mover 在家 antes de 吃飯)", "很", "不", "有"],
+      "correccion_correcta": 0,
+      "oracion_corregida": "我今天在家吃飯。",
+      "targetGrammar": "在 + Lugar antes del VP",
+      "targetWords": ["在", "家", "吃飯"],
+      "explanation": {
+        "es": "En mandarín el lugar donde se realiza la actividad (在家) siempre va antes del verbo (吃飯).",
+        "en": "In Mandarin the location where an action occurs (在家) always precedes the verb (吃飯)."
+      }
+    },
+    {
+      "id": "accc_b1l6_es_02",
+      "difficulty": "estandar",
+      "segmentos": ["樓下", "在", "一家", "商店。"],
+      "indice_error": 1,
+      "correcciones": ["是", "有", "去", "找"],
+      "correccion_correcta": 1,
+      "oracion_corregida": "樓下有一家商店。",
+      "targetGrammar": "Existencia con 有 vs ubicación con 在",
+      "targetWords": ["樓下", "有", "在", "商店"],
+      "explanation": {
+        "es": "Para decir que en un lugar HAY algo indefinido se usa Lugar + 有 + N, no 在.",
+        "en": "To state something indefinite exists at a place, use Location + 有 + N, not 在."
+      }
+    },
+    {
+      "id": "accc_b1l6_es_03",
+      "difficulty": "avanzado",
+      "segmentos": ["週末", "我想", "去山上", "看書看書。"],
+      "indice_error": 3,
+      "correcciones": ["看書書", "看一書", "看看書", "看兩書"],
+      "correccion_correcta": 2,
+      "oracion_corregida": "週末我想去山上看看書。",
+      "targetGrammar": "Reduplicación V-sep AAB (no ABAB)",
+      "targetWords": ["看書", "山上", "週末"],
+      "explanation": {
+        "es": "Los verbos separables (V-O) se reduplican como AAB (看看書), nunca ABAB (看書看書).",
+        "en": "Separable (V-O) verbs reduplicate as AAB (看看書), never ABAB (看書看書)."
+      }
+    }
+  ],
+  "dialogueComplete": [
+    {
+      "id": "accc_b1l6_dc_01",
+      "difficulty": "basico",
+      "turnos": [
+        { "hablante": "A", "texto": "請問學生宿舍在這裡嗎？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["樓下有一家商店。", "學生都在圖書館裡面看書。", "宿舍在樓下，可是這裡很遠。", "不在這裡，在圖書館後面。"],
+      "respuesta_correcta": 3,
+      "targetWords": ["宿舍", "這裡", "圖書館", "後面"],
+      "explanation": {
+        "es": "Responde negando 在這裡 y dando la ubicación real con localizador (後面).",
+        "en": "Replies by negating 在這裡 and giving the actual location with 後面."
+      }
+    },
+    {
+      "id": "accc_b1l6_dc_02",
+      "difficulty": "estandar",
+      "turnos": [
+        { "hablante": "A", "texto": "我們週末想去花蓮看海，那裡怎麼樣？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["聽說風景非常美，前面是海，後面是山。", "山上有兩棟大樓，非常方便。", "花蓮很近，我常在家看海。", "這家店在宿舍的旁邊，不遠。"],
+      "respuesta_correcta": 0,
+      "targetWords": ["花蓮", "海", "風景", "美", "聽說"],
+      "explanation": {
+        "es": "Describe directamente el paisaje de Hualien usando el vocabulario de la lección.",
+        "en": "Directly describes Hualien's scenery using Lesson 6 vocabulary."
+      }
+    },
+    {
+      "id": "accc_b1l6_dc_03",
+      "difficulty": "avanzado",
+      "turnos": [
+        { "hablante": "A", "texto": "這個東西很貴嗎？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["不是，這個東西很大。", "我覺得不是很貴，很方便。", "不是，這裡沒有東西。", "對，這裡不賣貴的東西。"],
+      "respuesta_correcta": 1,
+      "targetWords": ["東西", "不是", "貴", "方便"],
+      "explanation": {
+        "es": "Usa 不是 + 很 + Vs para suavizar la negación de una suposición previa.",
+        "en": "Uses 不是 + 很 + Vs to gently refute the assumption that it is expensive."
+      }
+    }
+  ],
+  "readingVF": [
+    {
+      "id": "accc_b1l6_rvf_01",
+      "difficulty": "basico",
+      "titulo": "我的學校和宿舍",
+      "historia": "我們學校有五棟大樓。圖書館在教室的旁邊，宿舍在圖書館的後面。宿舍樓下有一家商店，買東西很方便，可是附近沒有游泳池。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l6_rvf_01_q1",
+          "afirmacion": "宿舍在圖書館的後面。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "El texto afirma 宿舍在圖書館的後面。",
+            "en": "The text states 宿舍在圖書館的後面."
+          }
+        },
+        {
+          "id": "accc_b1l6_rvf_01_q2",
+          "afirmacion": "宿舍附近有游泳池。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Dice 可是附近沒有游泳池。",
+            "en": "It says 可是附近沒有游泳池 (there is no pool nearby)."
+          }
+        },
+        {
+          "id": "accc_b1l6_rvf_01_q3",
+          "afirmacion": "宿舍樓下有一家商店。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "El texto dice 宿舍樓下有一家商店，買東西很方便。",
+            "en": "It states there is a shop downstairs under the dorm."
+          }
+        }
+      ],
+      "targetWords": ["學校", "棟", "大樓", "宿舍", "圖書館", "樓下", "游泳池"]
+    },
+    {
+      "id": "accc_b1l6_rvf_02",
+      "difficulty": "estandar",
+      "titulo": "花蓮山上",
+      "historia": "聽說花蓮是一個很美的地方。山上有兩家很有名的咖啡店，前面是海，後面是山，風景真漂亮！週末我和朋友想去那裡喝喝咖啡、照照相。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l6_rvf_02_q1",
+          "afirmacion": "山上有兩家有名的咖啡店。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Dice 山上有兩家很有名的咖啡店。",
+            "en": "It says 山上有兩家很有名的咖啡店。"
+          }
+        },
+        {
+          "id": "accc_b1l6_rvf_02_q2",
+          "afirmacion": "他們週末想在家看書，不去花蓮。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Dice 週末我和朋友想去那裡喝喝咖啡、照照相。",
+            "en": "They plan to go to Hualien this weekend."
+          }
+        },
+        {
+          "id": "accc_b1l6_rvf_02_q3",
+          "afirmacion": "那個地方的風景不好看。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "El texto elogia diciendo 風景真漂亮 y 很美的地方.",
+            "en": "The text praises the scenery as very beautiful."
+          }
+        }
+      ],
+      "targetWords": ["花蓮", "山上", "海", "風景", "美", "照相"]
+    }
+  ],
+  "readingMcq": [
+    {
+      "id": "accc_b1l6_rm_01",
+      "difficulty": "basico",
+      "titulo": "找朋友",
+      "historia": "王同學：請問你在哪裡？我現在在教室外面。\n林小姐：我不在教室，我在樓下的咖啡店找我的朋友。\n王同學：好，我現在下去，我們一起在這裡吃飯吧。",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l6_rm_01_q1",
+          "pregunta": "林小姐現在在哪裡？",
+          "opciones": ["在教室裡面", "在宿舍", "在樓下的咖啡店", "在圖書館"],
+          "respuesta_correcta": 2,
+          "explanation": {
+            "es": "Ella dice 我在樓下的咖啡店找我的朋友。",
+            "en": "She says 我在樓下的咖啡店找我的朋友。"
+          }
+        },
+        {
+          "id": "accc_b1l6_rm_01_q2",
+          "pregunta": "他們要在哪裡吃飯？",
+          "opciones": ["教室", "樓下的咖啡店", "商店後面", "山上"],
+          "respuesta_correcta": 1,
+          "explanation": {
+            "es": "王同學 baja a reunirse con ella en la cafetería de abajo para comer juntos.",
+            "en": "He goes downstairs to eat together at the coffee shop."
+          }
+        }
+      ],
+      "targetWords": ["哪裡", "現在", "教室", "外面", "樓下", "找", "吃飯"]
+    },
+    {
+      "id": "accc_b1l6_rm_02",
+      "difficulty": "avanzado",
+      "titulo": "方便的附近",
+      "historia": "我住在學校旁邊的宿舍。這裡離教室很近，去上課很方便。宿舍前面有一家商店，後面有圖書館，可是我哥哥不常來，他說這裡沒有花蓮美。我覺得這裡不是很大，可是東西都很便宜。",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l6_rm_02_q1",
+          "pregunta": "圖書館在宿舍的哪裡？",
+          "opciones": ["前面", "樓下", "裡面", "後面"],
+          "respuesta_correcta": 3,
+          "explanation": {
+            "es": "El texto dice 後面有圖書館 (detrás está la biblioteca).",
+            "en": "It states 後面有圖書館 (the library is behind)."
+          }
+        },
+        {
+          "id": "accc_b1l6_rm_02_q2",
+          "pregunta": "他哥哥覺得這裡怎麼樣？",
+          "opciones": ["沒有花蓮美", "比花蓮遠", "買東西很貴", "非常大"],
+          "respuesta_correcta": 0,
+          "explanation": {
+            "es": "Dice 他說這裡沒有花蓮美 (dice que no es tan hermoso como Hualien).",
+            "en": "His older brother says it is not as pretty as Hualien."
+          }
+        }
+      ],
+      "targetWords": ["宿舍", "旁邊", "近", "前面", "後面", "圖書館", "花蓮"]
+    }
+  ],
+  "writingPrompts": [
+    {
+      "id": "accc_b1l6_wr_01",
+      "kind": "situational",
+      "difficulty": "basico",
+      "escenario": {
+        "es": "Describe dónde está un edificio o tienda cerca de tu escuela o casa.",
+        "en": "Describe where a building or shop is located near your school or home."
+      },
+      "pregunta": "請問商店在哪裡？附近有什麼？",
+      "palabras_obligatorias": ["在", "附近"],
+      "estructura_objetivo": "S + 在 + Ref + Localizador / 附近有…",
+      "respuestas_modelo": [
+        "商店在宿舍的旁邊，附近有一家很有名的咖啡店。",
+        "圖書館在學校裡面，我們學校附近有兩棟大樓。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Usa correctamente 在 para ubicación y 有 para existencia?",
+          "¿Coloca el localizador (旁邊/後面/裡面) después del lugar de referencia?",
+          "¿Menciona 附近 de forma natural?"
+        ],
+        "en": [
+          "Uses 在 for location and 有 for existence properly?",
+          "Places the localizer after the reference noun?",
+          "Uses 附近 naturally?"
+        ]
+      },
+      "targetWords": ["在", "附近", "旁邊", "有"]
+    },
+    {
+      "id": "accc_b1l6_wr_02",
+      "kind": "required_word",
+      "difficulty": "estandar",
+      "escenario": {
+        "es": "Cuenta qué actividad realizas en un lugar concreto (en casa, en clase o en la biblioteca).",
+        "en": "Tell what activity you do at a specific place (at home, in class, or at the library)."
+      },
+      "pregunta": "請用「在」和「看書」寫一個句子。",
+      "palabras_obligatorias": ["在", "看書"],
+      "estructura_objetivo": "S + 在 + Lugar + 看書 / 看看書",
+      "respuestas_modelo": [
+        "我週末常在圖書館看書，不常在家看。",
+        "我在家喜歡看看書、聽聽音樂。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Coloca 在 + Lugar antes del verbo 看書?",
+          "¿No pone el lugar al final de la frase (error de orden)?",
+          "¿Si reduplica 看書, usa AAB (看看書)?"
+        ],
+        "en": [
+          "Places 在 + Place before the verb 看書?",
+          "Avoids placing location at the end of the clause?",
+          "If reduplicating 看書, uses AAB (看看書)?"
+        ]
+      },
+      "targetWords": ["在", "看書", "圖書館"]
+    },
+    {
+      "id": "accc_b1l6_wr_03",
+      "kind": "situational",
+      "difficulty": "avanzado",
+      "escenario": {
+        "es": "Aclara una suposición diciendo que no es que algo sea caro o que no vayas, usando 不是.",
+        "en": "Refute an assumption by saying it is not that something is expensive or that you won't come, using 不是."
+      },
+      "pregunta": "請用「不是」回答：你覺得花蓮的東西很貴嗎？",
+      "palabras_obligatorias": ["不是"],
+      "estructura_objetivo": "S + 不是 + (不 +) VP / Vs",
+      "respuestas_modelo": [
+        "我覺得花蓮的東西不是很貴，而且風景很美。",
+        "我不是不想去花蓮，可是這裡有一點遠。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Usa 不是 correctamente para matizar o refutar una expectativa?",
+          "¿El resto de la oración mantiene coherencia y naturalidad?",
+          "¿Usa solo vocabulario tradicional correcto?"
+        ],
+        "en": [
+          "Uses 不是 properly to refute an expectation?",
+          "Keeps the rest of the sentence coherent and natural?",
+          "Uses only valid Traditional Chinese?"
+        ]
+      },
+      "targetWords": ["不是", "花蓮", "風景", "貴"]
+    }
+  ]
+}

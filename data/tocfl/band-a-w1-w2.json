@@ -1,0 +1,3052 @@
+{
+  "bankId": "band-a-w1-w2",
+  "band": "A",
+  "sets": [
+    "A-W1",
+    "A-W2"
+  ],
+  "listening": [
+    {
+      "id": "ta_l_001",
+      "set": "A-W1",
+      "level": "A1",
+      "subtype": "qa",
+      "genre": "dialogue",
+      "maxPlays": 2,
+      "turns": [
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "請問，去郵局要怎麼走？"
+        }
+      ],
+      "question": "聽完問題以後，請選出最適合的回答。",
+      "options": [
+        "過了前面的路口，再往前走一會兒就到了。",
+        "我昨天買了三張郵票。",
+        "郵局裡的環境很安靜。",
+        "我常常跟伯伯去公園散步。"
+      ],
+      "answer": 0,
+      "targetWords": [
+        "郵局",
+        "過",
+        "路口",
+        "一會兒"
+      ],
+      "targetGrammar": [
+        "再…",
+        "就…了"
+      ],
+      "explanation": {
+        "es": "Ante la pregunta «¿Cómo se llega a la oficina de correos?», la única respuesta coherente da indicaciones de ruta: cruzar el cruce de adelante y caminar un momento más.",
+        "en": "In response to 'How do I get to the post office?', only option (B) gives walking directions: cross the intersection ahead and walk a bit further."
+      }
+    },
+    {
+      "id": "ta_l_002",
+      "set": "A-W2",
+      "level": "A1",
+      "subtype": "qa",
+      "genre": "dialogue",
+      "maxPlays": 2,
+      "turns": [
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "喂，請問你現在正在做什麼？我們快要遲到了！"
+        }
+      ],
+      "question": "聽完問題以後，請選出最適合的回答。",
+      "options": [
+        "我的眼鏡戴得很舒服。",
+        "這條裙子比那條短一點。",
+        "喔！我已經在公車站等車了，馬上去。",
+        "這家店的菜又好吃又便宜。"
+      ],
+      "answer": 2,
+      "targetWords": [
+        "喂",
+        "遲到",
+        "等",
+        "已經"
+      ],
+      "targetGrammar": [
+        "快要…了",
+        "正在+V"
+      ],
+      "explanation": {
+        "es": "El interlocutor pregunta qué está haciendo ahora porque casi llegan tarde; la respuesta natural empieza con 喔 y aclara que ya está en la parada esperando.",
+        "en": "The speaker asks what the listener is doing now since they are almost late; option (C) naturally responds that they are already waiting at the bus stop."
+      }
+    },
+    {
+      "id": "ta_l_003",
+      "set": "A-W2",
+      "level": "A2",
+      "subtype": "dialogue_4turns",
+      "genre": "dialogue",
+      "maxPlays": 1,
+      "turns": [
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "奇怪，我的手機怎麼不見了？剛剛還放在書桌上的。"
+        },
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "你再好好找一找，是不是放在皮包裡面了？"
+        },
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "我找過了，皮包裡只有錢包和鑰匙，沒有手機。"
+        },
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "那可能是你忘在教室了，我們一起回去看看吧。"
+        }
+      ],
+      "question": "關於男生的手機，下面哪一個是對的？",
+      "options": [
+        "他相信手機在皮包裡面。",
+        "女生不願意幫他找手機。",
+        "手機已經被別人拿走了。",
+        "他發現書桌上和皮包裡都沒有手機。"
+      ],
+      "answer": 3,
+      "targetWords": [
+        "書桌",
+        "皮包",
+        "錢包",
+        "鑰匙",
+        "忘",
+        "教室",
+        "相信",
+        "願意",
+        "發現"
+      ],
+      "targetGrammar": [
+        "V過",
+        "把+O+V"
+      ],
+      "explanation": {
+        "es": "El hombre buscó en el escritorio y en el bolso (donde solo halló billetera y llaves), así que comprobó que el celular no está en ninguno de los dos lugares. La mujer sí quiere ayudar (我們一起回去看看).",
+        "en": "The man checked both the desk and his bag (finding only his wallet and keys) and discovered the phone isn't there. The woman does agree to help."
+      }
+    },
+    {
+      "id": "ta_l_004",
+      "set": "A-W2",
+      "level": "A2",
+      "subtype": "dialogue_4turns",
+      "genre": "dialogue",
+      "maxPlays": 1,
+      "turns": [
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "你最近好像瘦了一點，是不是常常去運動？"
+        },
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "對啊，我上個月開始每天早上六點起床去公園跑步。"
+        },
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "真厲害！我平常都睡到七點半才起床，沒時間運動。"
+        },
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "沒關係，你可以先試著晚上吃飽飯以後去散步。"
+        }
+      ],
+      "question": "男生建議女生怎麼改善運動習慣？",
+      "options": [
+        "早上六點跟他一起去公園跑步。",
+        "每天都早點上床睡覺。",
+        "不要吃太多沒營養的食物。",
+        "晚上吃飯以後去散步。"
+      ],
+      "answer": 3,
+      "targetWords": [
+        "瘦",
+        "起床",
+        "公園",
+        "跑步",
+        "平常",
+        "散步",
+        "試著"
+      ],
+      "targetGrammar": [
+        "才",
+        "試著+V",
+        "…以後"
+      ],
+      "explanation": {
+        "es": "Al saber que la mujer no tiene tiempo en la mañana, el hombre sugiere intentar salir a caminar después de cenar (晚上吃飽飯以後去散步). Él corre a las 6 a.m., pero no se lo exige a ella.",
+        "en": "Since she has no time in the morning, the man suggests trying to take a walk after dinner (晚上吃飽飯以後去散步)."
+      }
+    },
+    {
+      "id": "ta_l_005",
+      "set": "A-W2",
+      "level": "A2",
+      "subtype": "paragraph",
+      "genre": "weather_forecast",
+      "maxPlays": 1,
+      "turns": [
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "各位觀眾大家好，今天是星期五。臺北今天早上有太陽，天氣很暖和，穿長袖襯衫或短袖都可以。不過下午以後天氣會變冷，還會開始下雨，請大家出門的時候記得帶大衣和傘，小心不要感冒了。"
+        }
+      ],
+      "question": "根據這個天氣預報，今天下午臺北的天氣怎麼樣？",
+      "options": [
+        "會變冷而且下雨。",
+        "整天都會出太陽。",
+        "比昨天更熱一點。",
+        "不會下雨，只穿短袖就夠了。"
+      ],
+      "answer": 0,
+      "targetWords": [
+        "襯衫",
+        "短袖",
+        "變",
+        "大衣",
+        "感冒",
+        "小心"
+      ],
+      "targetGrammar": [
+        "…以後",
+        "…的時候"
+      ],
+      "explanation": {
+        "es": "El pronóstico advierte que por la tarde el clima se enfriará y empezará a llover (下午以後天氣會變冷，還會開始下雨), por lo que recomienda llevar abrigo y paraguas.",
+        "en": "The forecast states that in the afternoon the weather will turn cold and start raining (變冷，還會開始下雨)."
+      }
+    },
+    {
+      "id": "ta_l_006",
+      "set": "A-W1",
+      "level": "A2",
+      "subtype": "paragraph",
+      "genre": "announcement",
+      "maxPlays": 1,
+      "turns": [
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "各位同學請注意！明天上午十點，學校的校長要在圖書館前面講話。請大家明天不要遲到，早點來教室集合。另外，房間和教室裡的垃圾也要先打掃乾淨，讓學校的環境變好。謝謝大家！"
+        }
+      ],
+      "question": "同學明天上午十點要做什麼？",
+      "options": [
+        "去醫院看病。",
+        "在圖書館前面聽校長講話。",
+        "跟同學一起去打棒球。",
+        "回家幫媽媽洗衣服。"
+      ],
+      "answer": 1,
+      "targetWords": [
+        "注意",
+        "校長",
+        "講",
+        "遲到",
+        "打掃",
+        "乾淨",
+        "環境",
+        "另外"
+      ],
+      "targetGrammar": [
+        "變",
+        "不要再V了"
+      ],
+      "explanation": {
+        "es": "El aviso indica que mañana a las 10:00 a.m. el director hablará frente a la biblioteca (學校的校長要在圖書館前面講話).",
+        "en": "The announcement says that tomorrow at 10:00 a.m. the principal will speak in front of the library."
+      }
+    },
+    {
+      "id": "ta_l_007",
+      "set": "A-W1",
+      "level": "A1",
+      "genre": "dialogue",
+      "subtype": "qa",
+      "maxPlays": 2,
+      "turns": [
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "糟糕！我出門的時候好像忘了帶鑰匙，怎麼辦？"
+        }
+      ],
+      "question": "請問下面哪一個回答最適合？",
+      "options": [
+        "我已經把衣服洗好了。",
+        "對啊，這個皮包真的很重。",
+        "不用，我自己搭公車回去就好。",
+        "別擔心，我皮包裡還有一把，先借你用。"
+      ],
+      "answer": 3,
+      "targetWords": [
+        "忘",
+        "帶",
+        "鑰匙",
+        "皮包",
+        "借"
+      ],
+      "targetGrammar": [
+        "V了",
+        "先…"
+      ],
+      "explanation": {
+        "es": "La mujer olvidó llevar sus llaves (忘了帶鑰匙); solo la opción D responde directamente ofreciendo prestarle una llave extra del bolso. La opción B es un distractor léxico que menciona 皮包 sin resolver el problema.",
+        "en": "The woman forgot to bring her keys (忘了帶鑰匙); only option D responds directly by offering to lend a spare key from her bag. Option B is a lexical distractor mentioning 皮包 without addressing the problem."
+      }
+    },
+    {
+      "id": "ta_l_008",
+      "set": "A-W2",
+      "level": "A1",
+      "genre": "dialogue",
+      "subtype": "qa",
+      "maxPlays": 2,
+      "turns": [
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "不好意思，請問這輛公車有到臺大醫院站嗎？"
+        }
+      ],
+      "question": "請問下面哪一個回答最適合？",
+      "options": [
+        "有，過了前面兩個路口，再搭五分鐘就到了。",
+        "不必了，我平常都騎腳踏車上班。",
+        "他昨天感冒，所以去看醫生了。",
+        "這輛機車停在公園旁邊很久了。"
+      ],
+      "answer": 0,
+      "targetWords": [
+        "輛",
+        "醫院",
+        "站",
+        "過",
+        "路口"
+      ],
+      "targetGrammar": [
+        "再…",
+        "就…了"
+      ],
+      "explanation": {
+        "es": "El hombre pregunta si el autobús llega a la parada del hospital; la opción A confirma con 有 y da indicaciones usando 過路口 y 再…就…了. La opción C usa el distractor temático de salud (感冒/醫生), pero no responde a la ruta.",
+        "en": "The man asks whether this bus goes to the hospital stop; option A confirms with 有 and gives directions using 過路口 and 再…就…了. Option C is a thematic distractor about illness (感冒/醫生) that fails to answer the route question."
+      },
+      "skillSource": "listening"
+    },
+    {
+      "id": "ta_l_009",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "weather_forecast",
+      "subtype": "paragraph",
+      "maxPlays": 1,
+      "turns": [
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "各位觀眾早安，歡迎收看今天的天氣預報。這個禮拜天氣變化很大，早上一會兒出太陽，一會兒又下雨，而且晚上會變得很冷。大家出門的時候，最好穿一件大衣，不要只穿短袖，也記得帶雨傘，小心不要感冒了。"
+        }
+      ],
+      "question": "根據這段天氣預報，今天出門應該注意什麼？",
+      "options": [
+        "晚上天氣很熱，穿短袖比較舒服",
+        "今天一整天都是晴天，不必帶傘",
+        "晚上會變冷，建議穿大衣並帶傘",
+        "這個禮拜不會下雨，適合去曬衣服"
+      ],
+      "answer": 2,
+      "targetWords": [
+        "歡迎",
+        "變",
+        "一會兒",
+        "穿",
+        "大衣",
+        "短袖",
+        "帶",
+        "小心",
+        "感冒"
+      ],
+      "targetGrammar": [
+        "一會兒…一會兒…"
+      ],
+      "explanation": {
+        "es": "El pronóstico advierte que el clima alterna entre sol y lluvia y que por la noche hará frío (晚上會變得很冷), recomendando abrigo (大衣) y paraguas (雨傘). La opción A invierte la indicación de 不要只穿短袖.",
+        "en": "The forecast warns that the weather alternates between sun and rain and turns cold at night (晚上會變得很冷), advising a coat (大衣) and umbrella (雨傘). Option A reverses the warning 不要只穿短袖."
+      },
+      "skillSource": "listening"
+    },
+    {
+      "id": "ta_l_010",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "radio_show",
+      "subtype": "paragraph",
+      "maxPlays": 1,
+      "turns": [
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "歡迎收聽生活廣播節目！今天我們來聊聊怎麼培養健康的習慣。很多上班族平常太忙，一忙起來就忘記吃飯，或者隨便買一個便當，這樣營養根本不夠。我們希望各位聽眾能試著每天多吃水果和青菜，下班以後去公園散步或跑步，相信身體一定會越來越健康。"
+        }
+      ],
+      "question": "這個廣播節目主要想告訴大家什麼？",
+      "options": [
+        "便利商店的便當既便宜又營養",
+        "應該注意飲食營養並培養運動習慣",
+        "上班族每天都應該在辦公室跑步",
+        "吃水果以後就不必再吃其他食物了"
+      ],
+      "answer": 1,
+      "targetWords": [
+        "歡迎",
+        "節目",
+        "培養",
+        "平常",
+        "忘",
+        "這樣",
+        "營養",
+        "夠",
+        "水果",
+        "公園",
+        "散步",
+        "跑步",
+        "身體"
+      ],
+      "targetGrammar": [
+        "試著+V",
+        "…以後"
+      ],
+      "explanation": {
+        "es": "El locutor anima a comer más frutas y verduras por falta de nutrición (營養不夠) y a caminar o correr tras el trabajo (公園散步或跑步). La opción A contradice el texto, que critica depender solo de un 便當 rápido.",
+        "en": "The host encourages eating more fruits and vegetables due to insufficient nutrition (營養不夠) and walking or jogging after work (公園散步或跑步). Option A contradicts the audio, which warns against relying on a quick 便當."
+      },
+      "skillSource": "listening"
+    },
+    {
+      "id": "ta_l_011",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "speech",
+      "subtype": "paragraph",
+      "maxPlays": 1,
+      "turns": [
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "各位老師、各位同學大家好！今天是我們學校的畢業典禮，我是校長。看到大家從剛進學校到現在，我發現每個人都長大、進步了很多。我非常感謝老師們這幾年用心地照顧學生，也希望同學們畢業以後，能一直保持好奇心，勇敢去實現自己的計畫。"
+        }
+      ],
+      "question": "關於這位校長的演講，下面哪一個是對的？",
+      "options": [
+        "他感謝老師的照顧，並祝福畢業生",
+        "他認為學生今年沒有什麼進步",
+        "他請假不能參加今天的畢業典禮",
+        "他計畫明天帶學生去參加棒球比賽"
+      ],
+      "answer": 0,
+      "targetWords": [
+        "畢業",
+        "校長",
+        "照顧",
+        "感謝",
+        "希望",
+        "一直"
+      ],
+      "targetGrammar": [
+        "…以後",
+        "V了"
+      ],
+      "explanation": {
+        "es": "El director agradece explícitamente a los profesores por cuidar a los alumnos (感謝老師們用心地照顧學生) y expresa buenos deseos a los graduados (希望同學們畢業以後…). La opción B niega su observación positiva (發現每個人都進步了很多).",
+        "en": "The principal explicitly thanks the teachers for caring for the students (感謝老師們用心地照顧學生) and offers wishes to the graduates (希望同學們畢業以後…). Option B contradicts his positive observation (發現每個人都進步了很多)."
+      },
+      "skillSource": "listening"
+    },
+    {
+      "id": "ta_l_012",
+      "set": "A-W1",
+      "level": "A1",
+      "genre": "dialogue",
+      "subtype": "dialogue",
+      "maxPlays": 2,
+      "turns": [
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "已經八點半了，電影九點開始，你怎麼還沒換好衣服？"
+        },
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "別催我了，我早就穿好襯衫和裙子了，現在只是在找我的眼鏡和帽子。"
+        }
+      ],
+      "question": "女生現在在做什麼？",
+      "options": [
+        "正在看電影",
+        "正在燙襯衫",
+        "正在換裙子",
+        "正在找東西"
+      ],
+      "answer": 3,
+      "targetWords": [
+        "已經",
+        "電影",
+        "衣服",
+        "穿",
+        "襯衫",
+        "裙子",
+        "眼鏡",
+        "帽子"
+      ],
+      "targetGrammar": [
+        "早就V了",
+        "V好",
+        "正在+V"
+      ],
+      "explanation": {
+        "es": "La mujer aclara que ya se vistió hace rato (早就穿好襯衫和裙子了) y que ahora solo busca sus lentes y sombrero (正在找我的眼鏡和帽子). La opción C es una trampa clásica basada en la suposición errónea del hombre.",
+        "en": "The woman clarifies that she already got dressed long ago (早就穿好襯衫和裙子了) and is currently only looking for her glasses and hat (正在找我的眼鏡和帽子). Option C is a classic trap based on the man's mistaken assumption."
+      }
+    },
+    {
+      "id": "ta_l_013",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "dialogue",
+      "subtype": "dialogue",
+      "maxPlays": 2,
+      "turns": [
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "小陳，我們不是約好禮拜六早上九點去打網球嗎？"
+        },
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "真不好意思，我剛剛接到醫院的電話，禮拜六早上得帶我爺爺去檢查牙齒，改到禮拜天下午兩點可以嗎？"
+        },
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "沒問題，我同意，那我們禮拜天下午在公園的網球場見。"
+        }
+      ],
+      "question": "他們最後決定什麼時候去打網球？",
+      "options": [
+        "禮拜六早上九點",
+        "禮拜六下午兩點",
+        "禮拜天下午兩點",
+        "禮拜天早上九點"
+      ],
+      "answer": 2,
+      "targetWords": [
+        "約",
+        "網球",
+        "剛剛",
+        "接",
+        "醫院",
+        "帶",
+        "牙齒",
+        "公園"
+      ],
+      "targetGrammar": [
+        "V好",
+        "V到"
+      ],
+      "explanation": {
+        "es": "Aunque el plan inicial era el sábado a las 9:00 (禮拜六早上九點), el hombre propone cambiarlo al domingo a las 14:00 (改到禮拜天下午兩點) y la mujer acepta (我同意). La opción A refleja la cita original cancelada.",
+        "en": "Although the original plan was Saturday at 9:00 AM (禮拜六早上九點), the man proposes moving it to Sunday at 2:00 PM (改到禮拜天下午兩點) and the woman agrees (我同意). Option A reflects the canceled original time."
+      },
+      "skillSource": "listening"
+    },
+    {
+      "id": "ta_l_014",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "dialogue",
+      "subtype": "dialogue_4turns",
+      "maxPlays": 1,
+      "turns": [
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "這張書桌上怎麼放滿了報紙和雜誌，房間看起來又髒又亂？"
+        },
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "我這禮拜忙著寫報告，已經一個禮拜沒打掃了，連吃飯的盤子都還沒洗。"
+        },
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "這樣對身體和環境都不好，我先幫你把盤子拿去廚房洗，你把書桌收乾淨吧。"
+        },
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "真的太感謝你了！整理完以後，我們一起去巷口吃牛肉麵，我請客。"
+        }
+      ],
+      "question": "關於這段對話，女生是什麼態度？",
+      "options": [
+        "她認為男生不應該整理她的書桌",
+        "她很感謝男生願意幫忙打掃房間",
+        "她不願意去外面吃牛肉麵，想自己煮",
+        "她發現報告還沒寫完，所以不能打掃"
+      ],
+      "answer": 1,
+      "targetWords": [
+        "書桌",
+        "放",
+        "滿",
+        "報紙",
+        "雜誌",
+        "房間",
+        "髒",
+        "亂",
+        "報告",
+        "打掃",
+        "盤子",
+        "洗",
+        "身體",
+        "環境",
+        "收",
+        "乾淨",
+        "感謝",
+        "麵"
+      ],
+      "targetGrammar": [
+        "又…又…",
+        "(已經)+時間+沒…了",
+        "V完",
+        "…以後"
+      ],
+      "explanation": {
+        "es": "La mujer expresa gratitud directa (真的太感謝你了) cuando el hombre se ofrece a ayudar y además promete invitarlo a comer fideos de res. La opción C contradice su invitación explícita a comer afuera (一起去巷口吃牛肉麵).",
+        "en": "The woman expresses direct gratitude (真的太感謝你了) when the man offers to help and promises to treat him to beef noodles. Option C contradicts her explicit invitation to eat out (一起去巷口吃牛肉麵)."
+      },
+      "skillSource": "listening"
+    },
+    {
+      "id": "ta_l_015",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "dialogue",
+      "subtype": "dialogue_4turns",
+      "maxPlays": 1,
+      "turns": [
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "你最近怎麼瘦了這麼多？是不是生病了，還是工作太累？"
+        },
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "沒有啦，我之前覺得自己太胖了，所以三個月前開始改變生活習慣。"
+        },
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "你做了什麼改變？快告訴我原因，我也想變得比較健康。"
+        },
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "我平常少吃油炸的食物，每天早起去河濱公園跑步，結果不但瘦了五公斤，精神也比以前好多了。"
+        }
+      ],
+      "question": "根據對話，男生瘦下來的原因是什麼？",
+      "options": [
+        "他最近感冒了，吃不下任何食物",
+        "他每天工作太忙，常常忘記吃飯",
+        "他認為跑步太累，所以只吃水果",
+        "他調整了飲食，並且每天早起跑步"
+      ],
+      "answer": 3,
+      "targetWords": [
+        "瘦",
+        "胖",
+        "改變",
+        "告訴",
+        "原因",
+        "變",
+        "平常",
+        "食物",
+        "公園",
+        "跑步"
+      ],
+      "targetGrammar": [
+        "比較",
+        "A比B+Vs"
+      ],
+      "explanation": {
+        "es": "El hombre explica que redujo las frituras (少吃油炸的食物) y corre cada mañana en el parque (每天早起去河濱公園跑步). Las opciones A y B recogen las suposiciones iniciales de la mujer que él negó (沒有啦).",
+        "en": "The man explains that he cut back on fried food (少吃油炸的食物) and jogs in the riverside park every morning (每天早起去河濱公園跑步). Options A and B reflect the woman's initial guesses, which he explicitly denied (沒有啦)."
+      },
+      "skillSource": "listening"
+    },
+    {
+      "id": "ta_l_016",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "dialogue",
+      "subtype": "dialogue_4turns",
+      "maxPlays": 1,
+      "turns": [
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "下個月小美的婚禮，我計畫送她一幅我自己畫的畫，你認為怎麼樣？"
+        },
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "你的畫畫得這麼好，她收到一定會很高興。不過她新家牆壁已經掛滿畫了，會不會沒地方放？"
+        },
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "對耶，我沒想到這一點。那我改送一套漂亮的咖啡杯好了，這樣比較實用。"
+        },
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "我同意！我相信小美和她先生一定會很喜歡這個禮物。"
+        }
+      ],
+      "question": "對話最後，男生決定送小美什麼結婚禮物？",
+      "options": [
+        "他接受女生的建議，改送咖啡杯",
+        "他堅持要送一幅自己畫的新畫",
+        "他決定把牆壁上的舊畫送給小美",
+        "他認為不必準備任何結婚禮物"
+      ],
+      "answer": 0,
+      "targetWords": [
+        "結婚",
+        "送",
+        "畫",
+        "收",
+        "高興",
+        "牆壁",
+        "滿",
+        "放",
+        "這樣",
+        "不必"
+      ],
+      "targetGrammar": [
+        "V到",
+        "比較"
+      ],
+      "explanation": {
+        "es": "Tras escuchar que las paredes de Xiaomei ya están llenas de cuadros, el hombre cambia su plan y decide regalar un juego de tazas de café (改送一套漂亮的咖啡杯). La opción B es el plan inicial antes del cambio.",
+        "en": "After hearing that Xiaomei's walls are already full of paintings, the man changes his plan and decides to gift a coffee cup set (改送一套漂亮的咖啡杯). Option B is his original idea before he changed his mind."
+      },
+      "skillSource": "listening"
+    },
+    {
+      "id": "ta_l_017",
+      "set": "A-W1",
+      "level": "A1",
+      "genre": "dialogue",
+      "subtype": "qa",
+      "maxPlays": 2,
+      "turns": [
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "同學，你離開教室的時候，好像把這把雨傘留在座位旁邊了。"
+        }
+      ],
+      "question": "請問下面哪一個回答最適合？",
+      "options": [
+        "這間教室真的非常安靜。",
+        "哎呀，謝謝你提醒我，我差點就忘了！",
+        "我昨天已經去郵局買郵票了。",
+        "對啊，這件大衣穿起來很暖和。"
+      ],
+      "answer": 1,
+      "targetWords": [
+        "教室",
+        "留",
+        "旁邊",
+        "忘"
+      ],
+      "targetGrammar": [
+        "S把+O+V在+PW",
+        "V了"
+      ],
+      "explanation": {
+        "es": "El compañero avisa que alguien dejó olvidado su paraguas junto al asiento (留在座位旁邊了); solo la opción B agradece el aviso y reconoce que casi lo olvidaba (差點就忘了). La opción A repite 教室 sin responder al aviso.",
+        "en": "The classmate points out that the listener left an umbrella by their seat (留在座位旁邊了); only option B thanks them for the reminder and admits nearly forgetting it (差點就忘了). Option A repeats 教室 without responding to the reminder."
+      }
+    },
+    {
+      "id": "ta_l_018",
+      "set": "A-W1",
+      "level": "A1",
+      "genre": "dialogue",
+      "subtype": "qa",
+      "maxPlays": 2,
+      "turns": [
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "我從昨天晚上開始就一直頭痛，剛剛吃了藥還是不太舒服，可能沒辦法去上課了。"
+        }
+      ],
+      "question": "請問下面哪一個回答最適合？",
+      "options": [
+        "這家醫院旁邊的牛肉麵很好吃。",
+        "你穿這條長褲看起來很年輕。",
+        "沒關係，那我們現在去公園跑步吧。",
+        "那你快點跟老師請假，多躺在床上休息吧。"
+      ],
+      "answer": 3,
+      "targetWords": [
+        "一直",
+        "頭",
+        "痛",
+        "剛剛",
+        "藥",
+        "請假",
+        "床"
+      ],
+      "targetGrammar": [
+        "V了"
+      ],
+      "explanation": {
+        "es": "La mujer tiene dolor de cabeza persistente y no puede ir a clase pese a tomar medicina (吃了藥還是不太舒服); la opción D responde con empatía sugiriendo pedir permiso (請假) y descansar en cama (躺在床上休息). La opción C sugiere ir a correr, lo cual es ilógico.",
+        "en": "The woman has a persistent headache and cannot attend class even after taking medicine (吃了藥還是不太舒服); option D responds appropriately by suggesting taking leave (請假) and resting in bed (躺在床上休息). Option C illogically suggests going for a run."
+      }
+    },
+    {
+      "id": "ta_l_019",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "advertisement",
+      "subtype": "paragraph",
+      "maxPlays": 1,
+      "turns": [
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "歡迎來到快樂服飾店！為了慶祝開店十週年，這個禮拜五到禮拜天，店裡所有的襯衫、長褲和短裙全部打七折。不管你是想買上班穿的正式衣服，還是假日出門穿的短袖，我們這裡都有。另外，只要買滿一千塊，就送一頂可愛的帽子。這麼划算的機會不多，大家快來試穿看看吧！"
+        }
+      ],
+      "question": "關於這則廣告，下面哪一個是對的？",
+      "options": [
+        "買滿一千塊可以免費得到一頂帽子",
+        "只有短袖衣服打七折，長褲沒有特價",
+        "這個特價活動從禮拜一開始到禮拜五",
+        "這家店只賣正式的上班衣服"
+      ],
+      "answer": 0,
+      "targetWords": [
+        "歡迎",
+        "所有",
+        "襯衫",
+        "長",
+        "褲子",
+        "短",
+        "裙子",
+        "全部",
+        "穿",
+        "衣服",
+        "短袖",
+        "另外",
+        "滿",
+        "送",
+        "帽子",
+        "試"
+      ],
+      "targetGrammar": [
+        "就…了"
+      ],
+      "explanation": {
+        "es": "El anuncio indica explícitamente que al gastar 1,000 dólares taiwaneses se regala un sombrero (只要買滿一千塊，就送一頂可愛的帽子). La opción B contradice el audio, ya que los pantalones largos (長褲) también tienen 30% de descuento (打七折).",
+        "en": "The advertisement explicitly states that spending NT$1,000 earns a free hat (只要買滿一千塊，就送一頂可愛的帽子). Option B contradicts the audio, since long pants (長褲) are also 30% off (打七折)."
+      },
+      "skillSource": "listening"
+    },
+    {
+      "id": "ta_l_020",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "announcement",
+      "subtype": "paragraph",
+      "maxPlays": 1,
+      "turns": [
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "各位同學請注意！今天下午兩點在三樓大教室有一場特別演講，我們邀請到知名作家來講他寫書的故事。因為座位有限，請大家最晚在一點五十分以前進場，不要遲到。另外，進教室以後，請把手機關成靜音，也不要在教室裡吃食物或喝飲料。演講結束以後，會留二十分鐘讓大家問問題，歡迎踴躍參加！"
+        }
+      ],
+      "question": "根據這段廣播公告，參加演講應該注意什麼？",
+      "options": [
+        "可以一邊吃便當，一邊聽演講",
+        "演講結束以後不能向作家提問",
+        "最晚一點五十分前要進場，且不可飲食",
+        "演講地點改在學校操場的樹下"
+      ],
+      "answer": 2,
+      "targetWords": [
+        "注意",
+        "教室",
+        "講",
+        "遲到",
+        "另外",
+        "食物",
+        "留",
+        "歡迎"
+      ],
+      "targetGrammar": [
+        "…以後",
+        "(不)讓+人…"
+      ],
+      "explanation": {
+        "es": "El anuncio pide ingresar antes de la 1:50 p. m. (最晚在一點五十分以前進場) y prohíbe comer o beber en el aula (不要在教室裡吃食物或喝飲料). La opción A contradice directamente la prohibición de alimentos.",
+        "en": "The announcement instructs students to enter by 1:50 PM (最晚在一點五十分以前進場) and prohibits eating or drinking in the room (不要在教室裡吃食物或喝飲料). Option A directly contradicts the ban on food."
+      },
+      "skillSource": "listening"
+    },
+    {
+      "id": "ta_l_021",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "weather_forecast",
+      "subtype": "paragraph",
+      "maxPlays": 1,
+      "turns": [
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "大家好，來關心明天的天氣。明天北部地區的天氣會變壞，早上開始就會一直下雨，而且風很大，大家洗好的衣服最好不要拿去外面曬，不然肯定不會乾。至於南部地區，像臺南和高雄，明天依然是大晴天，氣溫會比較高，出門記得多喝水、戴帽子，小心不要曬傷了。"
+        }
+      ],
+      "question": "根據天氣預報，明天北部和南部有什麼不同？",
+      "options": [
+        "北部是大晴天，南部會一直下雨",
+        "北部會下雨，南部則是氣溫高的晴天",
+        "北部和南部明天都非常適合曬衣服",
+        "南部風很大，出門一定要穿厚大衣"
+      ],
+      "answer": 1,
+      "targetWords": [
+        "變",
+        "壞",
+        "一直",
+        "洗",
+        "衣服",
+        "曬",
+        "乾",
+        "戴",
+        "帽子",
+        "小心"
+      ],
+      "targetGrammar": [
+        "V好",
+        "比較"
+      ],
+      "explanation": {
+        "es": "El pronóstico diferencia claramente el norte lluvioso (北部…會一直下雨) del sur soleado y cálido (南部…是大晴天，氣溫會比較高). La opción A invierte los pronósticos de ambas regiones.",
+        "en": "The forecast clearly contrasts the rainy north (北部…會一直下雨) with the sunny, warm south (南部…是大晴天，氣溫會比較高). Option A reverses the two regions."
+      },
+      "skillSource": "listening"
+    },
+    {
+      "id": "ta_l_022",
+      "set": "A-W1",
+      "level": "A1",
+      "genre": "dialogue",
+      "subtype": "dialogue",
+      "maxPlays": 2,
+      "turns": [
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "請問，你認識剛剛走進來的那位女生嗎？她留著長頭髮，穿著一件藍色裙子。"
+        },
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "你說的是站在窗戶旁邊、手裡拿著一本雜誌的那位嗎？她是我大學時期的好朋友，叫小琳。"
+        }
+      ],
+      "question": "他們在談論哪一位女生？",
+      "options": [
+        "長頭髮、穿藍色裙子、拿著雜誌的女生",
+        "短頭髮、穿藍色長褲、戴著帽子的女生",
+        "坐在書桌前面、正在寫報告的女生",
+        "站在門口旁邊、牽著一隻白狗的女生"
+      ],
+      "answer": 0,
+      "targetWords": [
+        "認識",
+        "剛剛",
+        "留",
+        "長",
+        "頭髮",
+        "穿",
+        "裙子",
+        "站",
+        "窗戶",
+        "旁邊",
+        "拿",
+        "雜誌"
+      ],
+      "targetGrammar": [
+        "Place+V著+N"
+      ],
+      "explanation": {
+        "es": "Sumando las pistas de ambos hablantes, la mujer tiene pelo largo (長頭髮), lleva falda azul (藍色裙子) y sostiene una revista (拿著一本雜誌). La opción B altera el largo del cabello y cambia la falda por pantalones largos.",
+        "en": "Combining both speakers' clues, the woman has long hair (長頭髮), wears a blue skirt (藍色裙子), and holds a magazine (拿著一本雜誌). Option B alters her hair length and replaces the skirt with long pants."
+      }
+    },
+    {
+      "id": "ta_l_023",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "dialogue",
+      "subtype": "dialogue",
+      "maxPlays": 2,
+      "turns": [
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "阿豪，這個裝滿芒果的箱子這麼重，你要拿去郵局寄嗎？"
+        },
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "對啊，我要寄給住在臺中的伯伯，可是我剛剛才發現郵局已經關門了。"
+        },
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "不必擔心，樓下的便利商店就能寄包裹，我幫你一起搬下去吧！"
+        }
+      ],
+      "question": "他們接下來打算怎麼寄這個箱子？",
+      "options": [
+        "等明天早上再去郵局買郵票寄",
+        "自己開車直接送到臺中伯伯家",
+        "請伯伯自己搭公車來拿水果",
+        "一起把箱子拿到樓下的便利商店寄"
+      ],
+      "answer": 3,
+      "targetWords": [
+        "裝",
+        "滿",
+        "重",
+        "拿",
+        "郵局",
+        "寄",
+        "伯伯",
+        "剛剛",
+        "已經",
+        "不必"
+      ],
+      "targetGrammar": [
+        "才",
+        "就…了"
+      ],
+      "explanation": {
+        "es": "Como la oficina de correos ya cerró (郵局已經關門了), la mujer propone enviarlo en la tienda de conveniencia de abajo y ayudar a bajarlo (樓下的便利商店就能寄包裹，我幫你一起搬下去). La opción A se queda en la idea inicial de la oficina de correos.",
+        "en": "Because the post office is already closed (郵局已經關門了), the woman suggests shipping it at the downstairs convenience store and helping carry it down (樓下的便利商店就能寄包裹，我幫你一起搬下去). Option A clings to the initial post office idea."
+      },
+      "skillSource": "listening"
+    },
+    {
+      "id": "ta_l_024",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "dialogue",
+      "subtype": "dialogue_4turns",
+      "maxPlays": 1,
+      "turns": [
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "禮拜五晚上大家計畫去唱歌，慶祝小王找到新工作，你願意一起來嗎？"
+        },
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "我當然很想參加，而且我也想多認識一些新朋友，不過禮拜五晚上我得先去醫院拿藥。"
+        },
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "那沒關係，我們從七點唱到十一點，你拿完藥以後再搭捷運過來就好，不必趕時間。"
+        },
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "太好了，感謝你這麼貼心！那我八點半左右再過去找你們。"
+        }
+      ],
+      "question": "根據對話，女生最後決定怎麼做？",
+      "options": [
+        "她認為唱歌太吵，所以不願意參加",
+        "她決定不去醫院拿藥，七點準時到",
+        "她會先去醫院拿藥，八點半左右再過去找大家",
+        "她希望把唱歌的時間改到禮拜六早上"
+      ],
+      "answer": 2,
+      "targetWords": [
+        "唱歌",
+        "認識",
+        "醫院",
+        "藥",
+        "不必",
+        "感謝"
+      ],
+      "targetGrammar": [
+        "V到",
+        "V完",
+        "…以後",
+        "再…"
+      ],
+      "explanation": {
+        "es": "La mujer quiere asistir y agradece la flexibilidad del hombre, confirmando que tras recoger su medicina irá alrededor de las 8:30 (八點半左右再過去找你們). La opción B contradice su necesidad de ir primero al hospital.",
+        "en": "The woman wants to join and thanks the man for his flexibility, confirming she will head over around 8:30 after getting her medicine (八點半左右再過去找你們). Option B contradicts her plan to go to the hospital first."
+      },
+      "skillSource": "listening"
+    },
+    {
+      "id": "ta_l_025",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "dialogue",
+      "subtype": "dialogue_4turns",
+      "maxPlays": 1,
+      "turns": [
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "你今天煮了這麼多菜，我們兩個人吃得完嗎？"
+        },
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "我發現冰箱裡還有好多青菜和肉，再不煮就要壞掉了，所以我就全部一起煮了。"
+        },
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "哇，這道魚真的太好吃了！不過盤子裡還剩這麼多，丟掉太可惜了。"
+        },
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "別擔心，吃不完的菜我等一下用盒子裝起來，明天帶去公司當便當，這樣一點都不會浪費。"
+        }
+      ],
+      "question": "關於剩下的菜，男生計畫怎麼處理？",
+      "options": [
+        "用盒子裝起來，明天帶去公司當便當",
+        "認為菜已經壞掉了，所以全部丟掉",
+        "邀請鄰居現在過來一起把菜吃完",
+        "放在餐桌的盤子裡，明天晚上再吃"
+      ],
+      "answer": 0,
+      "targetWords": [
+        "煮",
+        "菜",
+        "壞",
+        "全部",
+        "盤子",
+        "剩",
+        "用",
+        "裝",
+        "帶",
+        "這樣"
+      ],
+      "targetGrammar": [
+        "V完",
+        "快要…了",
+        "一+M+(N)+都/也+沒/不+V"
+      ],
+      "explanation": {
+        "es": "El hombre explica su plan claramente en el último turno: guardar las sobras en recipientes para llevarlas al trabajo como almuerzo (用盒子裝起來，明天帶去公司當便當). La opción B tergiversa la razón por la que cocinó todo antes de que se echara a perder.",
+        "en": "The man clearly states his plan in the final turn: packing the leftovers in containers to bring to work for lunch tomorrow (用盒子裝起來，明天帶去公司當便當). Option B distorts his reason for cooking the ingredients before they spoiled."
+      },
+      "skillSource": "listening"
+    },
+    {
+      "id": "ta_l_026",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "dialogue",
+      "subtype": "dialogue_4turns",
+      "maxPlays": 1,
+      "turns": [
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "你看公園裡那隻黃色的小狗，牠一直跟著我們走，好像迷路了。"
+        },
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "真的耶，牠看起來又瘦又髒，脖子上也沒有戴項圈，會不會沒有主人照顧牠？"
+        },
+        {
+          "speaker": "M",
+          "gender": "male",
+          "text": "我先去便利商店買一點食物和水給牠吃，我們再打電話請動物保護處的人來幫忙，你同意嗎？"
+        },
+        {
+          "speaker": "F",
+          "gender": "female",
+          "text": "我完全同意！我相信在大家的幫忙下，這隻小狗一定能找到一個溫暖的新家。"
+        }
+      ],
+      "question": "關於這隻小狗，女生和男生的態度是什麼？",
+      "options": [
+        "他們認為小狗太髒了，不想靠近牠",
+        "他們計畫把小狗留在公園裡，不必管牠",
+        "他們發現這隻小狗是鄰居林伯伯養的",
+        "他們都很關心小狗，並同意一起想辦法幫牠"
+      ],
+      "answer": 3,
+      "targetWords": [
+        "公園",
+        "隻",
+        "狗",
+        "一直",
+        "瘦",
+        "髒",
+        "戴",
+        "照顧",
+        "食物"
+      ],
+      "targetGrammar": [
+        "又…又…",
+        "先…然後",
+        "再…",
+        "V到"
+      ],
+      "explanation": {
+        "es": "Ambos muestran preocupación por el cachorro; el hombre compra comida y propone pedir ayuda, y la mujer concuerda totalmente (我完全同意！我相信…). La opción A toma la descripción 又瘦又髒 para atribuirles un rechazo inexistente.",
+        "en": "Both speakers show concern for the stray dog; the man goes to buy food and suggests calling for help, and the woman completely agrees (我完全同意！我相信…). Option A twists the description 又瘦又髒 into a false refusal to approach it."
+      },
+      "skillSource": "listening"
+    }
+  ],
+  "readingSentence": [
+    {
+      "id": "ta_rs_001",
+      "set": "A-W2",
+      "level": "A1",
+      "genre": "dialogue",
+      "sentence": "這家餐廳平常都坐滿了人，今天怎麼一個客人也沒有？",
+      "question": "這句話是什麼意思？",
+      "options": [
+        "這家餐廳平常很熱鬧，但是今天都沒有客人。",
+        "這家餐廳今天有很多客人。",
+        "這家餐廳今天平常都沒開。",
+        "這家餐廳今天只賣一種食物。"
+      ],
+      "answer": 0,
+      "targetWords": [
+        "平常",
+        "滿"
+      ],
+      "targetGrammar": [
+        "一+M+(N)+都/也+沒/不+V"
+      ],
+      "explanation": {
+        "es": "«平常都坐滿了人» significa que normalmente está lleno; «一個客人也沒有» es negación total («no hay ni un solo cliente»).",
+        "en": "'平常都坐滿了人' means it is usually packed, while '一個客人也沒有' means there is not even a single customer today."
+      }
+    },
+    {
+      "id": "ta_rs_002",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "speech",
+      "sentence": "我原來計畫暑假去花蓮玩，沒想到弟弟突然受傷了，所以我只好留在家裡照顧他。",
+      "question": "說話的人最後怎麼做？",
+      "options": [
+        "跟弟弟一起去花蓮玩。",
+        "沒有去花蓮，在家裡照顧弟弟。",
+        "請朋友幫忙照顧弟弟，自己去玩。",
+        "帶弟弟去公園散步。"
+      ],
+      "answer": 1,
+      "targetWords": [
+        "計畫",
+        "受傷",
+        "留",
+        "照顧"
+      ],
+      "targetGrammar": [
+        "因為…所以…"
+      ],
+      "explanation": {
+        "es": "Aunque planeaba ir a Hualien, su hermano menor se lastimó y tuvo que quedarse en casa a cuidarlo (只好留在家裡照顧他).",
+        "en": "Although planning to visit Hualien, the younger brother got injured, so the speaker stayed home to take care of him."
+      }
+    }
+  ],
+  "readingCloze": [
+    {
+      "id": "ta_rc_001",
+      "set": "A-W1",
+      "level": "A1",
+      "genre": "dialogue",
+      "sentence": "那個____著眼鏡的小女孩正在沙發上看書。",
+      "options": [
+        "穿",
+        "帶",
+        "戴"
+      ],
+      "answer": 2,
+      "targetWords": [
+        "戴",
+        "眼鏡"
+      ],
+      "targetGrammar": [
+        "V1著(O)V2",
+        "正在+V"
+      ],
+      "explanation": {
+        "es": "Para lentes (眼鏡) y sombreros (帽子) en mandarín se usa exclusivamente 戴 (dài). 穿 es para ropa y 帶 es llevar/traer consigo.",
+        "en": "Glasses (眼鏡) and hats (帽子) strictly take the verb 戴 (dài). 穿 is for clothes and 帶 means to bring/carry."
+      }
+    },
+    {
+      "id": "ta_rc_002",
+      "set": "A-W1",
+      "level": "A1",
+      "genre": "dialogue",
+      "sentence": "她一邊看書，一邊____筷子吃麵。",
+      "options": [
+        "用",
+        "帶",
+        "找"
+      ],
+      "answer": 0,
+      "targetWords": [
+        "用",
+        "筷子",
+        "麵"
+      ],
+      "targetGrammar": [
+        "一邊…一邊…"
+      ],
+      "explanation": {
+        "es": "Para indicar el instrumento con que se realiza la acción (comer fideos con palillos) se usa 用 (yòng): 用筷子吃麵.",
+        "en": "To indicate the tool used for an action (eating noodles with chopsticks), use 用 (yòng): 用筷子吃麵."
+      }
+    },
+    {
+      "id": "ta_rc_003",
+      "set": "A-W1",
+      "level": "A2",
+      "genre": "advertisement",
+      "sentence": "這家餐廳的菜____好吃____便宜，所以常常有很多學生來吃飯。",
+      "options": [
+        "也…也…",
+        "越…越…",
+        "又…又…"
+      ],
+      "answer": 2,
+      "targetWords": [
+        "菜",
+        "又…又…"
+      ],
+      "targetGrammar": [
+        "又…又…"
+      ],
+      "explanation": {
+        "es": "Para combinar dos cualidades simultáneas en verbos de estado (delicioso y barato) se usa el patrón 又 + Vs1 + 又 + Vs2. En chino *也…也… no une adjetivos de esta forma.",
+        "en": "To combine two simultaneous qualities with state verbs (delicious and cheap), use 又 + Vs1 + 又 + Vs2."
+      }
+    },
+    {
+      "id": "ta_rc_004",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "dialogue",
+      "sentence": "我的手機____弟弟不小心弄壞了，現在不能打電話。",
+      "options": [
+        "把",
+        "被",
+        "給"
+      ],
+      "answer": 1,
+      "targetWords": [
+        "弄",
+        "壞"
+      ],
+      "targetGrammar": [
+        "O被(S)+…"
+      ],
+      "explanation": {
+        "es": "El sujeto inicial es el objeto afectado («mi celular») y el agente que causó el daño va después («弟弟»), por lo que corresponde la voz pasiva 被 (bèi).",
+        "en": "The subject is the affected object ('my phone') and the agent follows ('my brother'), requiring the passive marker 被 (bèi)."
+      }
+    },
+    {
+      "id": "ta_rc_005",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "dialogue",
+      "sentence": "上個月跟王伯伯借的那本雜誌，我明天要去郵局寄____給他。",
+      "options": [
+        "收",
+        "還",
+        "留"
+      ],
+      "answer": 1,
+      "targetWords": [
+        "借",
+        "雜誌",
+        "郵局",
+        "寄",
+        "還"
+      ],
+      "targetGrammar": [
+        "V走/還"
+      ],
+      "explanation": {
+        "es": "Como la revista fue pedida prestada (借) antes, la acción de enviarla de vuelta es 寄還 (jìhuán, devolver por correo).",
+        "en": "Since the magazine was previously borrowed (借), mailing it back requires 還 (huán, to return): 寄還."
+      }
+    },
+    {
+      "id": "ta_rc_006",
+      "set": "A-W1",
+      "level": "A1",
+      "sentence": "今天太陽很大，你出門記得____一頂帽子，才不會頭暈。",
+      "options": [
+        "穿",
+        "拿",
+        "戴"
+      ],
+      "answer": 2,
+      "targetWords": [
+        "戴",
+        "帽子",
+        "頭"
+      ],
+      "targetGrammar": [
+        "才"
+      ],
+      "explanation": {
+        "es": "戴 (dài) es el verbo correcto para accesorios que se llevan en la cabeza o extremidades (帽子, 眼鏡). 穿 se usa para ropa o calzado, y 拿 significa sostener con la mano.",
+        "en": "戴 (dài) is the correct verb for accessories worn on the head or limbs (帽子, 眼鏡). 穿 is for clothes or shoes, while 拿 means to hold in one's hand."
+      }
+    },
+    {
+      "id": "ta_rc_007",
+      "set": "A-W1",
+      "level": "A1",
+      "sentence": "巷口那家小吃店的牛肉麵____好吃____便宜，每天中午都有很多人在排隊。",
+      "options": [
+        "又…又…",
+        "越…越…",
+        "一會兒…一會兒…"
+      ],
+      "answer": 0,
+      "targetWords": [
+        "麵"
+      ],
+      "targetGrammar": [
+        "又…又…"
+      ],
+      "explanation": {
+        "es": "又…又… une dos cualidades simultáneas (rica y barata). 越…越… indica cambio progresivo y 一會兒…一會兒… expresa alternancia temporal, lo cual no encaja con cualidades fijas del plato.",
+        "en": "又…又… links two simultaneous qualities (delicious and cheap). 越…越… marks progressive change and 一會兒…一會兒… indicates alternating states over time, which does not fit fixed qualities of the dish."
+      }
+    },
+    {
+      "id": "ta_rc_008",
+      "set": "A-W1",
+      "level": "A1",
+      "sentence": "客廳的牆壁上掛____一幅很大、很漂亮的山水畫。",
+      "options": [
+        "過",
+        "著",
+        "完"
+      ],
+      "answer": 1,
+      "targetWords": [
+        "牆壁",
+        "畫"
+      ],
+      "targetGrammar": [
+        "Place+V著+N"
+      ],
+      "explanation": {
+        "es": "La estructura existencial Place + V著 + N describe un estado continuo en un lugar (hay un cuadro colgado en la pared). 過 indica experiencia pasada y 完 indica acción terminada.",
+        "en": "The existential structure Place + V著 + N describes a continuous state at a location (a painting is hanging on the wall). 過 marks past experience and 完 marks completion."
+      }
+    },
+    {
+      "id": "ta_rc_009",
+      "set": "A-W2",
+      "level": "A2",
+      "sentence": "妹妹喜歡____聽音樂，____整理自己的房間。",
+      "options": [
+        "先…然後…",
+        "不但…而且…",
+        "因為…所以…",
+        "一邊…一邊…"
+      ],
+      "answer": 3,
+      "targetWords": [
+        "房間"
+      ],
+      "targetGrammar": [
+        "一邊…一邊…"
+      ],
+      "explanation": {
+        "es": "一邊…一邊… expresa dos acciones simultáneas (escuchar música mientras ordena su cuarto). 先…然後… expresa secuencia y 因為…所以… indica causa y efecto.",
+        "en": "一邊…一邊… expresses two simultaneous actions (listening to music while tidying her room). 先…然後… indicates sequential order and 因為…所以… shows cause and effect."
+      },
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_rc_010",
+      "set": "A-W2",
+      "level": "A2",
+      "sentence": "桌上的菜都冷了，他忙著寫報告，一口食物____沒吃。",
+      "options": [
+        "都",
+        "才",
+        "就",
+        "又"
+      ],
+      "answer": 0,
+      "targetWords": [
+        "菜",
+        "報告",
+        "食物"
+      ],
+      "targetGrammar": [
+        "一+M+(N)+都/也+沒/不+V"
+      ],
+      "explanation": {
+        "es": "La negación enfática 一 + clasificador + (sustantivo) + 都/也 + 沒/不 + V exige 都 (o 也) para expresar 'ni un solo bocado'. Ni 才 ni 就 forman esta construcción enfática.",
+        "en": "The emphatic negation pattern 一 + measure word + (noun) + 都/也 + 沒/不 + V requires 都 (or 也) to mean 'not even a single bite'. Neither 才 nor 就 can form this emphatic structure."
+      },
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_rc_011",
+      "set": "A-W2",
+      "level": "A2",
+      "sentence": "大明昨天打籃球的時候不小心受傷了，所以今天只好____，在家休息。",
+      "options": [
+        "畢業",
+        "結婚",
+        "請假",
+        "遲到"
+      ],
+      "answer": 2,
+      "targetWords": [
+        "籃球",
+        "小心",
+        "受傷",
+        "請假"
+      ],
+      "targetGrammar": [
+        "V了"
+      ],
+      "explanation": {
+        "es": "請假 significa pedir permiso/baja por enfermedad o lesión para quedarse en casa. 遲到 (llegar tarde) contradice la idea de quedarse descansando en casa.",
+        "en": "請假 means to take leave from work or school due to illness or injury to rest at home. 遲到 (being late) contradicts staying home to rest."
+      },
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_rc_012",
+      "set": "A-W1",
+      "level": "A1",
+      "sentence": "我剛剛去郵局寄了兩____信給住在高雄的林伯伯。",
+      "options": [
+        "輛",
+        "封",
+        "隻"
+      ],
+      "answer": 1,
+      "targetWords": [
+        "剛剛",
+        "郵局",
+        "寄",
+        "封",
+        "信",
+        "伯伯"
+      ],
+      "targetGrammar": [
+        "V了"
+      ],
+      "explanation": {
+        "es": "封 es el clasificador específico para cartas o correos (信). 輛 se emplea para vehículos con ruedas y 隻 para animales pequeños o uno de un par.",
+        "en": "封 is the specific measure word for letters or emails (信). 輛 is used for wheeled vehicles and 隻 is used for small animals or one of a pair."
+      }
+    },
+    {
+      "id": "ta_rc_013",
+      "set": "A-W2",
+      "level": "A2",
+      "sentence": "已經晚上十一點了，你明天還要早起上班，____玩手機了，快去睡覺吧！",
+      "options": [
+        "不要再",
+        "已經沒",
+        "試著不",
+        "早就沒"
+      ],
+      "answer": 0,
+      "targetWords": [
+        "已經",
+        "睡覺"
+      ],
+      "targetGrammar": [
+        "不要再V了"
+      ],
+      "explanation": {
+        "es": "不要再 + V + 了 indica una prohibición o consejo para detener una acción en curso ('deja de usar el celular'). 已經沒 describe un hecho ya ausente y no sirve como mandato.",
+        "en": "不要再 + V + 了 urges someone to stop an ongoing action ('stop playing on your phone'). 已經沒 describes a state that already ceased rather than giving a command."
+      },
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_rc_014",
+      "set": "A-W2",
+      "level": "A2",
+      "sentence": "我放在書桌上的那個棕色錢包，剛剛____弟弟不小心拿走了。",
+      "options": [
+        "把",
+        "比",
+        "在",
+        "被"
+      ],
+      "answer": 3,
+      "targetWords": [
+        "放",
+        "書桌",
+        "錢包",
+        "剛剛",
+        "小心",
+        "拿"
+      ],
+      "targetGrammar": [
+        "O被(S)+…",
+        "V走"
+      ],
+      "explanation": {
+        "es": "El sujeto de la oración es la billetera (錢包), que recibe la acción de ser llevada (拿走了), por lo que requiere la pasiva con 被. 把 invertiría erróneamente el sujeto y el objeto.",
+        "en": "The subject of the sentence is the wallet (錢包), which undergoes the action of being taken away (拿走了), requiring the passive marker 被. Using 把 would wrongly reverse agent and object."
+      },
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_rc_015",
+      "set": "A-W2",
+      "level": "A2",
+      "sentence": "媽媽花了兩個小時，把整個家打掃____乾乾淨淨的。",
+      "options": [
+        "到",
+        "完",
+        "得",
+        "過"
+      ],
+      "answer": 2,
+      "targetWords": [
+        "打掃",
+        "乾淨"
+      ],
+      "targetGrammar": [
+        "把+O+V得+Vs"
+      ],
+      "explanation": {
+        "es": "La estructura 把 + O + V得 + complemento de estado describe cómo quedó el objeto tras la acción (limpia y reluciente). 完 y 到 no pueden enlazar el verbo con un complemento adjetival como 乾乾淨淨的.",
+        "en": "The pattern 把 + O + V得 + stative complement describes the resulting condition of the object (cleaned spotless). 完 and 到 cannot link a verb directly to a descriptive complement like 乾乾淨淨的."
+      },
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_rc_016",
+      "set": "A-W2",
+      "level": "A2",
+      "sentence": "今天早上起床以後，我____刷牙洗臉，____去巷口買早餐。",
+      "options": [
+        "又…又…",
+        "先…然後…",
+        "一會兒…一會兒…",
+        "雖然…但是…"
+      ],
+      "answer": 1,
+      "targetWords": [
+        "起床",
+        "刷牙",
+        "洗"
+      ],
+      "targetGrammar": [
+        "先…然後",
+        "…以後"
+      ],
+      "explanation": {
+        "es": "先…然後… marca dos acciones consecutivas en orden cronológico (primero cepillarse los dientes, luego comprar desayuno). 又…又… expresa simultaneidad y 雖然…但是… indica contraste.",
+        "en": "先…然後… marks two actions occurring in chronological sequence (first brushing teeth, then buying breakfast). 又…又… expresses simultaneity and 雖然…但是… expresses contrast."
+      },
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_rc_017",
+      "set": "A-W2",
+      "level": "A2",
+      "sentence": "這件白襯衫還很濕，你要不要先拿去陽臺____乾，明天再燙？",
+      "options": [
+        "曬",
+        "洗",
+        "煮",
+        "裝"
+      ],
+      "answer": 0,
+      "targetWords": [
+        "襯衫",
+        "乾",
+        "曬",
+        "燙"
+      ],
+      "targetGrammar": [
+        "再…"
+      ],
+      "explanation": {
+        "es": "曬 significa tender o secar al sol/aire libre (曬乾), lo adecuado para una camisa mojada antes de plancharla (燙). 洗 (lavar) no seca la ropa y 裝 significa meter en un recipiente.",
+        "en": "曬 means to sun-dry or air-dry (曬乾), which fits a wet shirt before ironing it (燙). 洗 (wash) would not dry the shirt and 裝 means to pack into a container."
+      },
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_rc_018",
+      "set": "A-W1",
+      "level": "A1",
+      "sentence": "____早上十點____，你怎麼還躺在床上睡覺？",
+      "options": [
+        "都…了",
+        "先…了",
+        "才…了"
+      ],
+      "answer": 0,
+      "targetWords": [
+        "床",
+        "睡覺"
+      ],
+      "targetGrammar": [
+        "都…了"
+      ],
+      "explanation": {
+        "es": "La estructura 都 + hora/estado + 了 enfatiza que ya es tarde o que ha pasado mucho tiempo ('¡ya son las diez de la mañana!'). 才 indica lo contrario (apenas) y no se combina así con 了 para reprochar tardanza.",
+        "en": "The pattern 都 + time/state + 了 emphasizes that it is already late ('It is already 10 a.m.!'). 才 conveys the opposite sense ('only just') and does not pair with 了 in this reproachful structure."
+      }
+    },
+    {
+      "id": "ta_rc_019",
+      "set": "A-W1",
+      "level": "A1",
+      "sentence": "這套特別的郵票____我去年去日本旅行的時候買____。",
+      "options": [
+        "有…的",
+        "把…的",
+        "是…的"
+      ],
+      "answer": 2,
+      "targetWords": [
+        "郵票"
+      ],
+      "targetGrammar": [
+        "是…的"
+      ],
+      "explanation": {
+        "es": "La construcción 是…的 se usa para enfatizar cuándo, dónde o cómo ocurrió una acción pasada (cuándo compró las estampillas: el año pasado en Japón). Ni 有…的 ni 把…的 cumplen esta función focalizadora.",
+        "en": "The 是…的 construction emphasizes when, where, or how a past action took place (when the stamps were bought: last year in Japan). Neither 有…的 nor 把…的 serves this focus function."
+      }
+    },
+    {
+      "id": "ta_rc_020",
+      "set": "A-W1",
+      "level": "A1",
+      "sentence": "公園的樹下坐著兩____非常可愛的黃色小狗。",
+      "options": [
+        "封",
+        "隻",
+        "輛"
+      ],
+      "answer": 1,
+      "targetWords": [
+        "公園",
+        "樹",
+        "隻",
+        "狗"
+      ],
+      "targetGrammar": [
+        "Place+V著+N"
+      ],
+      "explanation": {
+        "es": "隻 es el clasificador estándar para perros y otros animales pequeños o medianos (兩隻小狗). 封 se usa para cartas y 輛 para vehículos con ruedas.",
+        "en": "隻 is the standard measure word for dogs and many other animals (兩隻小狗). 封 is used for letters and 輛 is used for wheeled vehicles."
+      }
+    },
+    {
+      "id": "ta_rc_021",
+      "set": "A-W1",
+      "level": "A1",
+      "sentence": "這個裝滿書的紙箱太重了，你一個人____不動，我來幫你吧！",
+      "options": [
+        "戴",
+        "穿",
+        "騎",
+        "拿"
+      ],
+      "answer": 3,
+      "targetWords": [
+        "裝",
+        "滿",
+        "重",
+        "拿"
+      ],
+      "targetGrammar": [
+        "V+不動"
+      ],
+      "explanation": {
+        "es": "拿 significa tomar, sostener o cargar con las manos (拿不動 = no poder levantarlo/cargarlo). 戴 es para accesorios, 穿 para ropa y 騎 para montar bicicleta o motocicleta.",
+        "en": "拿 means to hold or carry with one's hands (拿不動 = unable to lift/carry it). 戴 is for accessories, 穿 is for clothes, and 騎 is for riding bikes or scooters."
+      }
+    },
+    {
+      "id": "ta_rc_022",
+      "set": "A-W2",
+      "level": "A2",
+      "sentence": "王太太很會做飯，不管臺灣菜還是日本菜，她____菜____會煮。",
+      "options": [
+        "什麼…都",
+        "一會兒…一會兒",
+        "雖然…但是",
+        "不但…而且"
+      ],
+      "answer": 0,
+      "targetWords": [
+        "菜",
+        "煮"
+      ],
+      "targetGrammar": [
+        "什麼+N+都+V"
+      ],
+      "explanation": {
+        "es": "La estructura 什麼 + sustantivo + 都 + V expresa totalidad ('sabe cocinar cualquier tipo de platillo'). 一會兒…一會兒 expresa alternancia temporal y 雖然…但是 indica concesión.",
+        "en": "The pattern 什麼 + noun + 都 + V expresses all-inclusiveness ('she can cook any dish'). 一會兒…一會兒 indicates alternating states and 雖然…但是 marks concession."
+      },
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_rc_023",
+      "set": "A-W2",
+      "level": "A2",
+      "sentence": "大家走快一點，捷運____開走了，再不跑就來不及了！",
+      "options": [
+        "早就",
+        "已經",
+        "快要",
+        "一直"
+      ],
+      "answer": 2,
+      "targetWords": [
+        "跑"
+      ],
+      "targetGrammar": [
+        "快要…了",
+        "V走",
+        "就…了"
+      ],
+      "explanation": {
+        "es": "快要…了 indica inminencia ('el MRT está a punto de salir'), coherente con apurarse a correr. 早就 y 已經 significan que ya partió, contradiciendo 再不跑就來不及了.",
+        "en": "快要…了 expresses imminence ('the MRT is about to leave'), matching the urge to hurry. 早就 and 已經 mean it has already left, contradicting 再不跑就來不及了."
+      },
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_rc_024",
+      "set": "A-W2",
+      "level": "A2",
+      "sentence": "我們約好六點在餐廳見面，可是他七點半____到，讓大家等了好久。",
+      "options": [
+        "才",
+        "就",
+        "又",
+        "再"
+      ],
+      "answer": 0,
+      "targetWords": [
+        "約",
+        "等"
+      ],
+      "targetGrammar": [
+        "才",
+        "V好",
+        "(不)讓+人…"
+      ],
+      "explanation": {
+        "es": "才 marca que la acción ocurrió más tarde de lo esperado (llegó recién a las 7:30 tras citarse a las 6:00). 就 expresaría el sentido opuesto (llegar temprano o rápido).",
+        "en": "才 indicates that an action happened later than expected (arriving only at 7:30 after agreeing on 6:00). 就 would express the opposite nuance (arriving early or quickly)."
+      },
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_rc_025",
+      "set": "A-W2",
+      "level": "A2",
+      "sentence": "這條新買的藍色褲子跟那條黑色的____長，穿起來都很合身。",
+      "options": [
+        "比較",
+        "一樣",
+        "全部",
+        "所有"
+      ],
+      "answer": 1,
+      "targetWords": [
+        "褲子",
+        "長",
+        "穿"
+      ],
+      "targetGrammar": [
+        "一樣+Vs"
+      ],
+      "explanation": {
+        "es": "La estructura comparativa de igualdad es A 跟 B 一樣 + adjetivo (tan largos como). 比較 no encaja directamente después de 跟 para indicar igualdad de longitud.",
+        "en": "The equative comparison pattern is A 跟 B 一樣 + stative verb ('just as long as'). 比較 does not follow 跟 to express equal length."
+      },
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_rc_026",
+      "set": "A-W2",
+      "level": "A2",
+      "sentence": "我昨天才剛看過一場電影，沒想到今天朋友____送了我兩張電影票。",
+      "options": [
+        "再",
+        "才",
+        "正",
+        "又"
+      ],
+      "answer": 3,
+      "targetWords": [
+        "電影",
+        "送"
+      ],
+      "targetGrammar": [
+        "V過",
+        "V了"
+      ],
+      "explanation": {
+        "es": "又 indica la repetición de un hecho ya ocurrido (el amigo volvió a regalarle entradas hoy). 再 se emplea para repeticiones futuras o aún no realizadas.",
+        "en": "又 marks the repetition of an event that has already occurred (the friend gave tickets again today). 再 is used for future or unrealized repetitions."
+      },
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_rc_027",
+      "set": "A-W2",
+      "level": "A2",
+      "sentence": "老師請大家先把手機____在書包裡，上課的時候不要拿出來用。",
+      "options": [
+        "用",
+        "講",
+        "放",
+        "穿"
+      ],
+      "answer": 2,
+      "targetWords": [
+        "放",
+        "拿",
+        "用"
+      ],
+      "targetGrammar": [
+        "S把+O+V在+PW"
+      ],
+      "explanation": {
+        "es": "放 significa poner o guardar un objeto en un lugar (把手機放在書包裡). 用 (usar) y 講 (hablar) no se combinan con 在書包裡 para indicar ubicación física del objeto.",
+        "en": "放 means to place or put an object in a location (把手機放在書包裡). 用 (use) and 講 (speak) do not combine with 在書包裡 to express placing an item inside."
+      },
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_rc_028",
+      "set": "A-W2",
+      "level": "A2",
+      "sentence": "剛到臺灣的外國朋友，可以____用筷子吃牛肉麵，其實沒有想像中那麼難。",
+      "options": [
+        "早就",
+        "試著",
+        "已經",
+        "不必"
+      ],
+      "answer": 1,
+      "targetWords": [
+        "用",
+        "筷子",
+        "麵",
+        "不必"
+      ],
+      "targetGrammar": [
+        "試著+V"
+      ],
+      "explanation": {
+        "es": "試著 + V significa 'intentar hacer algo' (intentar usar palillos), en sintonía con el aliento final de que no es tan difícil. 不必 ('no hace falta') contradice la invitación a intentarlo.",
+        "en": "試著 + V means 'to try doing something' (try using chopsticks), matching the encouraging remark that it is not as hard as imagined. 不必 ('no need to') contradicts encouraging them to try."
+      },
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_rc_029",
+      "set": "A-W2",
+      "level": "A2",
+      "sentence": "請等校長把重要事項講____以後，大家再離開教室。",
+      "options": [
+        "著",
+        "過",
+        "走",
+        "完"
+      ],
+      "answer": 3,
+      "targetWords": [
+        "等",
+        "校長",
+        "講",
+        "教室"
+      ],
+      "targetGrammar": [
+        "V完",
+        "…以後",
+        "再…"
+      ],
+      "explanation": {
+        "es": "El complemento resultativo 完 indica finalización de la acción (講完以後 = después de que termine de hablar). 著 indica estado continuo y 過 experiencia pasada, ninguno marca terminación previa a salir.",
+        "en": "The resultative complement 完 indicates completion (講完以後 = after finishing speaking). 著 marks an ongoing state and 過 marks past experience, neither indicating completion before leaving."
+      },
+      "skillSource": "reading"
+    }
+  ],
+  "readingParagraphCloze": [
+    {
+      "id": "ta_rp_001",
+      "set": "A-W1",
+      "level": "A2",
+      "genre": "dialogue",
+      "passage": "昨天晚上我覺得很不舒服，{1}，所以很早就睡覺了。今天早上起來，{2}。我去看病，醫生說我感冒了，給了我一些藥，{3}要多休息、多喝水，才會快點好。這幾天的天氣一會兒熱，一會兒冷，{4}。我要{5}，不要再感冒了。",
+      "bank": {
+        "A": "還告訴我",
+        "B": "頭有點兒痛",
+        "C": "很容易生病",
+        "D": "覺得很舒服",
+        "E": "更不舒服了",
+        "F": "多注意自己的身體"
+      },
+      "blanks": [
+        {
+          "num": 1,
+          "answer": "B",
+          "explanation": {
+            "es": "Explica el síntoma específico de anoche («me dolía un poco la cabeza») antes de acostarse temprano.",
+            "en": "Explains the specific symptom ('my head hurt a bit') that caused the speaker to go to bed early."
+          }
+        },
+        {
+          "num": 2,
+          "answer": "E",
+          "explanation": {
+            "es": "Al despertar empeoró («me sentí aún peor»), razón por la cual fue al médico.",
+            "en": "After waking up, felt even worse (更不舒服了), motivating the doctor visit."
+          }
+        },
+        {
+          "num": 3,
+          "answer": "A",
+          "explanation": {
+            "es": "Continúa las acciones del médico: dio medicina y además le dijo (還告訴我) que descansara y tomara agua.",
+            "en": "Continues what the doctor did: gave medicine and also told me (還告訴我) to rest and drink water."
+          }
+        },
+        {
+          "num": 4,
+          "answer": "C",
+          "explanation": {
+            "es": "Consecuencia natural del clima cambiante (一會兒熱，一會兒冷): es muy fácil enfermarse.",
+            "en": "Natural consequence of unstable weather: it is very easy to get sick."
+          }
+        },
+        {
+          "num": 5,
+          "answer": "F",
+          "explanation": {
+            "es": "Después de 要 («tengo que…») encaja la acción de cuidarse más para no volver a resfriarse.",
+            "en": "Follows 要 ('I need to...') with taking better care of one's health."
+          }
+        }
+      ],
+      "targetWords": [
+        "睡覺",
+        "頭",
+        "痛",
+        "感冒",
+        "藥",
+        "告訴",
+        "一會兒",
+        "生",
+        "注意",
+        "身體"
+      ],
+      "targetGrammar": [
+        "才",
+        "一會兒…一會兒…",
+        "不要再V了"
+      ]
+    },
+    {
+      "id": "ta_rp_002",
+      "set": "A-W1",
+      "level": "A2",
+      "passage": "我以前住在一個很大的城市，那裡每天都很多人開車，{1}。上個月，我搬到臺南一個靠公園的新社區。這裡的環境跟以前很不一樣，{2}，空氣也新鮮多了。我每天早上打開窗戶，{3}，心情就變得特別好。雖然從這裡搭公車上班比以前遠了一點，{4}。我真希望這個安靜又乾淨的環境能一直保持下去，{5}。",
+      "bank": {
+        "A": "路上總是塞滿了車，讓人覺得很吵",
+        "B": "但是我覺得住得比以前舒服多了",
+        "C": "不要再變得又髒又亂了",
+        "D": "就可以看到鄰居種的花和樹",
+        "E": "所以我計畫下個月再搬回大城市",
+        "F": "不但非常安靜，而且到處都很乾淨"
+      },
+      "blanks": [
+        {
+          "num": 1,
+          "answer": "A",
+          "explanation": {
+            "es": "Conecta directamente con 每天都很多人開車 describiendo el tráfico y el ruido de la gran ciudad; F describe lo contrario (el nuevo vecindario).",
+            "en": "Connects directly to 每天都很多人開車 by describing traffic and noise in the big city; F describes the opposite (the new neighborhood)."
+          }
+        },
+        {
+          "num": 2,
+          "answer": "F",
+          "explanation": {
+            "es": "Contrasta el nuevo entorno con el anterior (跟以前很不一樣) y enlaza de forma natural con 空氣也新鮮多了.",
+            "en": "Contrasts the new environment with the old one (跟以前很不一樣) and pairs naturally with 空氣也新鮮多了."
+          }
+        },
+        {
+          "num": 3,
+          "answer": "D",
+          "explanation": {
+            "es": "Continúa la acción 打開窗戶 con el resultado inmediato 就可以看到… (flores y árboles), lo que explica el buen humor.",
+            "en": "Follows 打開窗戶 with the immediate result 就可以看到… (flowers and trees), explaining the speaker's good mood."
+          }
+        },
+        {
+          "num": 4,
+          "answer": "B",
+          "explanation": {
+            "es": "Completa obligatoriamente la estructura concesiva 雖然…但是… (aunque el viaje en bus sea más largo, vivir aquí es mucho más cómodo).",
+            "en": "Completes the concessive structure 雖然…但是… (even though the bus commute is slightly longer, living here is much more comfortable)."
+          }
+        },
+        {
+          "num": 5,
+          "answer": "C",
+          "explanation": {
+            "es": "Cierra el deseo iniciado con 我真希望… usando 不要再…了 para pedir que no vuelva a ensuciarse ni desordenarse; E contradice todo el párrafo.",
+            "en": "Completes the wish started by 我真希望… using 不要再…了 to hope it never becomes dirty and messy again; E contradicts the entire passage."
+          }
+        }
+      ],
+      "targetWords": [
+        "城市",
+        "開車",
+        "公園",
+        "環境",
+        "窗戶",
+        "花",
+        "樹",
+        "變",
+        "安靜",
+        "乾淨",
+        "到處",
+        "髒",
+        "亂",
+        "種",
+        "希望",
+        "一直"
+      ],
+      "targetGrammar": [
+        "(不)讓+人…",
+        "A比B+Vs",
+        "就…了",
+        "不要再V了",
+        "又…又…"
+      ]
+    },
+    {
+      "id": "ta_rp_003",
+      "set": "A-W2",
+      "level": "A2",
+      "passage": "我的奶奶雖然已經七十五歲了，年紀不小了，{1}。她平常早上六點就起床，先去公園跟老朋友一邊散步，一邊聊天，{2}。奶奶從來不隨便買外面的食物，她認為自己煮的菜比較有營養。每次吃飯前，她都會把洗好的盤子和筷子整齊地放在餐桌上，{3}。很多人問奶奶為什麼看起來還是這麼有精神，她笑著說：{4}，每天多動一動、多思考，自然就會跟年輕人一樣健康。我很感謝奶奶一直這麼照顧我們全家人，{5}。",
+      "bank": {
+        "A": "然後再到傳統市場買新鮮的青菜和水果",
+        "B": "但是她的身體還是非常健康",
+        "C": "也希望她能一直平安、快樂",
+        "D": "她最近因為牙齒痛，什麼菜都不能吃",
+        "E": "再叫大家快點過來吃熱騰騰的飯菜",
+        "F": "其實保持健康的原因很簡單"
+      },
+      "blanks": [
+        {
+          "num": 1,
+          "answer": "B",
+          "explanation": {
+            "es": "Completa la correlación 雖然…但是… destacando que, pese a sus 75 años, sigue muy sana; D contradice su buena salud.",
+            "en": "Completes the correlative pair 雖然…但是… highlighting that despite being 75, she remains very healthy; D contradicts her good health."
+          }
+        },
+        {
+          "num": 2,
+          "answer": "A",
+          "explanation": {
+            "es": "Completa la secuencia 先…然後… describiendo lo que hace después de caminar en el parque.",
+            "en": "Completes the sequence 先…然後… describing what she does right after walking in the park."
+          }
+        },
+        {
+          "num": 3,
+          "answer": "E",
+          "explanation": {
+            "es": "Sigue lógicamente a poner platos y palillos en la mesa (把洗好的盤子和筷子放在餐桌上) usando 再 para el siguiente paso: llamar a todos a comer.",
+            "en": "Logically follows setting bowls and chopsticks on the table (把洗好的盤子和筷子放在餐桌上), using 再 for the next step of calling everyone to eat."
+          }
+        },
+        {
+          "num": 4,
+          "answer": "F",
+          "explanation": {
+            "es": "Responde directamente a la pregunta 為什麼看起來還是這麼有精神 introduciendo la causa (原因) antes de enumerar sus hábitos.",
+            "en": "Directly answers the question 為什麼看起來還是這麼有精神 by introducing the reason (原因) before listing her habits."
+          }
+        },
+        {
+          "num": 5,
+          "answer": "C",
+          "explanation": {
+            "es": "Se coordina con 我很感謝奶奶… mediante 也希望… expresando un deseo de bienestar para ella.",
+            "en": "Parallels 我很感謝奶奶… using 也希望… to express a wish for her ongoing peace and happiness."
+          }
+        }
+      ],
+      "targetWords": [
+        "年紀",
+        "平常",
+        "起床",
+        "公園",
+        "散步",
+        "聊天",
+        "食物",
+        "煮",
+        "菜",
+        "營養",
+        "洗",
+        "盤子",
+        "筷子",
+        "放",
+        "思考",
+        "年輕",
+        "感謝",
+        "一直",
+        "照顧",
+        "身體",
+        "水果",
+        "原因",
+        "希望"
+      ],
+      "targetGrammar": [
+        "先…然後",
+        "一邊…一邊…",
+        "比較",
+        "S把+O+V在+PW",
+        "一樣+Vs",
+        "再…"
+      ],
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_rp_004",
+      "set": "A-W2",
+      "level": "A2",
+      "passage": "昨天晚上我看電視節目看得太晚，今天早上差點睡過頭。我張開眼睛一看，{1}，離第一節課開始只剩下二十分鐘了！我馬上從床上跳起來，{2}，連頭髮都來不及梳整齊，抓起書包就往門外跑。到了公車站，我才發現{3}，只好又跑回家拿。雖然我一路跑得滿頭大汗，{4}。走進教室的時候，老師已經在講課了。我真的很不好意思，決定以後晚上一定要早點睡覺，{5}。",
+      "bank": {
+        "A": "還是比上課時間遲到了十分鐘",
+        "B": "把錢包忘在書桌上了",
+        "C": "因為老師今天請假沒來學校",
+        "D": "先很快地刷牙洗臉，再換好褲子和襯衫",
+        "E": "都已經七點四十分了",
+        "F": "才不會再像今天這樣匆匆忙忙的"
+      },
+      "blanks": [
+        {
+          "num": 1,
+          "answer": "E",
+          "explanation": {
+            "es": "Expresa la hora tardía usando 都已經…了, explicando directamente por qué solo quedan veinte minutos para la primera clase.",
+            "en": "States the late time using 都已經…了, directly explaining why only twenty minutes remain before the first class."
+          }
+        },
+        {
+          "num": 2,
+          "answer": "D",
+          "explanation": {
+            "es": "Describe la rutina apresurada tras saltar de la cama (先刷牙洗臉，再換好褲子和襯衫) justo antes de salir sin peinarse.",
+            "en": "Describes the rushed morning routine right after jumping out of bed (先刷牙洗臉，再換好褲子和襯衫) before rushing out without combing hair."
+          }
+        },
+        {
+          "num": 3,
+          "answer": "B",
+          "explanation": {
+            "es": "Se enlaza con 我才發現 y justifica la consecuencia inmediata 只好又跑回家拿 (tuvo que correr a casa por su billetera).",
+            "en": "Follows 我才發現 and explains the immediate consequence 只好又跑回家拿 (having to run back home to get the wallet)."
+          }
+        },
+        {
+          "num": 4,
+          "answer": "A",
+          "explanation": {
+            "es": "Completa la oración concesiva 雖然…還是… confirmando que llegó diez minutos tarde, en coherencia con 老師已經在講課了; C contradice que el profesor estuviera dando clase.",
+            "en": "Completes the concessive sentence 雖然…還是… confirming he arrived ten minutes late, consistent with 老師已經在講課了; C contradicts the teacher already lecturing."
+          }
+        },
+        {
+          "num": 5,
+          "answer": "F",
+          "explanation": {
+            "es": "Cierra el propósito de acostarse temprano usando 才不會再… para evitar volver a andar con tantas prisas.",
+            "en": "Completes the resolution to go to bed early using 才不會再… so as not to be in such a rush again."
+          }
+        }
+      ],
+      "targetWords": [
+        "節目",
+        "剩",
+        "床",
+        "頭髮",
+        "站",
+        "拿",
+        "頭",
+        "教室",
+        "已經",
+        "講",
+        "睡覺",
+        "遲到",
+        "錢包",
+        "忘",
+        "書桌",
+        "刷牙",
+        "洗",
+        "褲子",
+        "襯衫",
+        "這樣"
+      ],
+      "targetGrammar": [
+        "都…了",
+        "才",
+        "S把+O+V在+PW",
+        "正在+V",
+        "先…然後",
+        "再…",
+        "V好"
+      ],
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_rp_005",
+      "set": "A-W1",
+      "level": "A2",
+      "passage": "我們家養了一隻白色的狗，叫小白，牠已經十二歲了。小白年輕的時候非常活潑，{1}。可是這兩年牠慢慢變老了，走路沒有以前那麼快，{2}。上個禮拜，我們發現小白一直趴在床上不動，連最喜歡吃的食物也一口都沒吃。爸爸很擔心，{3}。醫生幫小白檢查以後，說牠的牙齒有點問題，所以吃東西會痛，開了一些藥給我們，{4}。現在小白吃藥以後好多了，我們全家人會更用心照顧牠，{5}。",
+      "bank": {
+        "A": "常常在公園裡跑來跑去，怎麼玩都不會累",
+        "B": "還告訴我們這幾天要給牠吃比較軟的食物",
+        "C": "馬上開車帶牠去動物醫院看醫生",
+        "D": "所以我們決定把牠送給別的朋友養",
+        "E": "希望牠能健健康康地陪我們很久",
+        "F": "有時候站起來還會覺得沒力氣"
+      },
+      "blanks": [
+        {
+          "num": 1,
+          "answer": "A",
+          "explanation": {
+            "es": "Amplía 年輕的時候非常活潑 mostrando cuánta energía tenía el perro de joven en el parque.",
+            "en": "Expands on 年輕的時候非常活潑 by illustrating how energetic the dog used to be in the park."
+          }
+        },
+        {
+          "num": 2,
+          "answer": "F",
+          "explanation": {
+            "es": "Continúa los signos de envejecimiento iniciados con 變老了 y 走路沒有以前那麼快 añadiendo dificultad al ponerse de pie (站起來).",
+            "en": "Continues the signs of aging introduced by 變老了 and 走路沒有以前那麼快 by adding weakness when standing up (站起來)."
+          }
+        },
+        {
+          "num": 3,
+          "answer": "C",
+          "explanation": {
+            "es": "Conecta la preocupación del padre (爸爸很擔心) con la acción de llevarlo al veterinario, dando paso a la revisión médica (醫生幫小白檢查以後).",
+            "en": "Links the father's worry (爸爸很擔心) to driving the dog to the animal hospital, setting up the vet's exam (醫生幫小白檢查以後)."
+          }
+        },
+        {
+          "num": 4,
+          "answer": "B",
+          "explanation": {
+            "es": "Se coordina con 開了一些藥給我們 mediante 還告訴我們… dando una recomendación alimenticia acorde al dolor de muelas (牙齒有點問題).",
+            "en": "Pairs with 開了一些藥給我們 using 還告訴我們… to provide dietary advice suited to the dog's tooth problem (牙齒有點問題)."
+          }
+        },
+        {
+          "num": 5,
+          "answer": "E",
+          "explanation": {
+            "es": "Expresa el deseo afectuoso de la familia tras comprometerse a cuidarlo mejor; D contradice el cariño y cuidado expresados en el texto.",
+            "en": "Expresses the family's fond wish after promising to care for the dog more attentively; D contradicts the care and affection in the passage."
+          }
+        }
+      ],
+      "targetWords": [
+        "隻",
+        "狗",
+        "已經",
+        "年輕",
+        "變",
+        "老",
+        "一直",
+        "床",
+        "食物",
+        "牙齒",
+        "痛",
+        "藥",
+        "照顧",
+        "公園",
+        "跑步",
+        "告訴",
+        "開車",
+        "帶",
+        "醫院",
+        "希望",
+        "站"
+      ],
+      "targetGrammar": [
+        "一+M+(N)+都/也+沒/不+V",
+        "…以後",
+        "比較"
+      ]
+    }
+  ],
+  "readingComprehension": [
+    {
+      "id": "ta_comp_001",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "dialogue",
+      "title": "給林伯伯的一封信",
+      "passage": "林伯伯您好：\n感謝您上個星期送我的水果，我們家人都很喜歡。我已經快要畢業了，希望以後有機會能常常去公園跟您聊天、散步。另外，我明天會去郵局把上次借的雜誌寄還給您。祝身體健康！\n小華上",
+      "questions": [
+        {
+          "id": "ta_comp_001_q1",
+          "question": "小華寫這封信主要是為了什麼？",
+          "options": [
+            "請林伯伯買新的水果給他。",
+            "感謝林伯伯送水果，並告訴他要還雜誌。",
+            "約林伯伯明天去郵局見面。",
+            "告訴林伯伯他下個月要結婚了。"
+          ],
+          "answer": 1,
+          "explanation": {
+            "es": "La carta agradece la fruta regalada (感謝您…送我的水果) y avisa que mañana devolverá la revista por correo (把上次借的雜誌寄還給您).",
+            "en": "The letter thanks Uncle Lin for the fruit and lets him know Xiaohua will mail back the borrowed magazine tomorrow."
+          }
+        },
+        {
+          "id": "ta_comp_001_q2",
+          "question": "關於小華，下面哪一個是對的？",
+          "options": [
+            "他已經畢業兩年了。",
+            "他不願意去公園散步。",
+            "他的家人不喜歡吃水果。",
+            "他明天要去郵局寄東西。"
+          ],
+          "answer": 3,
+          "explanation": {
+            "es": "El texto indica «我明天會去郵局把上次借的雜誌寄還給您». Aún no se gradúa (快要畢業了) y a su familia sí le gustó la fruta.",
+            "en": "The passage says he is going to the post office tomorrow to mail back the magazine. He is about to graduate, not graduated two years ago."
+          }
+        }
+      ],
+      "targetWords": [
+        "伯伯",
+        "感謝",
+        "送",
+        "水果",
+        "畢業",
+        "希望",
+        "以後",
+        "公園",
+        "聊天",
+        "散步",
+        "另外",
+        "郵局",
+        "借",
+        "雜誌",
+        "寄",
+        "還",
+        "身體"
+      ],
+      "targetGrammar": [
+        "快要…了",
+        "S把+O+V"
+      ]
+    },
+    {
+      "id": "ta_comp_002",
+      "set": "A-W1",
+      "level": "A2",
+      "genre": "radio_show",
+      "title": "生活中的小故事",
+      "passage": "每天我要到許多地方去，也會遇到很多人。有些人喜歡叫我「左轉」、「右轉」、「停」；有些人會把髒東西留在我的車上。不過也有一些不錯的人，可以從他們身上學到很多東西，所以我也交了好幾個朋友。真是什麼樣的人都有啊！",
+      "questions": [
+        {
+          "id": "ta_comp_002_q1",
+          "question": "寫這段話的人可能是做什麼工作的？",
+          "options": [
+            "在學校教書的老師",
+            "在店裡賣汽車的老闆",
+            "開計程車的司機",
+            "幫忙打掃房子的工人"
+          ],
+          "answer": 2,
+          "explanation": {
+            "es": "Pregunta clásica de inferencia situacional (Imagen 1): va a muchos lugares al día, la gente le dice «gire a la izquierda/derecha, pare» y deja basura en su auto → es taxista (開計程車).",
+            "en": "Classic situational inference question: goes to many places daily, passengers tell them 'turn left/right, stop' and leave trash in their car → taxi driver."
+          }
+        },
+        {
+          "id": "ta_comp_002_q2",
+          "question": "這位作者對他遇到的人有什麼看法？",
+          "options": [
+            "他覺得所有的人都很沒禮貌。",
+            "他認為他只會遇到壞人。",
+            "他希望以後不必再開車了。",
+            "雖然有人弄髒他的車，但他也很高興認識不錯的朋友。"
+          ],
+          "answer": 3,
+          "explanation": {
+            "es": "Aunque algunos dejan cosas sucias en su auto, valora aprender de las personas agradables con quienes incluso hizo amigos (交了好幾個朋友).",
+            "en": "Although some passengers leave mess in the car, he appreciates learning from nice people and making several friends."
+          }
+        }
+      ],
+      "targetWords": [
+        "停",
+        "髒",
+        "留",
+        "開車",
+        "認識",
+        "高興",
+        "打掃"
+      ],
+      "targetGrammar": [
+        "S把+O+V在+PW",
+        "什麼+N+都+V"
+      ]
+    },
+    {
+      "id": "ta_comp_003",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "announcement",
+      "title": "社區環境整理公告",
+      "passage": "各位住戶您好：為了改善本社區的生活環境，管理委員會計畫在下個禮拜天（十二月二十日）早上九點到中午十二點，進行全社區的大打掃。當天早上八點半，請願意參加的住戶在一樓大廳集合，我們會準備好掃把、垃圾袋和飲料。另外，因為清潔人員需要清洗地下停車場的地面，請各位在禮拜六晚上十點以前，把停在地下室的汽車和機車開走或騎走，避免弄髒或影響打掃。感謝大家的配合，相信只要大家一起努力，我們的社區一定會變得更乾淨、更舒適！",
+      "questions": [
+        {
+          "id": "ta_comp_003_q1",
+          "question": "住戶如果想參加社區大打掃，應該幾點在一樓大廳集合？",
+          "options": [
+            "禮拜六晚上十點",
+            "禮拜天早上八點半",
+            "禮拜天早上九點",
+            "禮拜天中午十二點"
+          ],
+          "answer": 1,
+          "explanation": {
+            "es": "El aviso distingue entre la hora de inicio de la limpieza (九點) y la hora de reunión en el vestíbulo (當天早上八點半…在一樓大廳集合). La opción C es la trampa típica de hora de inicio.",
+            "en": "The notice distinguishes between the cleaning start time (九點) and the gathering time in the lobby (當天早上八點半…在一樓大廳集合). Option C is the classic start-time distractor."
+          }
+        },
+        {
+          "id": "ta_comp_003_q2",
+          "question": "為什麼住戶禮拜六晚上十點以前要把車移走？",
+          "options": [
+            "因為停車場晚上十點以後就關門了",
+            "因為禮拜天一樓大廳要舉辦比賽",
+            "因為管理委員會要重新畫停車格",
+            "因為清潔人員要清洗地下停車場地面"
+          ],
+          "answer": 3,
+          "explanation": {
+            "es": "El texto señala explícitamente la razón: 因為清潔人員需要清洗地下停車場的地面. La opción A inventa un cierre del estacionamiento que no aparece en el aviso.",
+            "en": "The text explicitly states the reason: 因為清潔人員需要清洗地下停車場的地面. Option A invents a parking lot closure that is not mentioned in the notice."
+          }
+        },
+        {
+          "id": "ta_comp_003_q3",
+          "question": "這張公告最有可能貼在什麼地方？",
+          "options": [
+            "住宅大樓的電梯裡或一樓公布欄",
+            "學校教室的黑板旁邊",
+            "郵局寄信的櫃檯前面",
+            "醫院看病的掛號處"
+          ],
+          "answer": 0,
+          "explanation": {
+            "es": "Pregunta de inferencia situacional: aunque el texto no menciona 電梯 ni 公布欄, las pistas 各位住戶, 管理委員會, 一樓大廳 y 地下停車場 permiten deducir que corresponde a un edificio residencial. Las demás opciones aluden a lugares públicos ajenos al contexto.",
+            "en": "Situational inference question: although the text never mentions 電梯 or 公布欄, clues like 各位住戶, 管理委員會, 一樓大廳, and 地下停車場 let readers infer it belongs in a residential apartment building. The other options point to unrelated public venues."
+          }
+        }
+      ],
+      "targetWords": [
+        "改善",
+        "環境",
+        "打掃",
+        "另外",
+        "洗",
+        "停",
+        "弄",
+        "髒",
+        "感謝",
+        "變",
+        "乾淨"
+      ],
+      "targetGrammar": [
+        "V好",
+        "把+O+V走"
+      ],
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_comp_004",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "note",
+      "title": "給美玲的電子郵件",
+      "passage": "美玲：好久不見！自從去年大學畢業以後，我們已經快一年沒見面了，你最近好嗎？我上個月剛找到一份在銀行上班的工作，雖然平常很忙，常常要寫報告，但是同事們都很熱情，讓我很快就適應了新環境。另外，我明天中午會經過你公司附近的郵局，想順便把以前跟你借的那兩本雜誌還給你。如果你明天中午有空，不知道你願不願意跟我一起在附近吃碗牛肉麵、聊聊天？這餐就讓我請客，感謝你以前在學校一直那麼照顧我！收到信以後再告訴我喔。祝 工作順利！志明",
+      "questions": [
+        {
+          "id": "ta_comp_004_q1",
+          "question": "志明和美玲最可能是什麼關係？",
+          "options": [
+            "現在在同一家銀行工作的同事",
+            "住在同一個社區的鄰居",
+            "以前一起讀大學的同學",
+            "一起參加棒球比賽的隊友"
+          ],
+          "answer": 2,
+          "explanation": {
+            "es": "Pregunta de inferencia situacional: el correo dice 自從去年大學畢業以後…感謝你以前在學校一直那麼照顧我, y menciona 你公司附近 (trabajan en empresas distintas), lo que permite inferir que fueron compañeros de universidad. La opción A falla porque no trabajan juntos.",
+            "en": "Situational inference question: the email mentions 自從去年大學畢業以後…感謝你以前在學校一直那麼照顧我 and refers to 你公司附近 (showing they work at different companies), allowing readers to infer they were college classmates. Option A fails because they do not work together."
+          }
+        },
+        {
+          "id": "ta_comp_004_q2",
+          "question": "志明明天去美玲公司附近，除了想跟她吃飯，還想做什麼？",
+          "options": [
+            "把之前借的雜誌還給她",
+            "陪她去銀行辦一張新卡",
+            "幫她去郵局寄兩封信",
+            "請她幫忙修改工作報告"
+          ],
+          "answer": 0,
+          "explanation": {
+            "es": "Zhiming escribe explícitamente: 想順便把以前跟你借的那兩本雜誌還給你. La opción C mezcla 郵局 y 兩本 para crear un distractor falso sobre dos cartas.",
+            "en": "Zhiming explicitly writes: 想順便把以前跟你借的那兩本雜誌還給你. Option C combines 郵局 and 兩 to create a false distractor about mailing two letters."
+          }
+        },
+        {
+          "id": "ta_comp_004_q3",
+          "question": "關於志明的新工作，下面哪一個說法是對的？",
+          "options": [
+            "他已經在這家銀行工作一年多了",
+            "他覺得工作很輕鬆，平常不必寫報告",
+            "他跟同事處得不好，所以想換工作",
+            "同事的熱情讓他很快就適應了新環境"
+          ],
+          "answer": 3,
+          "explanation": {
+            "es": "El texto indica: 同事們都很熱情，讓我很快就適應了新環境. La opción A confunde el tiempo sin verse (快一年) con el tiempo en el empleo (上個月剛找到).",
+            "en": "The passage states: 同事們都很熱情，讓我很快就適應了新環境. Option A confuses how long they have not met (快一年) with how long he has had the job (上個月剛找到)."
+          }
+        }
+      ],
+      "targetWords": [
+        "畢業",
+        "已經",
+        "銀行",
+        "平常",
+        "報告",
+        "環境",
+        "另外",
+        "郵局",
+        "借",
+        "雜誌",
+        "還",
+        "麵",
+        "聊天",
+        "感謝",
+        "一直",
+        "照顧",
+        "收",
+        "信",
+        "告訴"
+      ],
+      "targetGrammar": [
+        "…以後",
+        "(已經)+時間+沒…了",
+        "(不)讓+人…",
+        "就…了",
+        "再…"
+      ],
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_comp_005",
+      "set": "A-W1",
+      "level": "A1",
+      "genre": "advertisement",
+      "title": "陽光運動中心春季招生",
+      "passage": "你想培養運動的好習慣嗎？陽光運動中心今年春天新開了三項受歡迎的課程：籃球課、網球課和棒球課！無論你是完全沒打過球的新手，還是想參加比賽的同學，我們都有專業的老師細心指導，保證符合你的需求。課程時間安排在每個禮拜六和禮拜天的下午兩點到四點，地點就在捷運站旁邊，交通非常方便。現在報名就送一件漂亮的短袖運動衣，名額只剩下最後十個，心動的話就快點打電話來報名吧！",
+      "questions": [
+        {
+          "id": "ta_comp_005_q1",
+          "question": "根據這則廣告，現在報名運動課程可以得到什麼？",
+          "options": [
+            "一雙新的運動鞋",
+            "一件短袖運動衣",
+            "兩張免費的捷運票",
+            "一顆全新的籃球"
+          ],
+          "answer": 1,
+          "explanation": {
+            "es": "El anuncio indica literalmente: 現在報名就送一件漂亮的短袖運動衣. Las opciones C y D reutilizan palabras del anuncio (捷運, 籃球) que no corresponden al obsequio.",
+            "en": "The advertisement literally states: 現在報名就送一件漂亮的短袖運動衣. Options C and D reuse words from the ad (捷運, 籃球) that are not the giveaway item."
+          }
+        },
+        {
+          "id": "ta_comp_005_q2",
+          "question": "關於陽光運動中心的春季課程，下面哪一個是對的？",
+          "options": [
+            "只有打過比賽的人才能報名參加",
+            "上課時間是在平日的晚上",
+            "共有三項球類課程，而且地點靠近捷運站",
+            "因為報名的人還很少，所以剩下很多名額"
+          ],
+          "answer": 2,
+          "explanation": {
+            "es": "El texto menciona tres deportes (籃球課、網球課和棒球課) y que está al lado de la estación de MRT (地點就在捷運站旁邊). La opción A excluye falsamente a los principiantes (完全沒打過球的新手) y la B cambia el horario de fin de semana por días hábiles.",
+            "en": "The passage lists three ball sports (籃球課、網球課和棒球課) and states the location is right next to the MRT station (地點就在捷運站旁邊). Option A falsely excludes beginners (完全沒打過球的新手) and option B changes the weekend schedule to weekday evenings."
+          }
+        }
+      ],
+      "targetWords": [
+        "培養",
+        "項",
+        "歡迎",
+        "籃球",
+        "網球",
+        "棒球",
+        "比賽",
+        "符合",
+        "旁邊",
+        "送",
+        "短袖",
+        "剩"
+      ],
+      "targetGrammar": [
+        "V過"
+      ]
+    },
+    {
+      "id": "ta_comp_006",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "announcement",
+      "title": "社區二手物品交換活動公告",
+      "passage": "親愛的社區朋友您好：您家裡是不是有很多已經用不到，但還很新的東西呢？本社區計畫在這個禮拜六上午九點到下午三點，於活動中心舉辦「二手物品交換日」。歡迎大家把乾淨、沒有壞掉的衣服、褲子、帽子、雜誌或畫帶來交換，不必花一塊錢，就能把喜歡的好東西帶回家！請注意，因為衛生原因，我們不收食物和已經壞掉的物品，請大家先在家裡把要交換的衣服洗乾淨、用袋子裝好再帶來。活動結束以後，如果還有剩下的物品，在得到大家的同意後，我們會全部送給需要幫助的弱勢家庭。感謝您的熱情參與！",
+      "questions": [
+        {
+          "id": "ta_comp_006_q1",
+          "question": "參加這個活動時，哪一種東西不能帶去交換？",
+          "options": [
+            "已經洗乾淨的長褲和帽子",
+            "以前看過、保存良好的雜誌",
+            "吃不完的食物和已經壞掉的物品",
+            "家裡多出來、沒有壞掉的畫"
+          ],
+          "answer": 2,
+          "explanation": {
+            "es": "El aviso indica explícitamente: 因為衛生原因，我們不收食物和已經壞掉的物品. Las demás opciones corresponden a artículos expresamente permitidos.",
+            "en": "The notice explicitly states: 因為衛生原因，我們不收食物和已經壞掉的物品. All other options are explicitly welcomed items."
+          }
+        },
+        {
+          "id": "ta_comp_006_q2",
+          "question": "活動結束以後，剩下的物品會怎麼處理？",
+          "options": [
+            "得到同意後，全部送給需要幫助的家庭",
+            "由活動中心全部拿去網路上賣掉",
+            "留在活動中心，等下個禮拜再賣",
+            "通知原來的住戶在禮拜天前全部領回"
+          ],
+          "answer": 0,
+          "explanation": {
+            "es": "El texto señala claramente: 在得到大家的同意後，我們會全部送給需要幫助的弱勢家庭. Las opciones B y C inventan la venta de artículos, contradiciendo el carácter gratuito del evento.",
+            "en": "The passage clearly states: 在得到大家的同意後，我們會全部送給需要幫助的弱勢家庭. Options B and C invent selling the items, contradicting the free nature of the event."
+          }
+        },
+        {
+          "id": "ta_comp_006_q3",
+          "question": "舉辦這場活動的主要目的最可能是什麼？",
+          "options": [
+            "讓社區裡賣衣服的商店多賺一些錢",
+            "教大家怎麼把髒衣服洗乾淨、燙整齊",
+            "請住戶幫忙打掃活動中心的環境",
+            "減少物品浪費，同時分享資源幫助別人"
+          ],
+          "answer": 3,
+          "explanation": {
+            "es": "Pregunta de inferencia situacional: el texto no usa la palabra 浪費, pero las pistas 用不到但還很新, 不必花一塊錢交換 y 全部送給需要幫助的弱勢家庭 permiten deducir que busca reutilizar objetos sin desperdiciarlos y ayudar a otros.",
+            "en": "Situational inference question: the notice never uses the word 浪費, yet clues like 用不到但還很新, free exchange (不必花一塊錢), and donating leftovers to families in need (送給需要幫助的弱勢家庭) let readers infer the goal is reducing waste while sharing resources."
+          }
+        }
+      ],
+      "targetWords": [
+        "已經",
+        "用",
+        "歡迎",
+        "乾淨",
+        "壞",
+        "衣服",
+        "褲子",
+        "帽子",
+        "雜誌",
+        "畫",
+        "帶",
+        "不必",
+        "注意",
+        "原因",
+        "收",
+        "食物",
+        "洗",
+        "裝",
+        "剩",
+        "全部",
+        "送",
+        "感謝"
+      ],
+      "targetGrammar": [
+        "V到",
+        "一+M+(N)+都/也+沒/不+V",
+        "V好",
+        "…以後"
+      ],
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_comp_007",
+      "set": "A-W2",
+      "level": "A2",
+      "genre": "note",
+      "title": "給表姐的一封信",
+      "passage": "親愛的表姐：好久沒寫信給你了！前幾天我經過郵局，發現那裡在賣一套很可愛的臺灣水果郵票，立刻買下來貼在這封信上寄給你，希望你收到會喜歡。我這個學期加入了學校的唱歌社團，認識了很多有趣的朋友。我們每個禮拜三晚上都在音樂教室練習，雖然有時候唱得喉嚨有點痛，但是大家一邊唱歌、一邊聊天，真的非常開心。對了，因為這陣子天氣太熱了，我上禮拜把留了好幾年的長頭髮剪短了，同事和同學都說我看起來更年輕！另外，我們社團計畫下個月在學校大廳辦一場小型音樂會，我已經幫你留了兩張前排的座位，不知道你願不願意帶姐夫一起來聽？等你回信喔！表妹 小芳上",
+      "questions": [
+        {
+          "id": "ta_comp_007_q1",
+          "question": "小芳上個禮拜為什麼去剪短頭髮？",
+          "options": [
+            "因為唱歌社團規定所有社員都要留短髮",
+            "因為最近的天氣太熱了",
+            "因為表姐認為她短頭髮比較好看",
+            "因為她的長頭髮不小心弄髒了"
+          ],
+          "answer": 1,
+          "explanation": {
+            "es": "Xiaofang explica el motivo literal: 因為這陣子天氣太熱了，我上禮拜把留了好幾年的長頭髮剪短了. La opción A inventa una regla del club de canto.",
+            "en": "Xiaofang states the literal reason: 因為這陣子天氣太熱了，我上禮拜把留了好幾年的長頭髮剪短了. Option A invents a singing club rule."
+          }
+        },
+        {
+          "id": "ta_comp_007_q2",
+          "question": "為了下個月的音樂會，小芳先幫表姐做了什麼準備？",
+          "options": [
+            "買了一套臺灣水果郵票送給姐夫",
+            "在郵局寄了兩件表演用的裙子",
+            "請校長親自打電話邀請表姐",
+            "預先留了兩張前排的座位"
+          ],
+          "answer": 3,
+          "explanation": {
+            "es": "La carta dice directamente: 我已經幫你留了兩張前排的座位. La opción A mezcla las estampillas de la carta (水果郵票) con el concierto del mes próximo.",
+            "en": "The letter directly says: 我已經幫你留了兩張前排的座位. Option A conflates the letter's fruit stamps (水果郵票) with next month's concert."
+          }
+        },
+        {
+          "id": "ta_comp_007_q3",
+          "question": "從這封信的內容，可以推論出小芳現在的狀態是什麼？",
+          "options": [
+            "她很享受社團生活，也很珍惜跟表姐的感情",
+            "她因為練習唱歌太累，已經決定退出社團",
+            "她已經從學校畢業，現在在郵局上班",
+            "她很後悔把留了好幾年的長頭髮剪掉"
+          ],
+          "answer": 0,
+          "explanation": {
+            "es": "Pregunta de inferencia situacional: elegir estampillas especiales para su prima, reservarle asientos de primera fila y contar que es 非常開心 en el club permiten inferir que disfruta su club y valora su relación familiar. La opción B exagera el leve dolor de garganta.",
+            "en": "Situational inference question: buying special stamps for her cousin, saving front-row seats, and saying she is 非常開心 in the club let readers infer she enjoys club life and treasures her bond with her cousin. Option B exaggerates the mild sore throat."
+          }
+        }
+      ],
+      "targetWords": [
+        "封",
+        "信",
+        "郵局",
+        "水果",
+        "郵票",
+        "寄",
+        "希望",
+        "收",
+        "唱歌",
+        "認識",
+        "教室",
+        "痛",
+        "聊天",
+        "留",
+        "長",
+        "頭髮",
+        "短",
+        "年輕",
+        "另外",
+        "已經",
+        "帶",
+        "等"
+      ],
+      "targetGrammar": [
+        "V到",
+        "一邊…一邊…",
+        "S把+O+V"
+      ],
+      "skillSource": "reading"
+    },
+    {
+      "id": "ta_comp_008",
+      "set": "A-W1",
+      "level": "A2",
+      "genre": "speech",
+      "title": "張伯伯的快樂退休生活分享",
+      "passage": "各位老朋友大家好，我是住在三巷的張伯伯！今天很高興受邀來社區大學講講我退休以後的生活。很多人認為年紀大了、離開工作以後，每天待在家裡會很無聊，可是我發現只要願意試著培養新興趣，生活其實可以非常精彩。我平常早上會先去公園跟鄰居散步、聊天，下午就在家裡整理我收集了四十年的各國郵票，這些郵票就像一本書，記錄了好多歷史故事。另外，我也很喜歡自己去市場買新鮮的菜回家煮。有時候煮得比較多，吃不完也不會浪費，我會把剩下的菜裝在乾淨的盤子裡放進冰箱，隔天再熱來吃。我相信，只要保持好心情、多認識新朋友，不管幾歲都能過得像年輕人一樣快樂！",
+      "questions": [
+        {
+          "id": "ta_comp_008_q1",
+          "question": "張伯伯平常下午喜歡在家裡做什麼？",
+          "options": [
+            "邀請鄰居來家裡一起看電影、唱歌",
+            "整理自己收集了四十年的各國郵票",
+            "把家裡所有的報紙和雜誌全部拿去寄",
+            "在客廳打掃房間、燙衣服"
+          ],
+          "answer": 1,
+          "explanation": {
+            "es": "El texto señala literalmente: 下午就在家裡整理我收集了四十年的各國郵票. La opción A introduce 電影 y 唱歌, actividades no mencionadas en la charla.",
+            "en": "The speech literally states: 下午就在家裡整理我收集了四十年的各國郵票. Option A introduces 電影 and 唱歌, which are never mentioned."
+          }
+        },
+        {
+          "id": "ta_comp_008_q2",
+          "question": "根據這篇分享，張伯伯最可能是個什麼樣的人？",
+          "options": [
+            "覺得退休以後待在家裡非常無聊的人",
+            "不喜歡自己煮菜，平常都買便當的人",
+            "懂得安排生活、愛惜食物又態度樂觀的人",
+            "只願意跟年輕人交朋友，不理鄰居的人"
+          ],
+          "answer": 2,
+          "explanation": {
+            "es": "Pregunta de inferencia situacional: el tío Zhang mantiene hobbies (郵票), camina y conversa con vecinos, guarda las sobras sin desperdiciar (不會浪費) y promueve el buen ánimo (保持好心情), mostrando que organiza bien su vida, cuida la comida y es optimista. La opción A refleja la creencia común que él mismo refuta.",
+            "en": "Situational inference question: Uncle Zhang maintains hobbies (郵票), socializes with neighbors, saves leftovers without waste (不會浪費), and promotes a positive mood (保持好心情), showing he manages his life well, values food, and stays optimistic. Option A reflects the common stereotype he explicitly refutes."
+          }
+        }
+      ],
+      "targetWords": [
+        "伯伯",
+        "老",
+        "高興",
+        "講",
+        "以後",
+        "年紀",
+        "培養",
+        "平常",
+        "公園",
+        "散步",
+        "聊天",
+        "郵票",
+        "另外",
+        "菜",
+        "煮",
+        "剩",
+        "裝",
+        "乾淨",
+        "盤子",
+        "放",
+        "認識",
+        "年輕"
+      ],
+      "targetGrammar": [
+        "試著+V",
+        "先…",
+        "比較",
+        "S把+O+V在+PW",
+        "再…",
+        "一樣+Vs"
+      ]
+    }
+  ]
+}

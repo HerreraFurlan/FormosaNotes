@@ -4,83 +4,135 @@
     "bookLabel": "Libro {num}"
   },
   "errors": {
-    "generateSection": "No se pudo generar esta sección."
+    "generateSection": "No se pudo cargar esta sección.",
+    "loadLocalBank": "No se pudo cargar el contenido del examen."
   },
   "toasts": {
     "selectLessonWithVocab": "Selecciona al menos una lección con vocabulario disponible.",
-    "examReady": "¡Examen listo! Mucho éxito.",
-    "waitLoadingSection": "Espera un momento mientras termina de cargar la sección restante del examen.",
-    "gradedSuccess": "¡Examen evaluado exitosamente!",
-    "gradingError": "Ocurrió un error al evaluar el examen: {error}",
+    "noBankItems": "No hay preguntas disponibles para la configuración seleccionada.",
+    "examReady": "Examen listo.",
+    "waitLoadingSection": "Espera un momento mientras carga la sección.",
+    "gradedSuccess": "Examen calificado.",
+    "gradingError": "Error al calificar el examen: {error}",
     "minOneLesson": "Debe haber al menos 1 lección seleccionada.",
-    "minOneArea": "Selecciona al menos un área a evaluar."
+    "minOneArea": "Selecciona al menos un área."
   },
   "confirm": {
-    "incompletePhases": "Tienes preguntas sin responder en: {phases}. ¿Deseas calificar y finalizar el examen de todos modos?",
-    "leaveExam": "¿Estás seguro de que deseas salir del examen actual? Se perderán las respuestas no guardadas."
+    "incompletePhases": "Preguntas sin responder en: {phases}. ¿Finalizar de todos modos?",
+    "leaveExam": "¿Salir del examen actual? Se perderán las respuestas."
   },
   "loading": {
-    "evaluatingTitle": "Evaluando Examen",
-    "preparingTitle": "Preparando Examen",
-    "evaluatingDefault": "El profesor IA está evaluando tus respuestas...",
-    "preparingDefault": "Generando reactivos...",
-    "evaluatingWriting": "El profesor IA está evaluando tu redacción y calculando tu puntuación..."
+    "evaluatingTitle": "Evaluando examen...",
+    "evaluatingExam": "Evaluando examen...",
+    "preparingTitle": "Cargando examen...",
+    "evaluatingDefault": "Evaluando examen...",
+    "preparingDefault": "Cargando preguntas...",
+    "loadingLocalBank": "Cargando preguntas...",
+    "evaluatingWriting": "Evaluando examen..."
   },
   "eval": {
     "noAnswer": "(Sin respuesta)",
     "trueLabel": "Verdadero",
     "falseLabel": "Falso",
-    "defaultSummary": "¡Excelente práctica enfocada en las lecciones seleccionadas!",
+    "defaultSummary": "Examen completado.",
     "answerRecorded": "Respuesta registrada.",
-    "noAnswerProvided": "No se ingresó respuesta.",
+    "noAnswerProvided": "Sin respuesta.",
     "examCompleted": "Examen completado."
   },
   "difficulty": {
-    "basico": "Fácil",
-    "estandar": "Media",
-    "avanzado": "Difícil"
+    "basico": "Básico",
+    "estandar": "Estándar",
+    "avanzado": "Avanzado"
   },
   "length": {
     "corto": "Corto",
     "medio": "Medio",
     "largo": "Largo"
   },
+  "presets": {
+    "label": "2. Modalidad",
+    "quickTitle": "Práctica rápida",
+    "quickDesc": "Pinyin, reordenar, errores y 1 escucha.",
+    "midtermTitle": "Parcial",
+    "midtermDesc": "Escucha, vocabulario, gramática, lectura y escritura.",
+    "fullTitle": "Examen completo",
+    "fullDesc": "Todas las áreas, incluye dictado y diálogos."
+  },
   "areas": {
     "escucha": {
-      "title": "Comprensión Auditiva",
-      "desc": "Fase 1 · Mini-diálogos y enunciados"
+      "title": "Escucha",
+      "desc": "Comprensión y dictado (聽寫)"
     },
-    "vocabulario": {
-      "title": "Escribir Pinyin",
-      "desc": "Fase 2 · Escribir Pinyin desde tarjetas"
+    "lexico": {
+      "title": "Vocabulario y tonos",
+      "desc": "Pinyin y clasificadores (量詞)"
     },
     "gramatica": {
       "title": "Gramática",
-      "desc": "Fases 3–4 · Arrastrar palabras + Selección múltiple"
-    },
-    "redaccion": {
-      "title": "Redacción",
-      "desc": "Fases 5–6 · Respuesta libre + Palabra obligatoria"
+      "desc": "Completar, reordenar y errores"
     },
     "lectura": {
-      "title": "Comprensión Lectora",
-      "desc": "Fases 7–8 · 2 historias (V/F + Opción múltiple)"
+      "title": "Lectura y diálogos",
+      "desc": "Diálogos, V/F y opción múltiple"
+    },
+    "produccion": {
+      "title": "Escritura",
+      "desc": "Respuesta escrita y dictado por voz"
     }
   },
+  "sub": {
+    "listeningMcqTitle": "Comprensión auditiva",
+    "dictationTitle": "Dictado (聽寫)",
+    "dictationDesc": "Escucha y escribe en 漢字 o Pinyin.",
+    "dictationHanziPh": "Escribe en chino tradicional...",
+    "hintLabel": "Pista:",
+    "classifiersTitle": "Clasificadores (量詞搭配)",
+    "classifiersDesc": "Elige el clasificador correcto para cada sustantivo.",
+    "scrambleTitle": "Reordenar oraciones (重組句子)",
+    "scrambleDesc": "Arrastra o toca las fichas para formar la oración correcta.",
+    "scrambleTrayPh": "Arrastra o toca las fichas aquí...",
+    "undo": "Deshacer",
+    "clear": "Limpiar",
+    "errorSpotTitle": "Cazador de errores (找錯改錯)",
+    "errorSpotDesc": "Toca la parte incorrecta de la oración y elige la corrección.",
+    "errorPickFix": "Corrección para {seg}:",
+    "dialogueTitle": "Completar diálogo (對話補全)",
+    "dialogueDesc": "Elige la respuesta que completa la conversación."
+  },
+  "writing": {
+    "title": "Escritura",
+    "instructions": "Responde en chino tradicional usando las palabras obligatorias.",
+    "requiredWordsLabel": "Palabras obligatorias:",
+    "placeholder": "請在此輸入你的中文回答...",
+    "micBtn": "Dictar",
+    "micTooltip": "Dictar en mandarín de Taiwán (zh-TW)",
+    "grammarNotesTitle": "Observaciones gramaticales:",
+    "modelAnswersTitle": "Respuestas modelo:",
+    "feedbackLabel": "Corrección:",
+    "retryEvalBtn": "Reintentar evaluación",
+    "evalUnavailable": "No se pudo evaluar la escritura. Revisa tu conexión o tu clave API en Configuración.",
+    "aiDoneToast": "Escritura evaluada."
+  },
+  "srs": {
+    "autoAddedNotice": "{count} palabras agregadas a tu repaso.",
+    "reviewInStudyBtn": "Repasar en Modo Estudio"
+  },
   "welcome": {
-    "title": "Simulación de Examen",
-    "subtitle": "Configura las lecciones foco, habilidades, extensión y dificultad.",
-    "poolTooltip": "Contenido incluido en las lecciones foco seleccionadas",
+    "title": "Práctica de clase",
+    "subtitle": "Escucha, vocabulario, gramática, lectura y escritura.",
+    "poolTooltip": "Vocabulario en las lecciones seleccionadas",
     "words_one": "palabra",
     "words_other": "palabras",
     "structures_one": "estructura",
     "structures_other": "estructuras",
-    "stepLessons": "1. Lecciones foco",
-    "includeUnassigned": "Incluir tarjetas sin lección asignada",
+    "stepLessons": "1. Lecciones",
+    "lessonScopeNote": "Enfoque principal. El vocabulario de lecciones anteriores puede aparecer en contexto.",
+    "includeUnassigned": "Sin lección",
     "onlyLatest": "Solo última",
     "selectAll": "Todas",
     "toggleBookTooltip": "Seleccionar todo {book}",
-    "stepAreas": "2. Áreas a evaluar",
+    "customizeToggle": "Personalizar áreas y nivel",
+    "stepAreas": "2. Áreas",
     "questionsShort": "{count} preg.",
     "stepLength": "3. Extensión",
     "stepDifficulty": "4. Dificultad",
@@ -88,92 +140,162 @@
     "activeAreas_other": "{count} áreas",
     "questions_one": "pregunta",
     "questions_other": "preguntas",
-    "startExam": "Comenzar Examen"
+    "startExam": "Comenzar"
   },
   "phaseNames": {
-    "1": "1. Comprensión Auditiva",
+    "1": "1. Comprensión auditiva",
     "2": "2. Escribir Pinyin",
-    "3": "3. Completar Frases",
-    "4": "4. Selección Múltiple",
-    "5": "5. Respuesta Libre",
-    "6": "6. Redacción con Palabra",
-    "7": "7. Lectura (Verdadero / Falso)",
-    "8": "8. Lectura (Opción Múltiple)"
+    "3": "3. Completar frases",
+    "4": "4. Selección múltiple",
+    "5": "5. Respuesta libre",
+    "6": "6. Redacción con palabra",
+    "7": "7. Lectura (V/F)",
+    "8": "8. Lectura (opción múltiple)"
   },
   "active": {
-    "examTitle": "Examen · L{lessons}",
-    "leave": "Abandonar",
+    "examTitle": "Examen de lecciones · L{lessons}",
+    "leave": "Salir",
     "previous": "Anterior",
     "next": "Siguiente",
-    "submitAndGrade": "Finalizar y Calificar",
+    "submitAndGrade": "Finalizar y calificar",
     "answeredProgress": "Respondidas: {label}",
-    "generatingSection": "Generando preguntas, espera un momento...",
-    "sectionError": "Hubo un fallo al generar esta sección, intenta nuevamente",
-    "retrySection": "Reintentar esta sección"
+    "generatingSection": "Cargando preguntas...",
+    "sectionError": "No se pudo cargar esta sección.",
+    "retrySection": "Reintentar"
   },
   "phase1": {
-    "title": "Fase 1: Comprensión Auditiva",
-    "instructions": "Escucha cada audio (máx. 2 reproducciones) y elige la respuesta correcta.",
+    "title": "Comprensión auditiva",
+    "instructions": "Escucha cada audio (máx. 2 veces) y elige la respuesta correcta.",
     "noReplays": "Sin repeticiones",
     "preloadingAudio": "Cargando audio...",
-    "playAudio": "Escuchar Audio",
+    "playAudio": "Escuchar",
     "playing": "Reproduciendo...",
-    "replayAudio": "Volver a escuchar"
+    "replayAudio": "Repetir audio"
   },
   "phase2": {
-    "title": "Fase 2: Escribir Pinyin",
-    "instructions": "Escribe el Pinyin con tonos de cada palabra (usa las teclas 1–5 después de cada sílaba para colocar tildes).",
+    "title": "Escribir Pinyin",
+    "instructions": "Escribe el Pinyin con tonos (usa teclas 1–5 después de cada sílaba).",
     "placeholder": "Ej: nǐ hǎo"
   },
   "phase3": {
-    "title": "Fase 3: Completar Frases",
-    "instructions": "Arrastra una palabra del banco a cada espacio, o haz clic en una palabra y luego en el espacio.",
-    "slotReturnTooltip": "Clic para devolver al banco",
+    "title": "Completar frases",
+    "instructions": "Arrastra o toca una palabra del banco para cada espacio.",
+    "slotReturnTooltip": "Clic para devolver",
     "slotDropAria": "Soltar palabra aquí"
   },
   "phase4": {
-    "title": "Fase 4: Selección Múltiple",
-    "instructions": "Elige la opción que completa gramaticalmente cada oración."
+    "title": "Selección múltiple",
+    "instructions": "Elige la opción correcta."
   },
   "phase5": {
-    "title": "Fase 5: Respuesta Libre",
-    "instructions": "Responde en chino tradicional a cada pregunta según el escenario."
+    "title": "Respuesta libre",
+    "instructions": "Responde en chino tradicional."
   },
   "phase6": {
-    "title": "Fase 6: Redacción con Palabra",
-    "instructions": "Responde a cada pregunta en una oración completa usando la palabra obligatoria indicada.",
-    "placeholder": "Escribe una oración usando «{word}»..."
+    "title": "Redacción con palabra",
+    "instructions": "Usa la palabra obligatoria en una oración completa.",
+    "placeholder": "Escribe una oración con «{word}»..."
   },
   "phase7": {
-    "title": "Fase 7: Comprensión Lectora (Verdadero / Falso)",
-    "instructions": "Lee el texto e indica si cada afirmación es Verdadera o Falsa."
+    "title": "Lectura (Verdadero / Falso)",
+    "instructions": "Lee el texto y marca Verdadero o Falso."
   },
   "phase8": {
-    "title": "Fase 8: Comprensión Lectora (Opción Múltiple)",
-    "instructions": "Lee la nueva historia y elige la respuesta correcta para cada pregunta."
+    "title": "Lectura (Opción múltiple)",
+    "instructions": "Lee el texto y elige la respuesta correcta."
   },
   "results": {
-    "noResults": "No hay resultados disponibles.",
-    "passedBadge": "¡Examen Aprobado!",
-    "failedBadge": "Requiere Refuerzo",
+    "noResults": "No hay resultados.",
+    "passedBadge": "Aprobado",
+    "failedBadge": "Por reforzar",
     "newExam": "Nuevo examen",
-    "goToLibrary": "Ir a la Biblioteca",
-    "detailedReview": "Revisión Detallada de Respuestas"
+    "goToLibrary": "Ir a Biblioteca",
+    "detailedReview": "Revisión"
   },
   "review": {
-    "correctBadge": "✓ Correcto (+1)",
-    "incorrectBadge": "✗ Incorrecto (0)",
+    "correctBadge": "✓ Correcto",
+    "incorrectBadge": "✗ Incorrecto",
     "transcript": "Transcripción:",
-    "listenAgain": "Escuchar de nuevo",
+    "listenAgain": "Escuchar",
     "yourAnswer": "Tu respuesta:",
-    "correctAnswer": "Respuesta correcta:",
+    "correctAnswer": "Correcta:",
     "yourPinyin": "Tu Pinyin:",
-    "expectedPinyin": "Pinyin esperado:",
+    "expectedPinyin": "Esperado:",
     "yourChoice": "Tu elección:",
-    "correctOption": "Opción correcta:",
-    "feedback": "Comentario:",
+    "correctOption": "Correcta:",
+    "feedback": "Corrección:",
     "evaluatedFallback": "Evaluado.",
     "modelAnswer": "Sugerencia:",
     "yourSentence": "Tu oración:"
+  },
+  "tocfl": {
+    "modeSwitchTocfl": "TOCFL Band A",
+    "modeSwitchAccc": "Práctica de clase",
+    "title": "TOCFL · Band A",
+    "subtitle": "Comprensión auditiva y lectora.",
+    "compactSummary": "Dominio en flashcards: lectura {mastered}% · escucha {listening}%",
+    "compactSummaryWithAvg": "Flashcards: lectura {mastered}% · escucha {listening}% · Promedio: {avg}% ({count} intentos)",
+    "stepWeeks": "1. Módulos",
+    "stepSections": "2. Secciones",
+    "stepMode": "3. Modalidad",
+    "passThresholdHint": "Meta A2: ≥ 80%",
+    "minOneWeek": "Selecciona al menos un módulo TOCFL.",
+    "noItemsSelected": "No hay preguntas disponibles para los filtros seleccionados.",
+    "noSectionItems": "No hay reactivos en esta sección.",
+    "activeTitle": "TOCFL · Band {band}",
+    "onceOnlyBadge": "1x",
+    "twiceBadge": "2x",
+    "playsRemaining": "Restantes: {count}",
+    "postAudioPause": "Responder en:",
+    "timeUpToast": "Tiempo terminado. Calificando...",
+    "confirmIncomplete": "Has respondido {answered} de {total} preguntas. ¿Finalizar ahora?",
+    "readiness": {
+      "readingMastery": "Lectura",
+      "listeningMastery": "Escucha",
+      "vocabTarget": "Vocabulario",
+      "simAvg": "Promedio",
+      "attempts": "{count} int.",
+      "noAttempts": ""
+    },
+    "sections": {
+      "listeningTitle": "Escucha",
+      "listeningDesc": "Diálogos y preguntas",
+      "clozeTitle": "Frases y Cloze",
+      "clozeDesc": "Oraciones y completar",
+      "paragraphTitle": "Párrafo Cloze",
+      "paragraphDesc": "Completar texto",
+      "compTitle": "Comprensión lectora",
+      "compDesc": "Textos breves"
+    },
+    "mode": {
+      "practiceTitle": "Práctica",
+      "practiceDesc": "Sin temporizador",
+      "realTitle": "Examen real",
+      "realDesc": "Con temporizador"
+    },
+    "tabs": {
+      "listening": "Escucha",
+      "reading": "Lectura"
+    },
+    "parts": {
+      "sentence": "Comprensión de oración",
+      "cloze": "Completar oración",
+      "paragraph": "Completar párrafo",
+      "paragraphHint": "Elige una opción (A–F) para cada espacio.",
+      "comp": "Comprensión lectora"
+    },
+    "results": {
+      "levelA2": "Band A · A2",
+      "levelA1": "Band A · A1",
+      "levelNone": "Sin certificar",
+      "summaryLine": "{correct}/{total} correctas",
+      "goToStudy": "Ir a Modo Estudio",
+      "weaknessTitle": "Palabras por repasar",
+      "weaknessDesc": "",
+      "sendToSrs": "Añadir a repaso ({count})",
+      "srsSynced": "✓ Añadidas",
+      "srsSyncedToast": "{count} palabras agregadas a tu repaso.",
+      "grammarToReview": "Gramática"
+    }
   }
 }

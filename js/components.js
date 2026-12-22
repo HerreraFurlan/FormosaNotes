@@ -177,17 +177,28 @@ const createFlashcard = (word, options = {}) => {
             ${TTS_SPEAKER_SVG}
         </button>
     ` : '';
+    const tocflLabel = (!showSelect && typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.getTocflShortLabel === 'function')
+        ? APP_CONFIG.getTocflShortLabel(word)
+        : '';
+    const tocflPillHtml = tocflLabel ? `<span class="tocfl-pill" title="${escapeHtml(tocflLabel)}">${escapeHtml(tocflLabel)}</span>` : '';
 
     const front = document.createElement('div');
     front.className = 'card-face card-front';
     front.innerHTML = `
-        ${ttsBtnHtml}
-        <div class="chinese-char ${lenClass}">${word.tradicional}</div>
-        <div class="card-front-pronunciation">
-            <div class="pinyin-label ${pinyinLenClass}">${word.pinyin}</div>
-            ${word.zhuyin ? `<div class="zhuyin-corner zhuyin-front-label">${word.zhuyin}</div>` : ''}
+        <div class="card-header">
+            <div class="card-header-left">${tocflPillHtml}</div>
+            <div class="card-header-right">${ttsBtnHtml}</div>
         </div>
-        <span class="card-category-badge badge badge-${word.categoria}" title="${posBadge.tooltip}">${posBadge.label}${lessonShort ? ` · ${lessonShort}` : ''}</span>
+        <div class="card-body">
+            <div class="chinese-char ${lenClass}">${word.tradicional}</div>
+            <div class="card-pronunciation-block">
+                <div class="pinyin-label ${pinyinLenClass}">${word.pinyin}</div>
+                ${word.zhuyin ? `<div class="zhuyin-label">${word.zhuyin}</div>` : ''}
+            </div>
+        </div>
+        <div class="card-footer">
+            <span class="card-category-badge badge badge-${word.categoria}" title="${posBadge.tooltip}">${posBadge.label}${lessonShort ? ` · ${lessonShort}` : ''}</span>
+        </div>
     `;
 
     // --- BACK FACE ---
@@ -226,8 +237,11 @@ const createFlashcard = (word, options = {}) => {
     const notesText = getNotes(word);
 
     back.innerHTML = `
-        ${ttsBtnHtml}
-        <div class="card-back-body">
+        <div class="card-header">
+            <div class="card-header-left"></div>
+            <div class="card-header-right">${ttsBtnHtml}</div>
+        </div>
+        <div class="card-body">
             <div class="spanish-meaning">${meaningText}</div>
             <div class="card-pronunciation-block">
                 <div class="pinyin-label ${pinyinLenClass}">${word.pinyin}</div>
@@ -240,11 +254,13 @@ const createFlashcard = (word, options = {}) => {
                 </div>
             ` : ''}
         </div>
-        ${notesText ? `
-            <div class="card-notes-block" title="${(typeof window !== 'undefined' && window.I18N) ? window.I18N.t('cardNotes') : 'Notas'}">
-                ${notesText}
-            </div>
-        ` : ''}
+        <div class="card-footer">
+            ${notesText ? `
+                <div class="card-notes-block" title="${(typeof window !== 'undefined' && window.I18N) ? window.I18N.t('cardNotes') : 'Notas'}">
+                    ${notesText}
+                </div>
+            ` : ''}
+        </div>
     `;
 
     // Prevent TTS button clicks from flipping the card
@@ -621,14 +637,24 @@ const createStructureCard = (struct) => {
         ? (typeof I18N !== 'undefined' ? I18N.getLessonLabel(struct.leccion, false) : 'Lección ' + struct.leccion)
         : (typeof I18N !== 'undefined' ? I18N.t('unassignedLessonTitle') : 'Sin lección asignada');
 
-    // 1. Header (read-only: copy formula only)
+    const structTocflLabel = (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.getTocflShortLabel === 'function')
+        ? APP_CONFIG.getTocflShortLabel(struct)
+        : '';
+    const showLessonBadge = Boolean(struct.leccion) || !structTocflLabel;
+    const practiceBuilderTitle = t('structPracticeInBuilder', 'Practicar en Constructor');
+
+    // 1. Header (read-only: practice in builder + copy formula)
     let html = `
         <div class="structure-card-header">
             <div class="structure-title-row">
-                <span class="lesson-badge ${struct.leccion ? '' : 'lesson-badge-empty'}" title="${lessonBadgeTitle}">${lessonBadgeText}</span>
+                ${showLessonBadge ? `<span class="lesson-badge ${struct.leccion ? '' : 'lesson-badge-empty'}" title="${lessonBadgeTitle}">${lessonBadgeText}</span>` : ''}
+                ${structTocflLabel ? `<span class="tocfl-pill tocfl-pill-struct">${escapeHtml(structTocflLabel)}</span>` : ''}
                 <h4>${escapeHtml(struct.nombre)}</h4>
             </div>
             <div class="structure-actions">
+                <button type="button" class="btn-ghost btn-icon practice-in-builder-btn" title="${practiceBuilderTitle}" aria-label="${practiceBuilderTitle}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                </button>
                 <button type="button" class="btn-ghost btn-icon copy-formula-btn" title="${copyTitle}" aria-label="${copyTitle}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
                 </button>
@@ -702,7 +728,14 @@ const createStructureCard = (struct) => {
     div.innerHTML = html;
 
     // Attach listeners
-    // 1. Copy formula
+    // 1. Practice in builder
+    div.querySelector('.practice-in-builder-btn')?.addEventListener('click', () => {
+        if (typeof window.openStructureInBuilder === 'function') {
+            window.openStructureInBuilder(struct);
+        }
+    });
+
+    // 2. Copy formula
     div.querySelector('.copy-formula-btn').addEventListener('click', () => {
         if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(struct.formula).then(() => {

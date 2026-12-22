@@ -1,0 +1,550 @@
+{
+  "bankId": "accc-b1-l4",
+  "book": 1,
+  "lesson": 4,
+  "listeningMcq": [
+    {
+      "id": "accc_b1l4_lm_01",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "老闆，我要買兩個包子和一杯熱烏龍茶。" },
+        { "hablante": "F", "genero": "female", "texto": "好的，請問內用還是外帶？" },
+        { "hablante": "M", "genero": "male", "texto": "外帶，謝謝！請問一共多少錢？" }
+      ],
+      "pregunta": "這位先生要內用還是外帶？",
+      "opciones": ["外帶", "內用", "不買包子", "他沒有錢"],
+      "respuesta_correcta": 0,
+      "targetWords": ["老闆", "包子", "熱", "外帶", "內用"],
+      "explanation": {
+        "es": "El cliente responde 外帶，謝謝！ (para llevar, ¡gracias!).",
+        "en": "The customer answers 外帶，謝謝！ (to go, thank you!)."
+      }
+    },
+    {
+      "id": "accc_b1l4_lm_02",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "這支手機多少錢？" },
+        { "hablante": "M", "genero": "male", "texto": "這支手機兩萬多塊。新的很貴，舊的比較便宜。" }
+      ],
+      "pregunta": "這支手機差不多多少錢？",
+      "opciones": ["兩千塊", "兩萬多塊", "兩百塊", "五十塊"],
+      "respuesta_correcta": 1,
+      "targetWords": ["手機", "支", "萬", "多", "塊"],
+      "explanation": {
+        "es": "El vendedor dice 這支手機兩萬多塊 (este teléfono cuesta más de 20.000 dólares taiwaneses).",
+        "en": "The seller says 這支手機兩萬多塊 (this phone is over 20,000 NTD)."
+      }
+    },
+    {
+      "id": "accc_b1l4_lm_03",
+      "difficulty": "estandar",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "請幫我微波這個包子，謝謝！" },
+        { "hablante": "F", "genero": "female", "texto": "沒問題，好的！" }
+      ],
+      "pregunta": "這位先生請老闆幫他做什麼？",
+      "opciones": ["買手機", "喝咖啡", "微波包子", "賣房子"],
+      "respuesta_correcta": 2,
+      "targetWords": ["幫", "微波", "包子"],
+      "explanation": {
+        "es": "Usa la preposición 幫 para pedir un favor: 請幫我微波這個包子。",
+        "en": "Uses the preposition 幫 to ask for a favor: please microwave this bun for me."
+      }
+    },
+    {
+      "id": "accc_b1l4_lm_04",
+      "difficulty": "avanzado",
+      "tipo": "enunciado",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "我的舊手機不能上網，也不能照相。所以今天我想買一支新的。這支太貴了，我要便宜的。" }
+      ],
+      "pregunta": "她為什麼想買新手機？",
+      "opciones": ["新手機很大。", "舊手機很便宜。", "舊手機太好了。", "舊手機不能上網和照相。"],
+      "respuesta_correcta": 3,
+      "targetWords": ["舊", "手機", "能", "上網", "照相"],
+      "explanation": {
+        "es": "Dice 我的舊手機不能上網，也不能照相 (su teléfono viejo no puede conectarse a internet ni tomar fotos).",
+        "en": "She says her old phone can neither go online nor take photos."
+      }
+    }
+  ],
+  "listeningDictation": [
+    {
+      "id": "accc_b1l4_ld_01",
+      "difficulty": "basico",
+      "texto": "這杯熱咖啡一共多少錢？",
+      "pinyin": "zhè bēi rè kāfēi yígòng duōshǎo qián",
+      "aceptables_hanzi": ["這杯熱咖啡一共多少錢"],
+      "pista": { "es": "Preguntar el precio total de un café caliente", "en": "Asking the total price of a hot coffee" },
+      "targetWords": ["杯", "熱", "一共", "多少", "錢"],
+      "explanation": {
+        "es": "杯 es el clasificador para bebidas en taza/vaso; 一共 significa en total.",
+        "en": "杯 is the measure word for cups/glasses; 一共 means in total."
+      }
+    },
+    {
+      "id": "accc_b1l4_ld_02",
+      "difficulty": "estandar",
+      "texto": "請幫我微波這個包子。",
+      "pinyin": "qǐng bāng wǒ wēibō zhè ge bāozi",
+      "aceptables_hanzi": ["請幫我微波這個包子"],
+      "pista": { "es": "Pedir que calienten un baozi en el microondas", "en": "Asking to microwave this steamed bun" },
+      "targetWords": ["幫", "微波", "包子"],
+      "explanation": {
+        "es": "La estructura beneficiaria es 幫 + persona + verbo: 幫我微波。",
+        "en": "The benefactive pattern is 幫 + person + verb: 幫我微波。"
+      }
+    },
+    {
+      "id": "accc_b1l4_ld_03",
+      "difficulty": "estandar",
+      "texto": "這支手機太貴了，我要便宜的。",
+      "pinyin": "zhè zhī shǒujī tài guì le wǒ yào piányí de",
+      "aceptables_hanzi": ["這支手機太貴了我要便宜的", "這支手機太貴了，我要便宜的"],
+      "pista": { "es": "Demasiado caro; quiero uno barato", "en": "Too expensive; I want a cheap one" },
+      "targetWords": ["支", "手機", "太", "貴", "便宜"],
+      "explanation": {
+        "es": "太…了 expresa exceso subjetivo; 便宜的 omite el sustantivo repetido (手機).",
+        "en": "太…了 expresses excess; 便宜的 omits the repeated head noun (手機)."
+      }
+    },
+    {
+      "id": "accc_b1l4_ld_04",
+      "difficulty": "avanzado",
+      "texto": "那家店賣五百多個包子。",
+      "pinyin": "nà jiā diàn mài wǔbǎi duō ge bāozi",
+      "aceptables_hanzi": ["那家店賣五百多個包子", "他們賣五百多個包子"],
+      "pista": { "es": "Cantidad aproximada con 多", "en": "Approximate quantity with 多" },
+      "targetWords": ["賣", "百", "多", "個", "包子"],
+      "explanation": {
+        "es": "Para decenas o centenas cerradas (≥10), 多 va antes del clasificador: 五百多個包子。",
+        "en": "After round tens/hundreds (≥10), 多 precedes the measure word: 五百多個包子。"
+      }
+    }
+  ],
+  "clozeDrag": [
+    {
+      "id": "accc_b1l4_cd_01",
+      "difficulty": "basico",
+      "oracion": "爸爸買了兩[ ___ ]新手機。",
+      "palabra_faltante": "支",
+      "distractores": ["杯", "塊"],
+      "targetWords": ["支", "手機", "新"],
+      "explanation": {
+        "es": "El clasificador correcto para teléfonos (手機) en Taiwán es 支.",
+        "en": "The standard Taiwan measure word for phones (手機) is 支."
+      }
+    },
+    {
+      "id": "accc_b1l4_cd_02",
+      "difficulty": "basico",
+      "oracion": "這杯茶[ ___ ]熱了，我不喝。",
+      "palabra_faltante": "太",
+      "distractores": ["幫", "能"],
+      "targetWords": ["太", "熱", "了"],
+      "explanation": {
+        "es": "太 + Vs + 了 expresa que algo es demasiado (demasiado caliente).",
+        "en": "太 + Vs + 了 expresses excess (too hot)."
+      }
+    },
+    {
+      "id": "accc_b1l4_cd_03",
+      "difficulty": "estandar",
+      "oracion": "你的舊手機[ ___ ]不能上網？",
+      "palabra_faltante": "能",
+      "distractores": ["塊", "種"],
+      "targetWords": ["能", "上網", "舊"],
+      "explanation": {
+        "es": "El verbo auxiliar 能 pregunta por la capacidad técnica del teléfono (¿puede conectarse?).",
+        "en": "The auxiliary verb 能 asks about the phone's capability (can it go online?)."
+      }
+    },
+    {
+      "id": "accc_b1l4_cd_04",
+      "difficulty": "avanzado",
+      "oracion": "我要新的，不要[ ___ ]。",
+      "palabra_faltante": "舊的",
+      "distractores": ["多錢", "外帶"],
+      "targetWords": ["新", "舊", "的"],
+      "explanation": {
+        "es": "Se omite el sustantivo núcleo tras 的 para evitar repetición: 新的 / 舊的。",
+        "en": "The head noun is omitted after 的 to avoid repetition: 新的 / 舊的。"
+      }
+    }
+  ],
+  "sentenceScramble": [
+    {
+      "id": "accc_b1l4_ss_01",
+      "difficulty": "basico",
+      "pista": { "es": "¿Cuánto cuesta en total?", "en": "How much is it in total?" },
+      "fichas": ["多少錢", "一共", "這兩杯咖啡"],
+      "respuestas_validas": ["這兩杯咖啡一共多少錢"],
+      "targetGrammar": "Det + Num + M + N + 一共多少錢？",
+      "targetWords": ["杯", "一共", "多少", "錢"],
+      "explanation": {
+        "es": "這兩杯咖啡 es el sujeto/tópico y 一共多少錢 pregunta el total.",
+        "en": "這兩杯咖啡 is the topic/subject and 一共多少錢 asks the total price."
+      }
+    },
+    {
+      "id": "accc_b1l4_ss_02",
+      "difficulty": "estandar",
+      "pista": { "es": "Por favor, ayúdame a calentar el baozi en el microondas.", "en": "Please microwave the steamed bun for me." },
+      "fichas": ["包子", "請幫我", "微波"],
+      "respuestas_validas": ["請幫我微波包子"],
+      "targetGrammar": "請 + 幫 + Persona + VP",
+      "targetWords": ["請", "幫", "微波", "包子"],
+      "explanation": {
+        "es": "La frase preposicional 幫我 siempre se ubica antes del verbo principal 微波.",
+        "en": "The prepositional phrase 幫我 always precedes the main verb 微波."
+      }
+    },
+    {
+      "id": "accc_b1l4_ss_03",
+      "difficulty": "estandar",
+      "pista": { "es": "Mi teléfono viejo no puede conectarse a internet.", "en": "My old phone cannot go online." },
+      "fichas": ["不能", "上網", "我的舊手機"],
+      "respuestas_validas": ["我的舊手機不能上網"],
+      "targetGrammar": "S + 不能 + V-sep",
+      "targetWords": ["舊", "手機", "能", "上網"],
+      "explanation": {
+        "es": "不能 se coloca delante del verbo separable 上網.",
+        "en": "不能 goes directly before the separable verb 上網."
+      }
+    },
+    {
+      "id": "accc_b1l4_ss_04",
+      "difficulty": "avanzado",
+      "pista": { "es": "No me gusta tomar té demasiado caliente.", "en": "I don't like drinking tea that is too hot." },
+      "fichas": ["茶", "不喜歡", "喝", "太熱的", "我"],
+      "respuestas_validas": ["我不喜歡喝太熱的茶"],
+      "targetGrammar": "太 + Vs + 的 + N (sin 了)",
+      "targetWords": ["太", "熱", "的", "茶"],
+      "explanation": {
+        "es": "Cuando 太 + Vs modifica a un sustantivo con 的 (太熱的茶), NO lleva 了.",
+        "en": "When 太 + Vs modifies a noun with 的 (太熱的茶), it does NOT take 了."
+      }
+    }
+  ],
+  "errorSpotting": [
+    {
+      "id": "accc_b1l4_es_01",
+      "difficulty": "basico",
+      "segmentos": ["我", "想買", "兩杯", "手機。"],
+      "indice_error": 2,
+      "correcciones": ["兩支", "兩張", "兩塊", "兩本"],
+      "correccion_correcta": 0,
+      "oracion_corregida": "我想買兩支手機。",
+      "targetGrammar": "Clasificador 支 para 手機",
+      "targetWords": ["支", "手機", "杯"],
+      "explanation": {
+        "es": "杯 es para tazas/bebidas; para teléfonos (手機) se usa 支.",
+        "en": "杯 is for cups/drinks; use 支 for mobile phones (手機)."
+      }
+    },
+    {
+      "id": "accc_b1l4_es_02",
+      "difficulty": "estandar",
+      "segmentos": ["請你", "微波", "幫我", "這個包子。"],
+      "indice_error": 2,
+      "correcciones": ["買", "(mover 幫我 antes de 微波)", "太貴", "哪種"],
+      "correccion_correcta": 1,
+      "oracion_corregida": "請你幫我微波這個包子。",
+      "targetGrammar": "幫 + Persona antes del verbo",
+      "targetWords": ["幫", "微波", "包子"],
+      "explanation": {
+        "es": "La frase preposicional 幫我 siempre se coloca antes del verbo principal 微波.",
+        "en": "The prepositional phrase 幫我 must appear before the main verb 微波."
+      }
+    },
+    {
+      "id": "accc_b1l4_es_03",
+      "difficulty": "avanzado",
+      "segmentos": ["這支手機", "一共", "五個多", "千塊。"],
+      "indice_error": 2,
+      "correcciones": ["五千塊多", "五多千塊", "五千多", "五塊多"],
+      "correccion_correcta": 2,
+      "oracion_corregida": "這支手機一共五千多塊。",
+      "targetGrammar": "Posición de 多 en cifras ≥10",
+      "targetWords": ["千", "多", "塊"],
+      "explanation": {
+        "es": "Con centenas o miles cerrados, 多 va después de 千/百 y antes del clasificador 塊: 五千多塊。",
+        "en": "With round hundreds or thousands, 多 follows 千/百 and precedes 塊: 五千多塊."
+      }
+    }
+  ],
+  "dialogueComplete": [
+    {
+      "id": "accc_b1l4_dc_01",
+      "difficulty": "basico",
+      "turnos": [
+        { "hablante": "A", "texto": "請問這杯咖啡，內用還是外帶？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["我要大杯熱咖啡。", "內用太貴了，我不買。", "我不要外帶，可是請幫我微波。", "外帶，謝謝！"],
+      "respuesta_correcta": 3,
+      "targetWords": ["內用", "外帶", "咖啡"],
+      "explanation": {
+        "es": "En cafeterías y tiendas de Taiwán, ante 內用還是外帶 se elige una de las dos opciones.",
+        "en": "In Taiwan shops, respond to 內用還是外帶 by choosing dine-in or to-go."
+      }
+    },
+    {
+      "id": "accc_b1l4_dc_02",
+      "difficulty": "estandar",
+      "turnos": [
+        { "hablante": "A", "texto": "你要大杯的還是小杯的？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["我要中杯的，謝謝。", "大杯的，我要兩杯小的。", "這杯咖啡一共多少錢？", "我要新的，不要舊的。"],
+      "respuesta_correcta": 0,
+      "targetWords": ["大", "小", "中", "杯", "的"],
+      "explanation": {
+        "es": "中杯的 (tamaño mediano) es una respuesta natural con omisión del sustantivo tras 的.",
+        "en": "中杯的 (medium cup) is a natural answer omitting the noun after 的."
+      }
+    },
+    {
+      "id": "accc_b1l4_dc_03",
+      "difficulty": "avanzado",
+      "turnos": [
+        { "hablante": "A", "texto": "為什麼你不買那支手機？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["因為這支很便宜，能上網。", "那支太貴了，也不能上網。", "我喜歡買新的，一共三百塊。", "老闆賣很多種手機。"],
+      "respuesta_correcta": 1,
+      "targetWords": ["為什麼", "太", "貴", "上網"],
+      "explanation": {
+        "es": "為什麼 pide una razón; responder que es demasiado caro y no tiene internet contesta directamente.",
+        "en": "為什麼 asks for a reason; replying that it is too expensive and cannot go online fits directly."
+      }
+    }
+  ],
+  "readingVF": [
+    {
+      "id": "accc_b1l4_rvf_01",
+      "difficulty": "basico",
+      "titulo": "買包子與咖啡",
+      "historia": "今天早上我去買咖啡和包子。老闆說：「內用還是外帶？」我說：「外帶！請幫我微波兩個包子。」熱咖啡一杯六十塊，包子一個二十塊，一共一百塊。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l4_rvf_01_q1",
+          "afirmacion": "他要內用，不外帶。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "El texto dice claramente 我說：「外帶！」",
+            "en": "The passage says he chose 外帶 (to go)."
+          }
+        },
+        {
+          "id": "accc_b1l4_rvf_01_q2",
+          "afirmacion": "他請老闆微波兩個包子。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Dice 請幫我微波兩個包子。",
+            "en": "It says 請幫我微波兩個包子。"
+          }
+        },
+        {
+          "id": "accc_b1l4_rvf_01_q3",
+          "afirmacion": "咖啡和包子一共一百塊。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "60 + 20 + 20 = 100 (一共一百塊).",
+            "en": "60 + 20 + 20 = 100 NTD (一共一百塊)."
+          }
+        }
+      ],
+      "targetWords": ["包子", "咖啡", "老闆", "外帶", "微波", "一共", "塊"]
+    },
+    {
+      "id": "accc_b1l4_rvf_02",
+      "difficulty": "estandar",
+      "titulo": "買新手機",
+      "historia": "我的舊手機很大，不能上網，也不能照相。今天我和哥哥去買新的。這支新手機很便宜，才三千多塊，可是太小了。我不要太小的，我要大的。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l4_rvf_02_q1",
+          "afirmacion": "他的舊手機不能上網。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "El texto afirma 我的舊手機很大，不能上網。",
+            "en": "It states 我的舊手機很大，不能上網。"
+          }
+        },
+        {
+          "id": "accc_b1l4_rvf_02_q2",
+          "afirmacion": "那支新手機很貴。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "El texto dice 這支新手機很便宜 (es muy barato).",
+            "en": "The text says the new phone is very cheap (很便宜)."
+          }
+        },
+        {
+          "id": "accc_b1l4_rvf_02_q3",
+          "afirmacion": "他不買那支三千多塊的手機。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "Dice que es demasiado pequeño y agrega 我不要太小的，我要大的。",
+            "en": "He says it is too small and that he wants a large one instead."
+          }
+        }
+      ],
+      "targetWords": ["舊", "新", "手機", "上網", "便宜", "千", "大", "小"]
+    }
+  ],
+  "readingMcq": [
+    {
+      "id": "accc_b1l4_rm_01",
+      "difficulty": "basico",
+      "titulo": "哪種咖啡？",
+      "historia": "陳小姐：老闆，你們賣什麼咖啡？\n老闆：我們有大的、中的、小的熱咖啡。大的九十塊，小的六十塊。\n陳小姐：大的太貴了，我要兩杯小的，外帶。\n老闆：好的，一共一百二十塊。",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l4_rm_01_q1",
+          "pregunta": "陳小姐買了幾杯咖啡？",
+          "opciones": ["一杯大的", "三杯小的", "兩杯小的", "兩杯大的"],
+          "respuesta_correcta": 2,
+          "explanation": {
+            "es": "Ella pide 我要兩杯小的。",
+            "en": "She orders 我要兩杯小的 (two small cups)."
+          }
+        },
+        {
+          "id": "accc_b1l4_rm_01_q2",
+          "pregunta": "為什麼她不買大的？",
+          "opciones": ["大的不好喝。", "大的太貴了。", "大的太熱了。", "大的沒賣了。"],
+          "respuesta_correcta": 1,
+          "explanation": {
+            "es": "Ella dice 大的太貴了。",
+            "en": "She says 大的太貴了 (the large one is too expensive)."
+          }
+        }
+      ],
+      "targetWords": ["賣", "大", "小", "熱", "貴", "一共"]
+    },
+    {
+      "id": "accc_b1l4_rm_02",
+      "difficulty": "avanzado",
+      "titulo": "幫妹妹買手機",
+      "historia": "明天是週末，我要幫妹妹買一支新手機。妹妹要能照相、能上網的，不要太貴。老闆說：「這種兩萬塊的很好看，那種九千多塊的也很不錯，都能上網和照相。」我覺得九千多塊的就很好。",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l4_rm_02_q1",
+          "pregunta": "他要幫誰買手機？",
+          "opciones": ["幫哥哥", "幫老闆", "幫爸爸", "幫妹妹"],
+          "respuesta_correcta": 3,
+          "explanation": {
+            "es": "Primera oración: 我要幫妹妹買一支新手機。",
+            "en": "First sentence: 我要幫妹妹買一支新手機。"
+          }
+        },
+        {
+          "id": "accc_b1l4_rm_02_q2",
+          "pregunta": "哪種手機他覺得很好？",
+          "opciones": ["九千多塊的", "兩萬塊的", "舊手機", "不能上網的"],
+          "respuesta_correcta": 0,
+          "explanation": {
+            "es": "Al final dice 我覺得九千多塊的就很好。",
+            "en": "At the end he says he thinks the 9,000+ NTD phone is good."
+          }
+        }
+      ],
+      "targetWords": ["幫", "手機", "種", "萬", "千", "多"]
+    }
+  ],
+  "writingPrompts": [
+    {
+      "id": "accc_b1l4_wr_01",
+      "kind": "situational",
+      "difficulty": "basico",
+      "escenario": {
+        "es": "En una tienda en Taiwán pides un café caliente para llevar y preguntas cuánto es en total.",
+        "en": "At a shop in Taiwan, order a hot coffee to go and ask the total price."
+      },
+      "pregunta": "你會怎麼跟老闆說？",
+      "palabras_obligatorias": ["杯", "多少錢"],
+      "estructura_objetivo": "我要一杯…，外帶。一共多少錢？",
+      "respuestas_modelo": [
+        "老闆，我要一杯熱咖啡，外帶。請問一共多少錢？",
+        "請給我一杯熱烏龍茶，外帶，一共多少錢？"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Usa el clasificador 杯 para la bebida?",
+          "¿Aclara 外帶 (para llevar)?",
+          "¿Pregunta correctamente el precio con 多少錢?"
+        ],
+        "en": [
+          "Uses the measure word 杯 for the drink?",
+          "Specifies 外帶 (to go)?",
+          "Asks the price correctly with 多少錢?"
+        ]
+      },
+      "targetWords": ["杯", "外帶", "一共", "多少", "錢"]
+    },
+    {
+      "id": "accc_b1l4_wr_02",
+      "kind": "required_word",
+      "difficulty": "estandar",
+      "escenario": {
+        "es": "Le pides al dependiente que te ayude a calentar un baozi en el microondas.",
+        "en": "Ask the shopkeeper to microwave a steamed bun for you."
+      },
+      "pregunta": "請用「幫」和「微波」寫一個句子。",
+      "palabras_obligatorias": ["幫", "微波"],
+      "estructura_objetivo": "請幫我 + 微波 + O",
+      "respuestas_modelo": [
+        "老闆，請幫我微波這個包子，謝謝！",
+        "請問你能幫我微波兩個包子嗎？"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Coloca 幫我 antes del verbo 微波?",
+          "¿Usa el clasificador 個 con 包子?",
+          "¿Suena natural y cortés?"
+        ],
+        "en": [
+          "Places 幫我 before the verb 微波?",
+          "Uses the measure word 個 with 包子?",
+          "Sounds polite and natural?"
+        ]
+      },
+      "targetWords": ["幫", "微波", "包子"]
+    },
+    {
+      "id": "accc_b1l4_wr_03",
+      "kind": "situational",
+      "difficulty": "avanzado",
+      "escenario": {
+        "es": "Comparas un teléfono nuevo y uno viejo diciendo cuál es demasiado caro y cuál prefieres.",
+        "en": "Compare a new phone and an old one, noting which is too expensive and which you prefer."
+      },
+      "pregunta": "請用「太」和「支」回答：你要買哪支手機？",
+      "palabras_obligatorias": ["太", "支"],
+      "estructura_objetivo": "這支太 + Vs + 了，我要 + Adj + 的。",
+      "respuestas_modelo": [
+        "這支新手機太貴了，我要那支便宜的。",
+        "那支舊手機太大了，而且不能上網，我想買這支小的。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Usa 支 con 手機 correctamente?",
+          "¿Aplica 太…了 para expresar exceso?",
+          "¿Usa la omisión nominal con 的 (便宜的 / 小的)?"
+        ],
+        "en": [
+          "Uses 支 with 手機 properly?",
+          "Uses 太…了 to express excess?",
+          "Uses nominal omission with 的 (便宜的 / 小的)?"
+        ]
+      },
+      "targetWords": ["太", "支", "手機", "貴", "便宜"]
+    }
+  ]
+}

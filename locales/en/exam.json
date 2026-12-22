@@ -4,83 +4,135 @@
     "bookLabel": "Book {num}"
   },
   "errors": {
-    "generateSection": "Could not generate this section."
+    "generateSection": "Could not load this section.",
+    "loadLocalBank": "Could not load exam content."
   },
   "toasts": {
     "selectLessonWithVocab": "Select at least one lesson with available vocabulary.",
-    "examReady": "Exam ready! Good luck.",
-    "waitLoadingSection": "Please wait a moment while the remaining exam section finishes loading.",
-    "gradedSuccess": "Exam graded successfully!",
-    "gradingError": "An error occurred while grading the exam: {error}",
+    "noBankItems": "No questions available for the selected configuration.",
+    "examReady": "Exam ready.",
+    "waitLoadingSection": "Please wait while the section loads.",
+    "gradedSuccess": "Exam graded.",
+    "gradingError": "Error grading exam: {error}",
     "minOneLesson": "At least 1 lesson must remain selected.",
-    "minOneArea": "Select at least one area to evaluate."
+    "minOneArea": "Select at least one skill."
   },
   "confirm": {
-    "incompletePhases": "You have unanswered questions in: {phases}. Do you want to grade and finish the exam anyway?",
-    "leaveExam": "Are you sure you want to leave the current exam? Unsaved answers will be lost."
+    "incompletePhases": "Unanswered questions in: {phases}. Finish anyway?",
+    "leaveExam": "Leave the current exam? Unsaved answers will be lost."
   },
   "loading": {
-    "evaluatingTitle": "Evaluating Exam",
-    "preparingTitle": "Preparing Custom Exam",
-    "evaluatingDefault": "The AI teacher is grading your answers...",
-    "preparingDefault": "Generating questions...",
-    "evaluatingWriting": "The AI teacher is grading your writing and calculating your score..."
+    "evaluatingTitle": "Grading exam...",
+    "evaluatingExam": "Grading exam...",
+    "preparingTitle": "Loading exam...",
+    "evaluatingDefault": "Grading exam...",
+    "preparingDefault": "Loading questions...",
+    "loadingLocalBank": "Loading questions...",
+    "evaluatingWriting": "Grading exam..."
   },
   "eval": {
     "noAnswer": "(No answer)",
     "trueLabel": "True",
     "falseLabel": "False",
-    "defaultSummary": "Excellent practice focused on your selected lessons!",
+    "defaultSummary": "Exam completed.",
     "answerRecorded": "Answer recorded.",
-    "noAnswerProvided": "No answer provided.",
+    "noAnswerProvided": "No answer.",
     "examCompleted": "Exam completed."
   },
   "difficulty": {
-    "basico": "Easy",
-    "estandar": "Medium",
-    "avanzado": "Hard"
+    "basico": "Basic",
+    "estandar": "Standard",
+    "avanzado": "Advanced"
   },
   "length": {
     "corto": "Short",
     "medio": "Medium",
     "largo": "Long"
   },
+  "presets": {
+    "label": "2. Mode",
+    "quickTitle": "Quick practice",
+    "quickDesc": "Pinyin, scramble, errors, and 1 listening.",
+    "midtermTitle": "Midterm",
+    "midtermDesc": "Listening, vocabulary, grammar, reading, and writing.",
+    "fullTitle": "Full exam",
+    "fullDesc": "All skills, including dictation and dialogues."
+  },
   "areas": {
     "escucha": {
       "title": "Listening",
-      "desc": "Phase 1 · Mini-dialogues & statements"
+      "desc": "Comprehension and dictation (聽寫)"
     },
-    "vocabulario": {
-      "title": "Write Pinyin",
-      "desc": "Phase 2 · Type Pinyin from character cards"
+    "lexico": {
+      "title": "Vocabulary & tones",
+      "desc": "Pinyin and measure words (量詞)"
     },
     "gramatica": {
       "title": "Grammar",
-      "desc": "Phases 3–4 · Drag & drop + Multiple choice"
-    },
-    "redaccion": {
-      "title": "Writing",
-      "desc": "Phases 5–6 · Free response + Required word"
+      "desc": "Fill-in, scramble, and error spot"
     },
     "lectura": {
-      "title": "Reading",
-      "desc": "Phases 7–8 · 2 stories (T/F + MCQ)"
+      "title": "Reading & dialogues",
+      "desc": "Dialogues, T/F, and MCQ"
+    },
+    "produccion": {
+      "title": "Writing",
+      "desc": "Written response and voice input"
     }
   },
+  "sub": {
+    "listeningMcqTitle": "Listening comprehension",
+    "dictationTitle": "Dictation (聽寫)",
+    "dictationDesc": "Listen and type in 漢字 or Pinyin.",
+    "dictationHanziPh": "Type in Traditional Chinese...",
+    "hintLabel": "Hint:",
+    "classifiersTitle": "Measure words (量詞搭配)",
+    "classifiersDesc": "Choose the right measure word for each noun.",
+    "scrambleTitle": "Sentence scramble (重組句子)",
+    "scrambleDesc": "Drag or tap the tiles to form the sentence.",
+    "scrambleTrayPh": "Drag or tap tiles here...",
+    "undo": "Undo",
+    "clear": "Clear",
+    "errorSpotTitle": "Error spotting (找錯改錯)",
+    "errorSpotDesc": "Tap the incorrect part of the sentence and choose the fix.",
+    "errorPickFix": "Fix for {seg}:",
+    "dialogueTitle": "Dialogue completion (對話補全)",
+    "dialogueDesc": "Choose the reply that completes the conversation."
+  },
+  "writing": {
+    "title": "Writing",
+    "instructions": "Answer in Traditional Chinese using the required words.",
+    "requiredWordsLabel": "Required words:",
+    "placeholder": "請在此輸入你的中文回答...",
+    "micBtn": "Dictate",
+    "micTooltip": "Dictate in Taiwan Mandarin (zh-TW)",
+    "grammarNotesTitle": "Grammar notes:",
+    "modelAnswersTitle": "Model answers:",
+    "feedbackLabel": "Feedback:",
+    "retryEvalBtn": "Retry grading",
+    "evalUnavailable": "Could not grade writing. Check your connection or API key in Settings.",
+    "aiDoneToast": "Writing graded."
+  },
+  "srs": {
+    "autoAddedNotice": "{count} words added to your review.",
+    "reviewInStudyBtn": "Review in Study Mode"
+  },
   "welcome": {
-    "title": "Exam Simulation",
-    "subtitle": "Configure target lessons, skills, length, and exam difficulty.",
-    "poolTooltip": "Content included from selected target lessons",
+    "title": "Class practice",
+    "subtitle": "Listening, vocabulary, grammar, reading, and writing.",
+    "poolTooltip": "Vocabulary in selected lessons",
     "words_one": "word",
     "words_other": "words",
     "structures_one": "structure",
     "structures_other": "structures",
-    "stepLessons": "1. Target lessons",
-    "includeUnassigned": "Include cards with no lesson assigned",
+    "stepLessons": "1. Lessons",
+    "lessonScopeNote": "Main focus. Vocabulary from earlier lessons may appear in context.",
+    "includeUnassigned": "Unassigned",
     "onlyLatest": "Only latest",
     "selectAll": "Select all",
     "toggleBookTooltip": "Toggle all of {book}",
-    "stepAreas": "2. Skills to evaluate",
+    "customizeToggle": "Customize skills & difficulty",
+    "stepAreas": "2. Skills",
     "questionsShort": "{count} qs",
     "stepLength": "3. Length",
     "stepDifficulty": "4. Difficulty",
@@ -88,92 +140,162 @@
     "activeAreas_other": "{count} skills",
     "questions_one": "question",
     "questions_other": "questions",
-    "startExam": "Start Exam"
+    "startExam": "Start"
   },
   "phaseNames": {
-    "1": "1. Listening Comprehension",
+    "1": "1. Listening comprehension",
     "2": "2. Write Pinyin",
-    "3": "3. Fill in the Blanks",
-    "4": "4. Grammar Multiple Choice",
-    "5": "5. Free Response",
-    "6": "6. Writing with Word",
-    "7": "7. Reading (True / False)",
-    "8": "8. Reading (Multiple Choice)"
+    "3": "3. Fill in the blanks",
+    "4": "4. Multiple choice",
+    "5": "5. Free response",
+    "6": "6. Writing with word",
+    "7": "7. Reading (T/F)",
+    "8": "8. Reading (multiple choice)"
   },
   "active": {
-    "examTitle": "Exam · L{lessons}",
+    "examTitle": "Lesson exam · L{lessons}",
     "leave": "Leave",
     "previous": "Previous",
     "next": "Next",
-    "submitAndGrade": "Submit and Grade",
+    "submitAndGrade": "Finish and grade",
     "answeredProgress": "Answered: {label}",
-    "generatingSection": "Generating questions, please wait a moment...",
-    "sectionError": "There was a problem generating this section, please try again",
-    "retrySection": "Retry this section"
+    "generatingSection": "Loading questions...",
+    "sectionError": "Could not load this section.",
+    "retrySection": "Retry"
   },
   "phase1": {
-    "title": "Phase 1: Listening Comprehension",
-    "instructions": "Listen to each audio (max. 2 replays) and choose the correct answer.",
+    "title": "Listening comprehension",
+    "instructions": "Listen to each clip (max. 2 plays) and choose the right answer.",
     "noReplays": "No replays left",
-    "preloadingAudio": "Preloading audio...",
-    "playAudio": "Play Audio",
+    "preloadingAudio": "Loading audio...",
+    "playAudio": "Play",
     "playing": "Playing...",
-    "replayAudio": "Replay Audio"
+    "replayAudio": "Replay"
   },
   "phase2": {
-    "title": "Phase 2: Write Pinyin",
-    "instructions": "Type the Pinyin with tones for each character (use keys 1–5 after a syllable for tone marks).",
+    "title": "Write Pinyin",
+    "instructions": "Type Pinyin with tone marks (use keys 1–5 after each syllable).",
     "placeholder": "Ex: nǐ hǎo"
   },
   "phase3": {
-    "title": "Phase 3: Fill in the Blanks",
-    "instructions": "Drag a word from the bank into each blank, or click a word and then click a blank.",
-    "slotReturnTooltip": "Click to return to bank",
+    "title": "Fill in the blanks",
+    "instructions": "Drag or tap a word from the bank for each blank.",
+    "slotReturnTooltip": "Click to return",
     "slotDropAria": "Drop word here"
   },
   "phase4": {
-    "title": "Phase 4: Grammar Multiple Choice",
-    "instructions": "Choose the option that grammatically completes each sentence."
+    "title": "Multiple choice",
+    "instructions": "Choose the correct option."
   },
   "phase5": {
-    "title": "Phase 5: Free Response",
-    "instructions": "Answer each question in Traditional Chinese according to the scenario."
+    "title": "Free response",
+    "instructions": "Answer in Traditional Chinese."
   },
   "phase6": {
-    "title": "Phase 6: Writing with Required Word",
-    "instructions": "Answer each question in a complete Traditional Chinese sentence using the required word.",
-    "placeholder": "Write a sentence using «{word}»..."
+    "title": "Writing with word",
+    "instructions": "Use the required word in a complete sentence.",
+    "placeholder": "Write a sentence with «{word}»..."
   },
   "phase7": {
-    "title": "Phase 7: Reading Comprehension (True / False)",
-    "instructions": "Read the passage and indicate whether each statement is True or False."
+    "title": "Reading (True / False)",
+    "instructions": "Read the text and pick True or False."
   },
   "phase8": {
-    "title": "Phase 8: Reading Comprehension (Multiple Choice)",
-    "instructions": "Read the new passage and choose the correct answer for each question."
+    "title": "Reading (Multiple choice)",
+    "instructions": "Read the text and choose the correct answer."
   },
   "results": {
-    "noResults": "No results available.",
-    "passedBadge": "Exam Passed!",
-    "failedBadge": "Needs Practice",
-    "newExam": "New Exam",
+    "noResults": "No results.",
+    "passedBadge": "Passed",
+    "failedBadge": "Needs review",
+    "newExam": "New exam",
     "goToLibrary": "Go to Library",
-    "detailedReview": "Detailed Answer Review"
+    "detailedReview": "Review"
   },
   "review": {
-    "correctBadge": "✓ Correct (+1)",
-    "incorrectBadge": "✗ Incorrect (0)",
+    "correctBadge": "✓ Correct",
+    "incorrectBadge": "✗ Incorrect",
     "transcript": "Transcript:",
-    "listenAgain": "Listen again",
+    "listenAgain": "Listen",
     "yourAnswer": "Your answer:",
-    "correctAnswer": "Correct answer:",
+    "correctAnswer": "Correct:",
     "yourPinyin": "Your Pinyin:",
-    "expectedPinyin": "Expected Pinyin:",
+    "expectedPinyin": "Expected:",
     "yourChoice": "Your choice:",
-    "correctOption": "Correct option:",
+    "correctOption": "Correct:",
     "feedback": "Feedback:",
-    "evaluatedFallback": "Evaluated.",
-    "modelAnswer": "Model answer:",
+    "evaluatedFallback": "Graded.",
+    "modelAnswer": "Suggested:",
     "yourSentence": "Your sentence:"
+  },
+  "tocfl": {
+    "modeSwitchTocfl": "TOCFL Band A",
+    "modeSwitchAccc": "Class practice",
+    "title": "TOCFL · Band A",
+    "subtitle": "Listening and reading practice.",
+    "compactSummary": "Flashcards mastery: reading {mastered}% · listening {listening}%",
+    "compactSummaryWithAvg": "Flashcards: reading {mastered}% · listening {listening}% · Avg: {avg}% ({count} runs)",
+    "stepWeeks": "1. Modules",
+    "stepSections": "2. Sections",
+    "stepMode": "3. Mode",
+    "passThresholdHint": "A2 target: ≥ 80%",
+    "minOneWeek": "Select at least one TOCFL module.",
+    "noItemsSelected": "No questions available for the selected filters.",
+    "noSectionItems": "No items in this section.",
+    "activeTitle": "TOCFL · Band {band}",
+    "onceOnlyBadge": "1x",
+    "twiceBadge": "2x",
+    "playsRemaining": "Left: {count}",
+    "postAudioPause": "Answer in:",
+    "timeUpToast": "Time is up. Grading...",
+    "confirmIncomplete": "You answered {answered} of {total} questions. Finish now?",
+    "readiness": {
+      "readingMastery": "Reading",
+      "listeningMastery": "Listening",
+      "vocabTarget": "Vocabulary",
+      "simAvg": "Average",
+      "attempts": "{count} runs",
+      "noAttempts": ""
+    },
+    "sections": {
+      "listeningTitle": "Listening",
+      "listeningDesc": "Dialogues & Q&A",
+      "clozeTitle": "Sentences & Cloze",
+      "clozeDesc": "Sentences & fill-in",
+      "paragraphTitle": "Paragraph Cloze",
+      "paragraphDesc": "Passage fill-in",
+      "compTitle": "Reading Comp",
+      "compDesc": "Short passages"
+    },
+    "mode": {
+      "practiceTitle": "Practice",
+      "practiceDesc": "Untimed",
+      "realTitle": "Real Exam",
+      "realDesc": "Timed"
+    },
+    "tabs": {
+      "listening": "Listening",
+      "reading": "Reading"
+    },
+    "parts": {
+      "sentence": "Sentence comprehension",
+      "cloze": "Sentence cloze",
+      "paragraph": "Paragraph cloze",
+      "paragraphHint": "Pick an option (A–F) for each blank.",
+      "comp": "Reading comprehension"
+    },
+    "results": {
+      "levelA2": "Band A · A2",
+      "levelA1": "Band A · A1",
+      "levelNone": "Not certified",
+      "summaryLine": "{correct}/{total} correct",
+      "goToStudy": "Go to Study Mode",
+      "weaknessTitle": "Words to review",
+      "weaknessDesc": "",
+      "sendToSrs": "Add to review ({count})",
+      "srsSynced": "✓ Added",
+      "srsSyncedToast": "{count} words added to your review.",
+      "grammarToReview": "Grammar"
+    }
   }
 }

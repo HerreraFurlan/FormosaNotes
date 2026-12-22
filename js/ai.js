@@ -516,838 +516,144 @@ const sampleWordsWithPosDiversity = (words = [], maxCount = 35) => {
 };
 
 /**
- * Construye un contexto presupuestado (sampled) para micro-llamadas del examen.
- * Reduce ~65–75% los tokens de entrada frente al volcado completo del diccionario.
+ * 3. EVALUADOR OPCIONAL BAJO DEMANDA DE PRODUCCIÓN AUTÉNTICA (writingPrompts)
+ * - Pre-filtra localmente respuestas vacías o sin caracteres chinos (0 tokens).
+ * - Ejecuta 1 sola micro-llamada a Gemini únicamente cuando el usuario pulsa el botón opcional.
+ *
+ * @param {Array<object>} writingSubmissions - [{ id, escenario, pregunta, palabras_obligatorias, estructura_objetivo, respuestas_modelo, respuesta_usuario }]
+ * @returns {Promise<{ evaluaciones: Array<object>, resumen_general: string }>}
  */
-const buildSampledExamContext = ({
-    focusWords = [],
-    supportWords = [],
-    focusStructures = [],
-    supportStructures = [],
-    includeSupportStructures = false
-} = {}) => {
-    const budget = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.exam?.contextBudget) || {
-        maxFocusWords: 35,
-        maxSupportWords: 40,
-        maxSupportStructures: 12
-    };
-
-    const sampledFocus = sampleWordsWithPosDiversity(focusWords, budget.maxFocusWords);
-    const sampledSupport = sampleWordsWithPosDiversity(supportWords, budget.maxSupportWords);
-    const sampledSupportStructs = includeSupportStructures
-        ? supportStructures.slice(0, budget.maxSupportStructures)
-        : [];
-
-    const { focusVocabLine, supportVocabLine } = buildCompactVocabularyContext(sampledFocus, sampledSupport);
-    const { focusStructsBlock, supportStructsBlock } = buildCompactStructuresContext(focusStructures, sampledSupportStructs);
-
-    return {
-        focusVocabLine,
-        supportVocabLine,
-        focusStructsBlock,
-        supportStructsBlock: includeSupportStructures ? supportStructsBlock : ''
-    };
-};
-
-/**
- * Reglas pedagógicas de dificultad para micro-generadores de examen:
- * - basico: Examen de repaso (directo, literal, distractores claros)
- * - estandar: Examen de clase (estructuras combinadas, errores comunes)
- * - avanzado: Examen TOCFL (natural, inferencia/contraste, distractores plausibles)
- */
-const getExamDifficultySpec = (difficulty = 'estandar') => {
-    const map = {
-        basico: {
-            label: 'EASY — Review Exam (direct, clear, literal)',
-            sentenceLen: '6–10 Traditional Chinese characters (1 simple direct clause)',
-            storyLen: '70–100 Traditional Chinese characters (short linear passage)',
-            listeningRule: 'Short direct statements or simple 2-turn dialogues asking about explicit facts.',
-            distractorRule: 'Make the 2 wrong options clearly distinct from the right answer.',
-            readingRule: 'Ask direct, literal questions about explicit facts stated in the text.'
-        },
-        estandar: {
-            label: 'MEDIUM — Classroom Exam (standard Taiwan course level)',
-            sentenceLen: '10–16 Traditional Chinese characters (combining time/place/verb)',
-            storyLen: '110–150 Traditional Chinese characters (natural everyday Taiwan story)',
-            listeningRule: 'Natural 2–3 turn everyday dialogues testing actions, time, or place.',
-            distractorRule: 'Use plausible classroom-level grammar/vocabulary distractors.',
-            readingRule: 'Test direct comprehension, sequence, and simple cause/detail.'
-        },
-        avanzado: {
-            label: 'HARD — Official TOCFL Exam (authentic Taiwan proficiency style)',
-            sentenceLen: '16–25 Traditional Chinese characters (compound clauses, contrast or nuance)',
-            storyLen: '160–220 Traditional Chinese characters (detailed TOCFL-style passage)',
-            listeningRule: 'Authentic TOCFL 2–3 turn dialogues with contrast, negation, or plan changes; test speaker intent/conclusion.',
-            distractorRule: 'Use subtle TOCFL-style distractors (word order, 了/過/的, measure words, near-synonyms).',
-            readingRule: 'Test inference, speaker intent, paraphrased facts, or negation/contrast (TOCFL style).'
-        }
-    };
-    return map[difficulty] || map.estandar;
-};
-
-/**
- * Helper común para ejecutar una micro-llamada estructurada del examen con 1 reintento limpio.
- */
-const runExamMicroCall = async ({ prompt, responseSchema, validate, maxOutputTokens, temperature }) => {
-    const thinkingCfg = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.thinking?.examAreaGen) || {
-        thinkingLevel: 'LOW',
-        thinkingBudget: 0
-    };
-    const body = {
-        systemInstruction: buildTaiwanSystemInstruction(),
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-            responseMimeType: "application/json",
-            responseSchema,
-            thinkingConfig: thinkingCfg,
-            temperature: temperature ?? ((typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.temperatures?.examGen) || 0.3),
-            maxOutputTokens: maxOutputTokens ?? ((typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.maxTokens?.examAreaGen) || 2048)
-        }
-    };
-
-    let lastError = null;
-    for (let attempt = 1; attempt <= 2; attempt++) {
-        try {
-            const rawText = await callGeminiAPI(body);
-            const parsed = safeParseJSON(rawText);
-            return validate(parsed);
-        } catch (err) {
-            lastError = err;
-            console.warn(`Micro-llamada de examen falló (intento ${attempt}/2):`, err.message);
-            if (attempt < 2) {
-                await new Promise(resolve => setTimeout(resolve, 450));
-            }
-        }
-    }
-    throw lastError;
-};
-
-/**
- * 3A. MICRO-GENERADOR: COMPRENSIÓN AUDITIVA (Fase 0 — TOCFL)
- */
-const generateExamListeningArea = async (configPayload = {}) => {
-    const {
-        focusWords = [],
-        supportWords = [],
-        focusStructures = [],
-        selectedLessons = [8],
-        questionCount = 5,
-        difficulty = 'estandar'
-    } = configPayload;
-
-    const diffSpec = getExamDifficultySpec(difficulty);
-    const { focusVocabLine, supportVocabLine, focusStructsBlock } = buildSampledExamContext({
-        focusWords,
-        supportWords,
-        focusStructures,
-        includeSupportStructures: false
-    });
-
-    const prompt = `Create ${questionCount} Listening Comprehension items in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
-LEVEL: ${diffSpec.label} (${diffSpec.sentenceLen} per turn). 100% Traditional Chinese, NO Pinyin or non-Chinese text.
-STYLE: ${diffSpec.listeningRule} ${diffSpec.distractorRule}
-Mix mini-dialogues ("tipo": "dialogo", 2-3 turns alternating "female"/"male") and short statements ("tipo": "enunciado", 1 turn).
-Each item needs: "pregunta" (concise question in Chinese), "opciones" (exactly 3 Chinese options), and "ans" (integer 0, 1, or 2 = index of the correct option).
-Use ONLY these words/patterns:
-[FOCUS]: ${focusVocabLine}
-[SUPPORT]: ${supportVocabLine}
-[STRUCTURES]:
-${focusStructsBlock}`;
-
-    const responseSchema = {
-        type: "OBJECT",
-        properties: {
-            items: {
-                type: "ARRAY",
-                items: {
-                    type: "OBJECT",
-                    properties: {
-                        tipo: { type: "STRING" },
-                        turnos: {
-                            type: "ARRAY",
-                            items: {
-                                type: "OBJECT",
-                                properties: {
-                                    hablante: { type: "STRING" },
-                                    genero: { type: "STRING" },
-                                    texto: { type: "STRING" }
-                                },
-                                required: ["hablante", "genero", "texto"]
-                            }
-                        },
-                        pregunta: { type: "STRING" },
-                        opciones: { type: "ARRAY", items: { type: "STRING" } },
-                        ans: { type: "INTEGER" }
-                    },
-                    required: ["tipo", "turnos", "pregunta", "opciones", "ans"]
-                }
-            }
-        },
-        required: ["items"]
-    };
-
-    const maxTokens = questionCount >= 8 ? 3072 : 2048;
-
-    return runExamMicroCall({
-        prompt,
-        responseSchema,
-        maxOutputTokens: maxTokens,
-        validate: (parsed) => {
-            if (!parsed || !Array.isArray(parsed.items) || parsed.items.length === 0) {
-                throw new Error('Listening area returned empty items.');
-            }
-            const validItems = parsed.items
-                .filter(it =>
-                    it &&
-                    Array.isArray(it.turnos) && it.turnos.length > 0 &&
-                    typeof it.pregunta === 'string' && it.pregunta.trim() &&
-                    Array.isArray(it.opciones) && it.opciones.length >= 3
-                )
-                .slice(0, questionCount)
-                .map((it, idx) => {
-                    const opts = it.opciones.slice(0, 3).map(o => String(o).trim());
-                    const ansIdx = Number.isInteger(it.ans) && it.ans >= 0 && it.ans < opts.length ? it.ans : 0;
-                    return {
-                        id: idx + 1,
-                        tipo: it.tipo === 'enunciado' ? 'enunciado' : 'dialogo',
-                        turnos: it.turnos.map(t => ({
-                            hablante: t.hablante || 'A',
-                            genero: t.genero === 'male' ? 'male' : 'female',
-                            texto: String(t.texto || '').trim()
-                        })).filter(t => t.texto),
-                        pregunta: it.pregunta.trim(),
-                        opciones: opts,
-                        respuesta_correcta: opts[ansIdx]
-                    };
-                });
-
-            if (validItems.length === 0) {
-                throw new Error('Listening items failed structural validation.');
-            }
-            return validItems;
-        }
-    });
-};
-
-/**
- * 3B. MICRO-GENERADOR: GRAMÁTICA (Fase 4 MCQ + Fase 3 solo como fallback si faltan ejemplos locales)
- */
-const generateExamGrammarArea = async (configPayload = {}) => {
-    const {
-        focusWords = [],
-        supportWords = [],
-        focusStructures = [],
-        supportStructures = [],
-        selectedLessons = [8],
-        questionCount = 5,
-        needPhase3Count = 0,
-        difficulty = 'estandar'
-    } = configPayload;
-
-    const diffSpec = getExamDifficultySpec(difficulty);
-    const { focusVocabLine, supportVocabLine, focusStructsBlock, supportStructsBlock } = buildSampledExamContext({
-        focusWords,
-        supportWords,
-        focusStructures,
-        supportStructures,
-        includeSupportStructures: true
-    });
-
-    const p3Instruction = needPhase3Count > 0
-        ? `\n- "fase3": exactly ${needPhase3Count} fill-in-the-blank sentences (${diffSpec.sentenceLen}) where 1 word from [FOCUS] is replaced by "[ ___ ]" ("oracion", "palabra_faltante").`
-        : '';
-
-    const prompt = `Create Grammar exam items in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
-LEVEL: ${diffSpec.label} (${diffSpec.sentenceLen}). 100% Traditional Chinese, NO Pinyin or non-Chinese text.
-DISTRACTORS: ${diffSpec.distractorRule}
-- "fase4": exactly ${questionCount} sentences with "[ ___ ]" directly testing [FOCUS_STRUCTURES]. Each has "oracion", "opciones" (exactly 3 options; only 1 grammatically valid), and "ans" (integer 0, 1, or 2 = index of the valid option).${p3Instruction}
-Use ONLY these words/patterns:
-[FOCUS]: ${focusVocabLine}
-[SUPPORT]: ${supportVocabLine}
-[FOCUS_STRUCTURES]:
-${focusStructsBlock}
-[SUPPORT_STRUCTURES]:
-${supportStructsBlock}`;
-
-    const properties = {
-        fase4: {
-            type: "ARRAY",
-            items: {
-                type: "OBJECT",
-                properties: {
-                    oracion: { type: "STRING" },
-                    opciones: { type: "ARRAY", items: { type: "STRING" } },
-                    ans: { type: "INTEGER" }
-                },
-                required: ["oracion", "opciones", "ans"]
-            }
-        }
-    };
-    const required = ["fase4"];
-
-    if (needPhase3Count > 0) {
-        properties.fase3 = {
-            type: "ARRAY",
-            items: {
-                type: "OBJECT",
-                properties: {
-                    oracion: { type: "STRING" },
-                    palabra_faltante: { type: "STRING" }
-                },
-                required: ["oracion", "palabra_faltante"]
-            }
-        };
-        required.push("fase3");
-    }
-
-    return runExamMicroCall({
-        prompt,
-        responseSchema: { type: "OBJECT", properties, required },
-        maxOutputTokens: questionCount >= 12 ? 3584 : (questionCount >= 8 ? 2560 : 1792),
-        validate: (parsed) => {
-            if (!parsed || !Array.isArray(parsed.fase4) || parsed.fase4.length === 0) {
-                throw new Error('Grammar area returned empty fase4.');
-            }
-            const fase4 = parsed.fase4
-                .filter(it => it && typeof it.oracion === 'string' && Array.isArray(it.opciones) && it.opciones.length >= 3)
-                .slice(0, questionCount)
-                .map((it, idx) => {
-                    const opts = it.opciones.slice(0, 3).map(o => String(o).trim());
-                    const ansIdx = Number.isInteger(it.ans) && it.ans >= 0 && it.ans < opts.length ? it.ans : 0;
-                    return {
-                        id: idx + 1,
-                        oracion: it.oracion.trim(),
-                        opciones: opts,
-                        opcion_correcta: opts[ansIdx]
-                    };
-                });
-
-            if (fase4.length === 0) {
-                throw new Error('Grammar fase4 failed structural validation.');
-            }
-
-            const fase3 = needPhase3Count > 0 && Array.isArray(parsed.fase3)
-                ? parsed.fase3
-                    .filter(it => it && typeof it.oracion === 'string' && typeof it.palabra_faltante === 'string' && it.palabra_faltante.trim())
-                    .slice(0, needPhase3Count)
-                    .map((it, idx) => ({
-                        id: idx + 1,
-                        oracion: it.oracion.trim(),
-                        palabra_faltante: it.palabra_faltante.trim()
-                    }))
-                : [];
-
-            return { fase3, fase4 };
-        }
-    });
-};
-
-/**
- * 3C. MICRO-GENERADOR: REDACCIÓN (Fases 5 y 6)
- */
-const generateExamWritingArea = async (configPayload = {}) => {
-    const {
-        focusWords = [],
-        supportWords = [],
-        focusStructures = [],
-        selectedLessons = [8],
-        questionCount = 5,
-        difficulty = 'estandar',
-        directivesBank = []
-    } = configPayload;
-
-    const diffSpec = getExamDifficultySpec(difficulty);
-    const { focusVocabLine, supportVocabLine, focusStructsBlock } = buildSampledExamContext({
-        focusWords,
-        supportWords,
-        focusStructures,
-        includeSupportStructures: false
-    });
-
-    const directivesText = directivesBank.map((d, idx) =>
-        `#${idx + 1}: 「${String(d.valor || d || '').replace(/"/g, "'")}」`
-    ).join('\n');
-
-    const prompt = `Create Writing exam prompts in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
-LEVEL: ${diffSpec.label} (${diffSpec.sentenceLen}). 100% Traditional Chinese, NO Pinyin or non-Chinese text.
-- "fase5": exactly ${questionCount} everyday Taiwan scenarios ("escenario"), a question ("pregunta"), and a concise valid "ejemplo_respuesta".
-- "fase6": exactly ${directivesBank.length} guided-writing prompts matching these MANDATORY WORDS IN EXACT ORDER:
-${directivesText}
-For each word return "pregunta" (a natural question prompting the student to answer in a full sentence using that word) and "ejemplo_respuesta".
-Use ONLY these words/patterns:
-[FOCUS]: ${focusVocabLine}
-[SUPPORT]: ${supportVocabLine}
-[STRUCTURES]:
-${focusStructsBlock}`;
-
-    const responseSchema = {
-        type: "OBJECT",
-        properties: {
-            fase5: {
-                type: "ARRAY",
-                items: {
-                    type: "OBJECT",
-                    properties: {
-                        escenario: { type: "STRING" },
-                        pregunta: { type: "STRING" },
-                        ejemplo_respuesta: { type: "STRING" }
-                    },
-                    required: ["escenario", "pregunta", "ejemplo_respuesta"]
-                }
-            },
-            fase6: {
-                type: "ARRAY",
-                items: {
-                    type: "OBJECT",
-                    properties: {
-                        pregunta: { type: "STRING" },
-                        ejemplo_respuesta: { type: "STRING" }
-                    },
-                    required: ["pregunta", "ejemplo_respuesta"]
-                }
-            }
-        },
-        required: ["fase5", "fase6"]
-    };
-
-    return runExamMicroCall({
-        prompt,
-        responseSchema,
-        maxOutputTokens: questionCount >= 10 ? 3072 : 1792,
-        validate: (parsed) => {
-            if (!parsed || !Array.isArray(parsed.fase5) || !Array.isArray(parsed.fase6)) {
-                throw new Error('Writing area returned incomplete fase5/fase6.');
-            }
-            const fase5 = parsed.fase5
-                .filter(it => it && typeof it.pregunta === 'string' && it.pregunta.trim())
-                .slice(0, questionCount)
-                .map((it, idx) => ({
-                    id: idx + 1,
-                    escenario: String(it.escenario || '').trim(),
-                    pregunta: it.pregunta.trim(),
-                    ejemplo_respuesta: String(it.ejemplo_respuesta || '').trim()
-                }));
-
-            const fase6Preguntas = parsed.fase6
-                .filter(it => it && typeof it.pregunta === 'string' && it.pregunta.trim())
-                .slice(0, directivesBank.length || questionCount)
-                .map((it, idx) => ({
-                    id: idx + 1,
-                    caracter_asignado: directivesBank[idx]?.valor || '',
-                    pregunta: it.pregunta.trim(),
-                    ejemplo_respuesta: String(it.ejemplo_respuesta || '').trim()
-                }));
-
-            if (fase5.length === 0 && fase6Preguntas.length === 0) {
-                throw new Error('Writing items failed structural validation.');
-            }
-
-            return {
-                fase5,
-                fase6: {
-                    banco_caracteres: directivesBank.map(d => d.valor),
-                    preguntas: fase6Preguntas
-                }
-            };
-        }
-    });
-};
-
-/**
- * 3D. MICRO-GENERADOR: COMPRENSIÓN LECTORA — VERDADERO / FALSO (Fase 7)
- */
-const generateExamReadingVFArea = async (configPayload = {}) => {
-    const {
-        focusWords = [],
-        supportWords = [],
-        focusStructures = [],
-        selectedLessons = [8],
-        questionCount = 5,
-        difficulty = 'estandar'
-    } = configPayload;
-
-    const diffSpec = getExamDifficultySpec(difficulty);
-    const { focusVocabLine, supportVocabLine, focusStructsBlock } = buildSampledExamContext({
-        focusWords,
-        supportWords,
-        focusStructures,
-        includeSupportStructures: false
-    });
-
-    const prompt = `Create a Reading Comprehension (True/False ONLY) exam section in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
-LEVEL: ${diffSpec.label}. 100% Traditional Chinese, NO Pinyin or non-Chinese text, NO textbook character names.
-STYLE: ${diffSpec.readingRule}
-- "historia": cohesive Taiwan story (${diffSpec.storyLen}) heavily integrating [FOCUS] and [STRUCTURES].
-- "vf": exactly ${questionCount} True/False statements about the story ("afirmacion", "es_verdadera"), balanced between true and false.
-Use ONLY these words/patterns:
-[FOCUS]: ${focusVocabLine}
-[SUPPORT]: ${supportVocabLine}
-[STRUCTURES]:
-${focusStructsBlock}`;
-
-    const responseSchema = {
-        type: "OBJECT",
-        properties: {
-            historia: { type: "STRING" },
-            vf: {
-                type: "ARRAY",
-                items: {
-                    type: "OBJECT",
-                    properties: {
-                        afirmacion: { type: "STRING" },
-                        es_verdadera: { type: "BOOLEAN" }
-                    },
-                    required: ["afirmacion", "es_verdadera"]
-                }
-            }
-        },
-        required: ["historia", "vf"]
-    };
-
-    return runExamMicroCall({
-        prompt,
-        responseSchema,
-        maxOutputTokens: questionCount >= 8 ? 2560 : 1792,
-        validate: (parsed) => {
-            if (!parsed || typeof parsed.historia !== 'string' || !parsed.historia.trim()) {
-                throw new Error('Reading VF area returned empty story.');
-            }
-            const verdadero_falso = (Array.isArray(parsed.vf) ? parsed.vf : [])
-                .filter(it => it && typeof it.afirmacion === 'string' && it.afirmacion.trim())
-                .slice(0, questionCount)
-                .map((it, idx) => ({
-                    id: idx + 1,
-                    afirmacion: it.afirmacion.trim(),
-                    es_verdadera: Boolean(it.es_verdadera)
-                }));
-
-            if (verdadero_falso.length === 0) {
-                throw new Error('Reading VF questions failed structural validation.');
-            }
-
-            return {
-                historia: parsed.historia.trim(),
-                verdadero_falso
-            };
-        }
-    });
-};
-
-/**
- * 3E. MICRO-GENERADOR: COMPRENSIÓN LECTORA — OPCIÓN MÚLTIPLE (Fase 8, historia nueva)
- */
-const generateExamReadingMCQArea = async (configPayload = {}) => {
-    const {
-        focusWords = [],
-        supportWords = [],
-        focusStructures = [],
-        selectedLessons = [8],
-        questionCount = 5,
-        difficulty = 'estandar',
-        avoidStoryHint = ''
-    } = configPayload;
-
-    const diffSpec = getExamDifficultySpec(difficulty);
-    const { focusVocabLine, supportVocabLine, focusStructsBlock } = buildSampledExamContext({
-        focusWords,
-        supportWords,
-        focusStructures,
-        includeSupportStructures: false
-    });
-
-    const avoidNote = avoidStoryHint
-        ? `\nIMPORTANT: Write a COMPLETELY DIFFERENT topic, characters, and plot from this earlier story: 「${avoidStoryHint.slice(0, 40)}」.`
-        : '';
-
-    const prompt = `Create a Reading Comprehension (Multiple Choice ONLY) exam section in Taiwanese Traditional Chinese (Lessons ${selectedLessons.join(', ')}).
-LEVEL: ${diffSpec.label}. 100% Traditional Chinese, NO Pinyin or non-Chinese text, NO textbook character names.
-STYLE: ${diffSpec.readingRule} ${diffSpec.distractorRule}${avoidNote}
-- "historia": a NEW cohesive Taiwan story (${diffSpec.storyLen}) heavily integrating [FOCUS] and [STRUCTURES].
-- "mcq": exactly ${questionCount} multiple-choice questions ("pregunta", "opciones" with exactly 3 options, "ans" integer 0, 1, or 2 = index of correct option).
-Use ONLY these words/patterns:
-[FOCUS]: ${focusVocabLine}
-[SUPPORT]: ${supportVocabLine}
-[STRUCTURES]:
-${focusStructsBlock}`;
-
-    const responseSchema = {
-        type: "OBJECT",
-        properties: {
-            historia: { type: "STRING" },
-            mcq: {
-                type: "ARRAY",
-                items: {
-                    type: "OBJECT",
-                    properties: {
-                        pregunta: { type: "STRING" },
-                        opciones: { type: "ARRAY", items: { type: "STRING" } },
-                        ans: { type: "INTEGER" }
-                    },
-                    required: ["pregunta", "opciones", "ans"]
-                }
-            }
-        },
-        required: ["historia", "mcq"]
-    };
-
-    return runExamMicroCall({
-        prompt,
-        responseSchema,
-        maxOutputTokens: questionCount >= 8 ? 2560 : 1792,
-        validate: (parsed) => {
-            if (!parsed || typeof parsed.historia !== 'string' || !parsed.historia.trim()) {
-                throw new Error('Reading MCQ area returned empty story.');
-            }
-            const opcion_multiple = (Array.isArray(parsed.mcq) ? parsed.mcq : [])
-                .filter(it => it && typeof it.pregunta === 'string' && Array.isArray(it.opciones) && it.opciones.length >= 3)
-                .slice(0, questionCount)
-                .map((it, idx) => {
-                    const opts = it.opciones.slice(0, 3).map(o => String(o).trim());
-                    const ansIdx = Number.isInteger(it.ans) && it.ans >= 0 && it.ans < opts.length ? it.ans : 0;
-                    return {
-                        id: idx + 1,
-                        pregunta: it.pregunta.trim(),
-                        opciones: opts,
-                        respuesta_correcta: opts[ansIdx]
-                    };
-                });
-
-            if (opcion_multiple.length === 0) {
-                throw new Error('Reading MCQ questions failed structural validation.');
-            }
-
-            return {
-                historia: parsed.historia.trim(),
-                opcion_multiple
-            };
-        }
-    });
-};
-
-/**
- * Dispatcher modular por área ('escucha' | 'gramatica' | 'redaccion' | 'lectura_vf' | 'lectura_mcq').
- */
-const generateExamArea = async (areaKey, configPayload) => {
-    switch (areaKey) {
-        case 'escucha':
-            return { fase1: await generateExamListeningArea(configPayload) };
-        case 'gramatica':
-            return await generateExamGrammarArea(configPayload);
-        case 'redaccion':
-            return await generateExamWritingArea(configPayload);
-        case 'lectura_vf':
-            return { fase7: await generateExamReadingVFArea(configPayload) };
-        case 'lectura_mcq':
-            return { fase8: await generateExamReadingMCQArea(configPayload) };
-        default:
-            return {};
-    }
-};
-
-/**
- * Wrapper de compatibilidad retroactiva que ejecuta las áreas activas en paralelo.
- */
-const generateExamAIData = async (configPayload = {}) => {
-    const areas = configPayload.areas || {};
-    const result = {
-        fase1: [],
-        fase3: [],
-        fase4: [],
-        fase5: [],
-        fase6: { banco_caracteres: (configPayload.directivesBank || []).map(d => d.valor || d), preguntas: [] },
-        fase7: { historia: '', verdadero_falso: [] },
-        fase8: { historia: '', opcion_multiple: [] }
-    };
-
-    const tasks = [];
-    if (areas.escucha) tasks.push(generateExamListeningArea(configPayload).then(f1 => { result.fase1 = f1; }));
-    if (areas.gramatica) tasks.push(generateExamGrammarArea({ ...configPayload, needPhase3Count: configPayload.needPhase3Count ?? 0 }).then(g => { result.fase3 = g.fase3; result.fase4 = g.fase4; }));
-    if (areas.redaccion) tasks.push(generateExamWritingArea(configPayload).then(w => { result.fase5 = w.fase5; result.fase6 = w.fase6; }));
-    if (areas.lectura) {
-        tasks.push(generateExamReadingVFArea(configPayload).then(r7 => { result.fase7 = r7; }));
-        tasks.push(generateExamReadingMCQArea(configPayload).then(r8 => { result.fase8 = r8; }));
-    }
-
-    await Promise.all(tasks);
-    return result;
-};
-
-/**
- * 4. EVALUADOR OPTIMIZADO DE RESPUESTAS ABIERTAS DEL EXAMEN (Fases 5 y 6)
- * - Pre-filtra en local respuestas vacías o sin caracteres chinos (0 tokens).
- * - Divide en lotes de máximo 8 reactivos para evitar truncamientos en exámenes largos.
- * - Elimina campos no renderizados (pinyin_correccion, traduccion_correccion) ahorrando ~35% de salida.
- */
-const evaluateExamAIAnswers = async (phase5Submissions = [], phase6Submissions = []) => {
+const evaluateExamAIAnswers = async (writingSubmissions = []) => {
     const targetLang = getAITargetLangName();
     const hasHanzi = (str) => /[\u4e00-\u9fff]/.test(String(str || ''));
+    const list = Array.isArray(writingSubmissions) ? writingSubmissions : [];
 
-    const p5Map = new Map();
-    const p6Map = new Map();
+    const resultMap = new Map();
     const pendingItems = [];
 
     // 1. Pre-filtrado local (0 tokens para respuestas vacías o sin Hanzi)
-    phase5Submissions.forEach(s => {
-        const ans = String(s.respuesta_usuario || '').trim();
+    list.forEach(s => {
+        const ans = String(s?.respuesta_usuario || '').trim();
+        const reqWords = Array.isArray(s?.palabras_obligatorias) ? s.palabras_obligatorias.filter(Boolean) : [];
+        const models = Array.isArray(s?.respuestas_modelo) ? s.respuestas_modelo : [];
+        const ref = models[0] || '';
         if (!ans || !hasHanzi(ans)) {
-            p5Map.set(s.id, {
+            resultMap.set(s.id, {
                 id: s.id,
                 es_correcta: false,
+                uso_palabras_obligatorias: false,
                 puntaje: 0,
                 comentario: !ans
                     ? tAI('examEval.noAnswer')
                     : tAI('examEval.mustBeTraditionalChinese'),
-                correccion_sugerida: s.ejemplo_respuesta || ''
+                correccion_sugerida: ref
             });
         } else {
-            pendingItems.push({ phase: 5, id: s.id, q: s.pregunta, ans, ref: s.ejemplo_respuesta || '' });
-        }
-    });
-
-    phase6Submissions.forEach(s => {
-        const ans = String(s.respuesta_usuario || '').trim();
-        if (!ans || !hasHanzi(ans)) {
-            p6Map.set(s.id, {
+            pendingItems.push({
                 id: s.id,
-                es_correcta: false,
-                uso_caracter_banco: false,
-                puntaje: 0,
-                comentario: !ans
-                    ? tAI('examEval.noAnswer')
-                    : tAI('examEval.mustBeTraditionalChinese'),
-                correccion_sugerida: s.ejemplo_respuesta || ''
+                scenario: typeof s.escenario === 'string' ? s.escenario : (s.escenario?.es || s.escenario?.en || ''),
+                q: s.pregunta || '',
+                req: reqWords,
+                grammar: s.estructura_objetivo || '',
+                ans,
+                ref
             });
-        } else {
-            pendingItems.push({ phase: 6, id: s.id, dir: s.caracter_asignado, q: s.pregunta, ans, ref: s.ejemplo_respuesta || '' });
         }
     });
 
-    // Si todo se calificó localmente, 0 llamadas a la API
     if (pendingItems.length === 0) {
         return {
-            fase5_evaluacion: phase5Submissions.map(s => p5Map.get(s.id)),
-            fase6_evaluacion: phase6Submissions.map(s => p6Map.get(s.id)),
+            evaluaciones: list.map(s => resultMap.get(s.id)),
             resumen_general: tAI('examEval.noResponsesSubmitted')
         };
     }
 
-    // 2. Dividir en lotes de máximo 8 reactivos para garantizar JSON compacto y completo
-    const BATCH_SIZE = 8;
-    const batches = [];
-    for (let i = 0; i < pendingItems.length; i += BATCH_SIZE) {
-        batches.push(pendingItems.slice(i, i + BATCH_SIZE));
-    }
-
+    // 2. Única micro-llamada compacta para todas las respuestas escritas
     const thinkingCfg = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.thinking?.examEval) || {
         thinkingLevel: 'LOW',
         thinkingBudget: 0
     };
 
-    const evaluateBatch = async (batch, includeSummary) => {
-        const compactPayload = batch.map((item, idx) => ({
-            idx,
-            p: item.phase,
-            ...(item.dir ? { dir: item.dir } : {}),
-            q: item.q,
-            ans: item.ans
-        }));
+    const compactPayload = pendingItems.map((item, idx) => ({
+        idx,
+        q: item.q,
+        req: item.req,
+        grammar: item.grammar,
+        ans: item.ans
+    }));
 
-        const prompt = `Grade these Taiwanese Traditional Chinese open-ended exam answers. Write all feedback ("msg") and "summary" strictly in ${targetLang}, concise (1 sentence, no double quotes).
+    const prompt = `Grade these Taiwanese Traditional Chinese authentic writing answers. Write all feedback ("msg") and "summary" strictly in ${targetLang}, concise (1 sentence, no double quotes inside strings).
 RUBRIC:
-- p=5 (free response): 1.0 (coherent & accurate grammar), 0.5 (understandable with minor slip), 0.0 (off-topic/unintelligible).
-- p=6 (must use required word "dir"): 1.0 (accurate & properly uses word "dir", usedDir=true), 0.5 (missing word "dir" or minor grammar slip), 0.0 (unintelligible).
+- 1.0: Natural, grammatically accurate, answers the prompt, and uses all required words ("req", usedReq=true).
+- 0.5: Understandable but misses a required word or has a minor grammar slip.
+- 0.0: Off-topic or unintelligible.
 ITEMS:
 ${JSON.stringify(compactPayload)}`;
 
-        const properties = {
-            evals: {
-                type: "ARRAY",
-                items: {
-                    type: "OBJECT",
-                    properties: {
-                        idx: { type: "INTEGER" },
-                        ok: { type: "BOOLEAN" },
-                        usedDir: { type: "BOOLEAN" },
-                        pts: { type: "NUMBER" },
-                        msg: { type: "STRING" },
-                        fix: { type: "STRING" }
+    const body = {
+        systemInstruction: buildTaiwanSystemInstruction(),
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+                type: "OBJECT",
+                properties: {
+                    evals: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                idx: { type: "INTEGER" },
+                                ok: { type: "BOOLEAN" },
+                                usedReq: { type: "BOOLEAN" },
+                                pts: { type: "NUMBER" },
+                                msg: { type: "STRING" },
+                                fix: { type: "STRING" }
+                            },
+                            required: ["idx", "ok", "usedReq", "pts", "msg", "fix"]
+                        }
                     },
-                    required: ["idx", "ok", "pts", "msg", "fix"]
-                }
-            }
-        };
-        const required = ["evals"];
-        if (includeSummary) {
-            properties.summary = { type: "STRING" };
-            required.push("summary");
+                    summary: { type: "STRING" }
+                },
+                required: ["evals", "summary"]
+            },
+            thinkingConfig: thinkingCfg,
+            temperature: (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.temperatures?.examEval) || 0.1,
+            maxOutputTokens: (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.maxTokens?.examEval) || 2048
         }
-
-        const body = {
-            systemInstruction: buildTaiwanSystemInstruction(),
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-                responseMimeType: "application/json",
-                responseSchema: { type: "OBJECT", properties, required },
-                thinkingConfig: thinkingCfg,
-                temperature: (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.temperatures?.examEval) || 0.1,
-                maxOutputTokens: (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ai?.maxTokens?.examEval) || 2048
-            }
-        };
-
-        const rawText = await callGeminiAPI(body);
-        const parsed = safeParseJSON(rawText);
-        if (!parsed || !Array.isArray(parsed.evals)) {
-            throw new Error(tAI('errors.incompleteEvalResponse'));
-        }
-        return { batch, evals: parsed.evals, summary: parsed.summary || '' };
     };
 
-    const batchResults = await Promise.all(
-        batches.map((b, idx) => evaluateBatch(b, idx === 0))
-    );
+    const rawText = await callGeminiAPI(body);
+    const parsed = safeParseJSON(rawText);
+    if (!parsed || !Array.isArray(parsed.evals)) {
+        throw new Error(tAI('errors.incompleteEvalResponse'));
+    }
 
-    let resumenGeneral = '';
-    batchResults.forEach(({ batch, evals, summary }) => {
-        if (summary && !resumenGeneral) resumenGeneral = summary;
-        evals.forEach(ev => {
-            const orig = batch[ev.idx];
-            if (!orig) return;
-            const score = typeof ev.pts === 'number' ? Math.max(0, Math.min(1, ev.pts)) : (ev.ok ? 1 : 0);
-            const normalized = {
-                id: orig.id,
-                es_correcta: Boolean(ev.ok),
-                puntaje: score,
-                comentario: String(ev.msg || '').trim(),
-                correccion_sugerida: String(ev.fix || orig.ref || '').trim()
-            };
-            if (orig.phase === 5) {
-                p5Map.set(orig.id, normalized);
-            } else {
-                p6Map.set(orig.id, {
-                    ...normalized,
-                    uso_caracter_banco: Boolean(ev.usedDir)
-                });
-            }
+    parsed.evals.forEach(ev => {
+        const orig = pendingItems[ev.idx];
+        if (!orig) return;
+        const score = typeof ev.pts === 'number' ? Math.max(0, Math.min(1, ev.pts)) : (ev.ok ? 1 : 0);
+        const allReqPresent = orig.req.every(w => orig.ans.includes(w));
+        resultMap.set(orig.id, {
+            id: orig.id,
+            es_correcta: Boolean(ev.ok),
+            uso_palabras_obligatorias: Boolean(ev.usedReq) && allReqPresent,
+            puntaje: score,
+            comentario: String(ev.msg || '').trim(),
+            correccion_sugerida: String(ev.fix || orig.ref || '').trim()
         });
     });
 
     return {
-        fase5_evaluacion: phase5Submissions.map(s => p5Map.get(s.id) || {
+        evaluaciones: list.map(s => resultMap.get(s.id) || {
             id: s.id,
             es_correcta: false,
+            uso_palabras_obligatorias: false,
             puntaje: 0,
             comentario: tAI('examEval.couldNotGradeItem'),
-            correccion_sugerida: s.ejemplo_respuesta || ''
+            correccion_sugerida: (s.respuestas_modelo && s.respuestas_modelo[0]) || ''
         }),
-        fase6_evaluacion: phase6Submissions.map(s => p6Map.get(s.id) || {
-            id: s.id,
-            es_correcta: false,
-            uso_caracter_banco: false,
-            puntaje: 0,
-            comentario: tAI('examEval.couldNotGradeItem'),
-            correccion_sugerida: s.ejemplo_respuesta || ''
-        }),
-        resumen_general: resumenGeneral || tAI('examEval.defaultSummary')
+        resumen_general: String(parsed.summary || '').trim() || tAI('examEval.defaultSummary')
     };
 };
 

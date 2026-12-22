@@ -1,1383 +1,1551 @@
 /**
  * =====================================================
- * AppChino — exam.js
- * Modo Examen Personalizable en 8 Fases (1..8) + Enfoque por Lección (Bilingüe ES / EN)
+ * AppChino (Formosa Notes) — js/exam.js
+ * Evaluador General de Chino Mandarín ACCC (Local-First)
  *
- * - 8 Fases:
- *     1. Comprensión Auditiva (IA · TOCFL)
- *     2. Escribir Pinyin (Local · 0 tokens)
- *     3. Completar Frases — Drag & Drop con banco de palabras (Local-First · 0 tokens)
- *     4. Selección Múltiple Gramatical (IA)
- *     5. Respuesta Libre Situacional (IA)
- *     6. Redacción con Palabra Obligatoria (IA)
- *     7. Comprensión Lectora — Verdadero / Falso (IA · Historia 1)
- *     8. Comprensión Lectora — Opción Múltiple (IA · Historia 2 nueva)
- * - Extensión por fase: Corto (30) · Medio (55) · Largo (85)
- * - Dificultad pedagógica: Fácil (Repaso) · Media (Clase) · Difícil (TOCFL)
+ * - 0% IA en la generación de preguntas: bancos JSON modulares
+ *   en data/accc/ (0 ms, 0 tokens) + generadores locales desde data/core.json.
+ * - Evaluación híbrida en 2 capas para Producción Auténtica:
+ *     1. Capa local instantánea: palabras obligatorias + SyntaxEngine
+ *        + respuestas modelo con TTS + rúbrica interactiva de autoevaluación.
+ *     2. Capa IA opcional (1 micro-llamada bajo demanda): evaluateExamAIAnswers.
+ * - Preserva el selector dual superior (TOCFL Band A | Clase (ACCC)).
  * =====================================================
  */
 
-const EXAM_STORAGE_KEY = 'appchino_exam_state_v4';
-const EXAM_PREFS_STORAGE_KEY = 'appchino_exam_prefs_v4';
-const MAX_LISTENING_PLAYS = 2;
+(() => {
+    const EXAM_STORAGE_KEY = 'appchino_exam_state_v5';
+    const EXAM_PREFS_STORAGE_KEY = 'appchino_exam_prefs_v5';
+    const ACCC_HISTORY_STORAGE_KEY = 'appchino_accc_exam_history_v1';
+    const EXAM_SIM_MODE_KEY = 'appchino_exam_mode_v1';
+    const MAX_LISTENING_PLAYS = 2;
 
-const DEFAULT_PHASE_COUNTS = {
-    corto: { 1: 3, 2: 5, 3: 5, 4: 5, 5: 3, 6: 3, 7: 3, 8: 3 },
-    medio: { 1: 5, 2: 10, 3: 10, 4: 10, 5: 5, 6: 5, 7: 5, 8: 5 },
-    largo: { 1: 8, 2: 15, 3: 15, 4: 15, 5: 8, 6: 8, 7: 8, 8: 8 }
-};
+    const AREA_ORDER = ['escucha', 'lexico', 'gramatica', 'lectura', 'produccion'];
 
-const tExam = (key, params) => (typeof I18N !== 'undefined' && I18N.t) ? I18N.t('exam.' + key, params) : key;
-
-const getPhaseQuestionCount = (phaseNum, lengthMode = examPrefs.lengthMode) => {
-    const table = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.exam?.phaseCountsByLength) || DEFAULT_PHASE_COUNTS;
-    const modeMap = table[lengthMode] || table.medio || DEFAULT_PHASE_COUNTS.medio;
-    return Number(modeMap[phaseNum]) || 5;
-};
-
-const DEFAULT_EXAM_PREFS = {
-    selectedLessons: [8],
-    includeUnassigned: false,
-    areas: {
-        escucha: true,
-        vocabulario: true,
-        gramatica: true,
-        redaccion: true,
-        lectura: true
-    },
-    lengthMode: 'medio', // 'corto' | 'medio' | 'largo'
-    difficulty: 'estandar' // 'basico' (Repaso) | 'estandar' (Clase) | 'avanzado' (TOCFL)
-};
-
-let examPrefs = JSON.parse(JSON.stringify(DEFAULT_EXAM_PREFS));
-
-let examSession = {
-    status: 'idle', // 'idle' | 'active' | 'evaluating' | 'completed'
-    currentPhase: 1,
-    activePhases: [1, 2, 3, 4, 5, 6, 7, 8],
-    config: JSON.parse(JSON.stringify(DEFAULT_EXAM_PREFS)),
-    directivesBank: [],
-    areaStatus: {
-        escucha: 'idle',
-        gramatica: 'idle',
-        redaccion: 'idle',
-        lectura_vf: 'idle',
-        lectura_mcq: 'idle'
-    },
-    areaErrors: {},
-    data: {
-        phase1: [],
-        phase2: [],
-        phase3: { preguntas: [], banco_palabras: [] },
-        phase4: [],
-        phase5: [],
-        phase6: { banco_caracteres: [], preguntas: [] },
-        phase7: { historia: '', verdadero_falso: [] },
-        phase8: { historia: '', opcion_multiple: [] }
-    },
-    userAnswers: {
-        phase1: {},
-        phase1_plays: {},
-        phase2: {},
-        phase3: {},
-        phase3_chips: {},
-        phase4: {},
-        phase5: {},
-        phase6: {},
-        phase7: {},
-        phase8: {}
-    },
-    results: null,
-    loadingMessage: ''
-};
-
-// Control de promesas en vuelo, versión de sesión y selección temporal de chip en Fase 3
-const examAreaPromises = new Map();
-let examSessionRunId = 0;
-let selectedPhase3ChipId = null;
-
-/**
- * Devuelve la clave de área IA asociada a una fase (o null si es puramente local).
- */
-const getAreaKeyForPhase = (phaseNum) => {
-    switch (phaseNum) {
-        case 1: return 'escucha';
-        case 2: return null;
-        case 3: {
-            const targetCount = getPhaseQuestionCount(3, examSession.config?.lengthMode || examPrefs.lengthMode);
-            const localCount = (examSession.data?.phase3?.preguntas || []).length;
-            return localCount >= targetCount ? null : 'gramatica';
+    const DEFAULT_COUNTS_BY_LENGTH = {
+        corto: {
+            listeningMcq: 2, listeningDictation: 2,
+            pinyin: 5, classifiers: 4,
+            clozeDrag: 3, sentenceScramble: 3, errorSpotting: 2,
+            dialogueComplete: 2, readingVF: 1, readingMcq: 1,
+            writingPrompts: 1
+        },
+        medio: {
+            listeningMcq: 3, listeningDictation: 3,
+            pinyin: 8, classifiers: 6,
+            clozeDrag: 4, sentenceScramble: 4, errorSpotting: 3,
+            dialogueComplete: 3, readingVF: 1, readingMcq: 1,
+            writingPrompts: 2
+        },
+        largo: {
+            listeningMcq: 4, listeningDictation: 4,
+            pinyin: 12, classifiers: 8,
+            clozeDrag: 6, sentenceScramble: 6, errorSpotting: 4,
+            dialogueComplete: 4, readingVF: 2, readingMcq: 2,
+            writingPrompts: 3
         }
-        case 4: return 'gramatica';
-        case 5:
-        case 6: return 'redaccion';
-        case 7: return 'lectura_vf';
-        case 8: return 'lectura_mcq';
-        default: return null;
+    };
+
+    const DEFAULT_EXAM_PREFS = {
+        selectedLessons: [1],
+        includeUnassigned: false,
+        areas: {
+            escucha: true,
+            lexico: true,
+            gramatica: true,
+            lectura: true,
+            produccion: true
+        },
+        lengthMode: 'medio', // 'corto' | 'medio' | 'largo'
+        difficulty: 'estandar' // 'basico' | 'estandar' | 'avanzado'
+    };
+
+    let examPrefs = JSON.parse(JSON.stringify(DEFAULT_EXAM_PREFS));
+    let acccManifestCache = null;
+    let acccBanksCache = new Map();
+    let acccManifestPromise = null;
+    let selectedClozeChipId = null;
+    let activeSortableInstances = [];
+
+    const getSrsWeakHanziSet = () => {
+        const weak = new Set();
+        if (typeof window === 'undefined' || !window.AppSRS || typeof getAllWords !== 'function') return weak;
+        const allWords = getAllWords();
+        allWords.forEach(w => {
+            if (!w || !w.id || !w.tradicional) return;
+            const stP = window.AppSRS.getCardSkillState(w.id, 'production');
+            const stL = window.AppSRS.getCardSkillState(w.id, 'listening');
+            const isWeak = window.AppSRS.isCardFriction(w.id)
+                || stP.lastRating === 'again'
+                || stL.lastRating === 'again'
+                || stP.status === 'learning'
+                || stL.status === 'learning'
+                || (stP.lapses || 0) > 0
+                || (stL.lapses || 0) > 0;
+            if (isWeak) {
+                weak.add(w.tradicional.trim());
+            }
+        });
+        return weak;
+    };
+
+    const itemMatchesWeakSrs = (item, weakSet) => {
+        if (!weakSet || weakSet.size === 0 || !item) return false;
+        const targets = item.targetWords || (item.hanzi ? [item.hanzi] : []);
+        return targets.some(w => weakSet.has(String(w || '').trim()));
+    };
+
+    const openStudyModeDue = () => {
+        try {
+            localStorage.setItem('appchino_study_only_unmastered_v1', 'true');
+        } catch (_) {}
+        if (typeof window.navigateTo === 'function') {
+            window.navigateTo('estudio');
+        }
+        if (typeof window.initStudyMode === 'function') {
+            window.initStudyMode(['todas']);
+        }
+    };
+
+    const destroyScrambleSortables = () => {
+        activeSortableInstances.forEach(inst => {
+            try { inst.destroy(); } catch (_) {}
+        });
+        activeSortableInstances = [];
+    };
+
+    let examSession = createEmptySession();
+
+    function createEmptySession() {
+        return {
+            status: 'idle', // 'idle' | 'loading' | 'active' | 'completed'
+            currentArea: 'escucha',
+            activeAreas: [...AREA_ORDER],
+            config: JSON.parse(JSON.stringify(DEFAULT_EXAM_PREFS)),
+            data: {
+                listeningMcq: [],
+                listeningDictation: [],
+                pinyin: [],
+                classifiers: [],
+                cloze: { preguntas: [], banco_palabras: [] },
+                sentenceScramble: [],
+                errorSpotting: [],
+                dialogueComplete: [],
+                readingVF: [],
+                readingMcq: [],
+                writingPrompts: []
+            },
+            answers: {
+                listeningMcq: {},
+                listeningMcqPlays: {},
+                listeningDictation: {},      // id -> string
+                listeningDictationMode: {},  // id -> 'hanzi' | 'pinyin'
+                pinyin: {},
+                classifiers: {},             // id -> optionIdx
+                cloze: {},                   // qId -> word
+                clozeChips: {},              // qId -> chipId
+                sentenceScramble: {},        // id -> Array<number> (indices into shuffledChips)
+                errorSpotting: {},           // id -> { segmentIdx: number|null, correctionIdx: number|null }
+                dialogueComplete: {},        // id -> optionIdx
+                readingVF: {},               // qId -> boolean
+                readingMcq: {},              // qId -> optionIdx
+                writingPrompts: {}           // id -> string
+            },
+            results: null,
+            aiEvalState: 'idle', // 'idle' | 'loading' | 'done' | 'error'
+            aiEvalError: '',
+            srsSynced: false
+        };
     }
-};
 
-/**
- * Devuelve la lista ordenada de áreas IA activas para la sesión actual.
- */
-const getActiveAIAreas = (areas = examSession.config?.areas || examPrefs.areas) => {
-    const list = [];
-    if (areas.escucha) list.push('escucha');
-    if (areas.gramatica) list.push('gramatica');
-    if (areas.redaccion) list.push('redaccion');
-    if (areas.lectura) list.push('lectura_vf', 'lectura_mcq');
-    return list;
-};
+    // ----------------------------------------------------------
+    // Helpers
+    // ----------------------------------------------------------
+    const tExam = (key, params) => (typeof I18N !== 'undefined' && typeof I18N.t === 'function')
+        ? I18N.t('exam.' + key, params)
+        : key;
 
-/**
- * Carga preferencias de personalización del examen desde localStorage (v4).
- */
-const loadExamPrefs = () => {
-    try {
-        const raw = localStorage.getItem(EXAM_PREFS_STORAGE_KEY);
-        if (raw) {
+    const escapeHtml = (str) => {
+        if (str === undefined || str === null) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    };
+
+    const getLocalizedText = (obj) => {
+        if (!obj) return '';
+        if (typeof obj === 'string') return obj;
+        const lang = (typeof I18N !== 'undefined' && typeof I18N.getLanguage === 'function') ? I18N.getLanguage() : 'es';
+        return obj[lang] || obj.es || obj.en || Object.values(obj)[0] || '';
+    };
+
+    const getLocalizedArray = (obj) => {
+        if (!obj) return [];
+        if (Array.isArray(obj)) return obj;
+        const lang = (typeof I18N !== 'undefined' && typeof I18N.getLanguage === 'function') ? I18N.getLanguage() : 'es';
+        const arr = obj[lang] || obj.es || obj.en;
+        return Array.isArray(arr) ? arr : [];
+    };
+
+    const shuffleArray = (array) => {
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    };
+
+    const stripHanziPunct = (str) =>
+        String(str || '').replace(/[\s，。？！、；：「」『』（）(),.?!;:'"“”‘’—–-]/g, '');
+
+    const normalizePinyinComparison = (str) => {
+        if (!str) return '';
+        return String(str)
+            .toLowerCase()
+            .replace(/[,.?!;:'"“”‘’—–]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    };
+
+    const verifyPinyinAnswer = (expectedPinyin, userAnswer) => {
+        const normUser = normalizePinyinComparison(userAnswer);
+        if (!normUser) return false;
+        const alternatives = String(expectedPinyin || '').split('/').map(a => normalizePinyinComparison(a));
+        return alternatives.includes(normUser);
+    };
+
+    const getCountsConfig = (prefs = examPrefs) => {
+        const baseTable = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.exam?.countsByLength) || DEFAULT_COUNTS_BY_LENGTH;
+        return Object.assign({}, baseTable[prefs.lengthMode] || baseTable.medio || DEFAULT_COUNTS_BY_LENGTH.medio);
+    };
+
+    const getAreaCounts = (prefs = examPrefs) => {
+        const c = getCountsConfig(prefs);
+        return {
+            escucha: (c.listeningMcq || 0) + (c.listeningDictation || 0),
+            lexico: (c.pinyin || 0) + (c.classifiers || 0),
+            gramatica: (c.clozeDrag || 0) + (c.sentenceScramble || 0) + (c.errorSpotting || 0),
+            lectura: (c.dialogueComplete || 0) + (c.readingVF || 0) + (c.readingMcq || 0),
+            produccion: c.writingPrompts || 0
+        };
+    };
+
+    const computeActiveAreas = (areas = examPrefs.areas) => {
+        const list = AREA_ORDER.filter(k => Boolean(areas[k]));
+        return list.length > 0 ? list : ['lexico'];
+    };
+
+    // ----------------------------------------------------------
+    // Persistence (Prefs, Session, Anti-repetition History)
+    // ----------------------------------------------------------
+    const loadExamPrefs = () => {
+        try {
+            const raw = localStorage.getItem(EXAM_PREFS_STORAGE_KEY);
+            if (!raw) return;
             const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object') {
-                const availableLessons = (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.getAvailableLessons === 'function')
-                    ? APP_CONFIG.getAvailableLessons()
-                    : ((typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.items) || []);
-                const validNums = new Set(availableLessons.map(l => Number(l.number)));
-                if (Array.isArray(parsed.selectedLessons) && parsed.selectedLessons.length > 0) {
-                    const filtered = parsed.selectedLessons.map(Number).filter(n => validNums.size === 0 ? n >= 1 : validNums.has(n));
-                    if (filtered.length > 0) examPrefs.selectedLessons = filtered;
+            if (!parsed || typeof parsed !== 'object') return;
+
+            const availableLessons = (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.getAvailableLessons === 'function')
+                ? APP_CONFIG.getAvailableLessons()
+                : ((typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons?.items) || []);
+            const validNums = new Set(availableLessons.map(l => Number(l.number)));
+
+            if (Array.isArray(parsed.selectedLessons) && parsed.selectedLessons.length > 0) {
+                const filtered = parsed.selectedLessons.map(Number).filter(n => validNums.size === 0 ? n >= 1 : validNums.has(n));
+                if (filtered.length > 0) examPrefs.selectedLessons = filtered;
+            }
+            if (typeof parsed.includeUnassigned === 'boolean') examPrefs.includeUnassigned = parsed.includeUnassigned;
+            if (['corto', 'medio', 'largo'].includes(parsed.lengthMode)) examPrefs.lengthMode = parsed.lengthMode;
+            if (['basico', 'estandar', 'avanzado'].includes(parsed.difficulty)) examPrefs.difficulty = parsed.difficulty;
+            if (parsed.areas && typeof parsed.areas === 'object') {
+                examPrefs.areas = {
+                    escucha: parsed.areas.escucha !== false,
+                    lexico: parsed.areas.lexico !== false,
+                    gramatica: parsed.areas.gramatica !== false,
+                    lectura: parsed.areas.lectura !== false,
+                    produccion: parsed.areas.produccion !== false
+                };
+                if (!Object.values(examPrefs.areas).some(Boolean)) {
+                    examPrefs.areas.lexico = true;
                 }
-                if (typeof parsed.includeUnassigned === 'boolean') {
-                    examPrefs.includeUnassigned = parsed.includeUnassigned;
+            }
+        } catch (e) {
+            console.warn('Exam: could not load prefs:', e);
+        }
+    };
+
+    const saveExamPrefs = () => {
+        try {
+            localStorage.setItem(EXAM_PREFS_STORAGE_KEY, JSON.stringify(examPrefs));
+        } catch (e) {
+            console.warn('Exam: could not save prefs:', e);
+        }
+    };
+
+    const loadExamState = () => {
+        loadExamPrefs();
+        try {
+            const raw = sessionStorage.getItem(EXAM_STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.status && parsed.data && parsed.answers) {
+                examSession = Object.assign(createEmptySession(), parsed);
+                if (!Array.isArray(examSession.activeAreas) || examSession.activeAreas.length === 0) {
+                    examSession.activeAreas = computeActiveAreas(examSession.config?.areas || examPrefs.areas);
                 }
-                if (parsed.areas && typeof parsed.areas === 'object') {
-                    examPrefs.areas = {
-                        escucha: parsed.areas.escucha !== false,
-                        vocabulario: parsed.areas.vocabulario !== false,
-                        gramatica: parsed.areas.gramatica !== false,
-                        redaccion: parsed.areas.redaccion !== false,
-                        lectura: parsed.areas.lectura !== false
+                if (examSession.status === 'loading') {
+                    examSession.status = 'idle';
+                }
+            }
+        } catch (e) {
+            console.warn('Exam: could not load session state:', e);
+        }
+    };
+
+    const saveExamState = () => {
+        try {
+            sessionStorage.setItem(EXAM_STORAGE_KEY, JSON.stringify(examSession));
+        } catch (e) {
+            console.warn('Exam: could not save session state:', e);
+        }
+    };
+
+    const loadAcccHistory = () => {
+        try {
+            const raw = localStorage.getItem(ACCC_HISTORY_STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    return {
+                        itemStats: parsed.itemStats && typeof parsed.itemStats === 'object' ? parsed.itemStats : {},
+                        attempts: Array.isArray(parsed.attempts) ? parsed.attempts : []
                     };
-                    if (!Object.values(examPrefs.areas).some(Boolean)) {
-                        examPrefs.areas.vocabulario = true;
-                    }
-                }
-                if (['corto', 'medio', 'largo'].includes(parsed.lengthMode)) {
-                    examPrefs.lengthMode = parsed.lengthMode;
-                }
-                if (['basico', 'estandar', 'avanzado'].includes(parsed.difficulty)) {
-                    examPrefs.difficulty = parsed.difficulty;
                 }
             }
+        } catch (_) {}
+        return { itemStats: {}, attempts: [] };
+    };
+
+    const saveAcccHistory = (hist) => {
+        try {
+            localStorage.setItem(ACCC_HISTORY_STORAGE_KEY, JSON.stringify(hist));
+        } catch (e) {
+            console.warn('Exam: could not save ACCC history:', e);
         }
-    } catch (e) {
-        console.warn("No se pudieron cargar las preferencias del examen:", e);
-    }
-};
+    };
 
-const saveExamPrefs = () => {
-    try {
-        localStorage.setItem(EXAM_PREFS_STORAGE_KEY, JSON.stringify(examPrefs));
-    } catch (e) {
-        console.warn("No se pudieron guardar las preferencias del examen:", e);
-    }
-};
+    const getExamSimulatorMode = () => {
+        try {
+            const saved = localStorage.getItem(EXAM_SIM_MODE_KEY);
+            if (saved === 'accc' || saved === 'tocfl') return saved;
+        } catch (_) {}
+        return 'tocfl';
+    };
 
-const loadExamState = () => {
-    loadExamPrefs();
-    try {
-        const raw = sessionStorage.getItem(EXAM_STORAGE_KEY);
-        if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.status) {
-                examSession = parsed;
-                if (!Array.isArray(examSession.activePhases) || examSession.activePhases.length === 0) {
-                    examSession.activePhases = computeActivePhases(examSession.config?.areas || examPrefs.areas);
-                }
-                if (!examSession.areaStatus || typeof examSession.areaStatus !== 'object') {
-                    examSession.areaStatus = { escucha: 'idle', gramatica: 'idle', redaccion: 'idle', lectura_vf: 'idle', lectura_mcq: 'idle' };
-                }
-                Object.keys(examSession.areaStatus).forEach(k => {
-                    if (examSession.areaStatus[k] === 'loading') {
-                        examSession.areaStatus[k] = 'idle';
-                    }
-                });
-                if (!examSession.areaErrors || typeof examSession.areaErrors !== 'object') {
-                    examSession.areaErrors = {};
-                }
-                if (!Array.isArray(examSession.directivesBank)) {
-                    examSession.directivesBank = [];
-                }
+    const setExamSimulatorMode = (mode) => {
+        try {
+            localStorage.setItem(EXAM_SIM_MODE_KEY, mode === 'accc' ? 'accc' : 'tocfl');
+        } catch (_) {}
+    };
+
+    // ----------------------------------------------------------
+    // Local JSON Bank Loading (Lazy + Cached, 0 AI)
+    // ----------------------------------------------------------
+    const ensureAcccManifestLoaded = async () => {
+        if (acccManifestCache) return acccManifestCache;
+        if (acccManifestPromise) return acccManifestPromise;
+
+        const manifestPath = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.exam?.manifestPath)
+            ? APP_CONFIG.exam.manifestPath
+            : 'data/accc/manifest.json';
+        const ver = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.app?.dataVersion) || '';
+        const withVer = (p) => ver ? `${p}?v=${encodeURIComponent(ver)}` : p;
+
+        acccManifestPromise = fetch(withVer(manifestPath), { cache: 'default' })
+            .then(res => {
+                if (!res.ok) throw new Error(`HTTP ${res.status} loading ${manifestPath}`);
+                return res.json();
+            })
+            .then(data => {
+                acccManifestCache = data;
+                return data;
+            })
+            .catch(err => {
+                acccManifestPromise = null;
+                throw err;
+            });
+
+        return acccManifestPromise;
+    };
+
+    const loadAcccBanksForLessons = async (selectedLessons = [1]) => {
+        const manifest = await ensureAcccManifestLoaded();
+        const ver = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.app?.dataVersion) || '';
+        const withVer = (p) => ver ? `${p}?v=${encodeURIComponent(ver)}` : p;
+        const targetSet = new Set(selectedLessons.map(Number));
+        const entries = (manifest.banks || []).filter(b => targetSet.has(Number(b.lesson)));
+
+        // If selected lessons have no bank yet (e.g., L11), fall back gracefully to latest available banks <= max selected
+        const entriesToLoad = entries.length > 0
+            ? entries
+            : (manifest.banks || []).filter(b => Number(b.lesson) <= Math.max(...targetSet, 10)).slice(-2);
+
+        const loaded = [];
+        await Promise.all(entriesToLoad.map(async (entry) => {
+            if (acccBanksCache.has(entry.id)) {
+                loaded.push(acccBanksCache.get(entry.id));
+                return;
             }
-        }
-    } catch (e) {
-        console.warn("No se pudo cargar el estado del examen:", e);
-    }
-};
-
-const saveExamState = () => {
-    try {
-        sessionStorage.setItem(EXAM_STORAGE_KEY, JSON.stringify(examSession));
-    } catch (e) {
-        console.warn("No se pudo guardar el estado del examen:", e);
-    }
-};
-
-/**
- * Determina qué fases numéricas (1..8) están activas según las áreas marcadas.
- */
-const computeActivePhases = (areas = examPrefs.areas) => {
-    const phases = [];
-    if (areas.escucha) phases.push(1);
-    if (areas.vocabulario) phases.push(2);
-    if (areas.gramatica) phases.push(3, 4);
-    if (areas.redaccion) phases.push(5, 6);
-    if (areas.lectura) phases.push(7, 8);
-    return phases.length > 0 ? phases : [2];
-};
-
-/**
- * Obtiene los conjuntos de Vocabulario y Estructuras divididos en FOCO y SOPORTE.
- */
-const getExamPools = (prefs = examPrefs) => {
-    const selectedSet = new Set((prefs.selectedLessons || [8]).map(Number));
-    const maxSelectedLesson = selectedSet.size > 0 ? Math.max(...selectedSet) : 8;
-    const allWords = getAllWords();
-    const allStructs = getAllStructures();
-
-    const focusWords = allWords.filter(w => {
-        const lNum = Number(w.leccion);
-        if (lNum && selectedSet.has(lNum)) return true;
-        if (!w.leccion && prefs.includeUnassigned) return true;
-        return false;
-    });
-
-    const supportWords = allWords.filter(w => {
-        const lNum = Number(w.leccion);
-        if (lNum && lNum <= maxSelectedLesson && !selectedSet.has(lNum)) return true;
-        return false;
-    });
-
-    const focusStructures = allStructs.filter(s => {
-        const lNum = Number(s.leccion);
-        if (lNum && selectedSet.has(lNum)) return true;
-        if (!s.leccion && prefs.includeUnassigned) return true;
-        return false;
-    });
-
-    const supportStructures = allStructs.filter(s => {
-        const lNum = Number(s.leccion);
-        if (lNum && lNum <= maxSelectedLesson && !selectedSet.has(lNum)) return true;
-        return false;
-    });
-
-    return {
-        focusWords,
-        supportWords,
-        allAllowedWords: [...focusWords, ...supportWords],
-        focusStructures: focusStructures.length > 0 ? focusStructures : supportStructures,
-        supportStructures,
-        maxSelectedLesson
-    };
-};
-
-const normalizePinyinComparison = (str) => {
-    if (!str) return '';
-    return str
-        .toLowerCase()
-        .replace(/[,.?!/]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-};
-
-const shuffleArray = (array) => {
-    const arr = [...array];
-    for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
-};
-
-/**
- * Fase 2 Local (0 tokens): Selecciona cards aleatorias de las lecciones para escribir solo Pinyin.
- * Calibrado por dificultad:
- * - basico (Repaso): prioriza palabras cortas (1–2 car.) del foco.
- * - estandar (Clase): mezcla balanceada aleatoria del foco.
- * - avanzado (TOCFL): prioriza compuestos multi-carácter (2–4 car.) de foco + soporte.
- */
-const generatePhase2Local = (focusWords = [], supportWords = [], count = 10, difficulty = 'estandar') => {
-    const validFocus = focusWords.filter(w => w.tradicional && w.pinyin);
-    const validSupport = supportWords.filter(w => w.tradicional && w.pinyin);
-
-    let orderedPool = [];
-    if (difficulty === 'basico') {
-        const shortFocus = shuffleArray(validFocus.filter(w => w.tradicional.trim().length <= 2));
-        const otherFocus = shuffleArray(validFocus.filter(w => w.tradicional.trim().length > 2));
-        orderedPool = [...shortFocus, ...otherFocus, ...shuffleArray(validSupport)];
-    } else if (difficulty === 'avanzado') {
-        const multiFocus = shuffleArray(validFocus.filter(w => w.tradicional.trim().length >= 2));
-        const singleFocus = shuffleArray(validFocus.filter(w => w.tradicional.trim().length < 2));
-        const multiSupport = shuffleArray(validSupport.filter(w => w.tradicional.trim().length >= 2));
-        orderedPool = [...multiFocus, ...singleFocus, ...multiSupport, ...shuffleArray(validSupport)];
-    } else {
-        orderedPool = [...shuffleArray(validFocus), ...shuffleArray(validSupport)];
-    }
-
-    const picked = [];
-    const seen = new Set();
-    for (const w of orderedPool) {
-        if (picked.length >= count) break;
-        const hz = w.tradicional.trim();
-        if (seen.has(hz)) continue;
-        seen.add(hz);
-        picked.push(w);
-    }
-
-    return picked.map((w, idx) => ({
-        id: idx + 1,
-        hanzi: w.tradicional.trim(),
-        pinyin: w.pinyin.trim(),
-        zhuyin: w.zhuyin || ''
-    }));
-};
-
-/**
- * Fase 3 Local-First (0 tokens): Genera reactivos de Completado de Frases con banco de palabras (Drag & Drop).
- * Añade distractores al banco según dificultad:
- * - basico (Repaso): +0 distractores
- * - estandar (Clase): +2 distractores del pool foco
- * - avanzado (TOCFL): +3 distractores de categorías POS afines
- */
-const generatePhase3Local = (focusWords = [], supportWords = [], count = 10, difficulty = 'estandar') => {
-    const lengthBounds = {
-        basico: { min: 5, max: 14 },
-        estandar: { min: 7, max: 22 },
-        avanzado: { min: 11, max: 40 }
-    };
-    const distractorCountMap = {
-        basico: 0,
-        estandar: 2,
-        avanzado: 3
-    };
-    const bounds = lengthBounds[difficulty] || lengthBounds.estandar;
-    const distractorCount = distractorCountMap[difficulty] ?? 2;
-
-    const extractChineseSentence = (rawEx) => {
-        if (!rawEx || typeof rawEx !== 'string') return '';
-        const main = rawEx.split(/\s*[—–]\s*|\s+-\s+/)[0].trim();
-        if (!/[\u4e00-\u9fff]/.test(main)) return '';
-        return main;
+            try {
+                const res = await fetch(withVer(entry.path), { cache: 'default' });
+                if (!res.ok) return;
+                const json = await res.json();
+                acccBanksCache.set(entry.id, json);
+                loaded.push(json);
+            } catch (e) {
+                console.warn(`Could not load ACCC bank ${entry.path}:`, e);
+            }
+        }));
+        return loaded;
     };
 
-    const collectCandidates = (words, strictLen, existingSentences, existingWords) => {
+    const pickAcccItems = (pool, count, difficulty = 'estandar', itemStats = {}) => {
+        if (!Array.isArray(pool) || pool.length === 0 || count <= 0) return [];
+        const adjOrder = {
+            basico: ['basico', 'estandar', 'avanzado'],
+            estandar: ['estandar', 'basico', 'avanzado'],
+            avanzado: ['avanzado', 'estandar', 'basico']
+        };
+        const order = adjOrder[difficulty] || adjOrder.estandar;
+        const weakSet = getSrsWeakHanziSet();
+
+        const scoreHistory = (item) => {
+            const st = itemStats[item.id];
+            const isWeak = itemMatchesWeakSrs(item, weakSet) ? 0 : 1;
+            if (!st) return { bucket: isWeak === 0 ? 0 : 1, time: 0 };               // Weak unseen, then unseen
+            if (st.lastCorrect === false) return { bucket: 2, time: st.lastSeenAt || 0 }; // Missed
+            if (isWeak === 0) return { bucket: 2, time: st.lastSeenAt || 0 };        // Weak in SRS
+            return { bucket: 3, time: st.lastSeenAt || 0 };                          // Mastered oldest-first
+        };
+
         const picked = [];
-        for (const w of shuffleArray(words)) {
-            if (existingWords.size >= count) break;
-            const target = (w?.tradicional || '').trim();
-            if (!target || target.length > 6 || existingWords.has(target)) continue;
-            if (!Array.isArray(w.ejemplos) || w.ejemplos.length === 0) continue;
+        const usedIds = new Set();
 
-            for (const rawEx of shuffleArray(w.ejemplos)) {
-                const sentence = extractChineseSentence(rawEx);
-                if (!sentence || existingSentences.has(sentence)) continue;
-                if (!sentence.includes(target)) continue;
-                if (sentence.length <= target.length + 2) continue;
-                if (strictLen && (sentence.length < bounds.min || sentence.length > bounds.max)) continue;
-
-                const masked = sentence.replace(target, '[ ___ ]');
-                if (!masked.includes('[ ___ ]')) continue;
-
-                existingSentences.add(sentence);
-                existingWords.add(target);
-                picked.push({
-                    oracion: masked,
-                    palabra_faltante: target,
-                    categoria: w.categoria || 'N'
-                });
-                break;
+        for (const diff of order) {
+            if (picked.length >= count) break;
+            const tier = shuffleArray(pool.filter(it => it && !usedIds.has(it.id) && (it.difficulty || 'estandar') === diff));
+            tier.sort((a, b) => {
+                const sA = scoreHistory(a);
+                const sB = scoreHistory(b);
+                if (sA.bucket !== sB.bucket) return sA.bucket - sB.bucket;
+                return sA.time - sB.time;
+            });
+            for (const item of tier) {
+                if (picked.length >= count) break;
+                usedIds.add(item.id);
+                picked.push(item);
             }
         }
         return picked;
     };
 
-    const usedSentences = new Set();
-    const usedWords = new Set();
+    // ----------------------------------------------------------
+    // Local Core.json Pools & Deterministic Generators
+    // ----------------------------------------------------------
+    const getExamPools = (prefs = examPrefs) => {
+        const selectedSet = new Set((prefs.selectedLessons || [1]).map(Number));
+        const maxSelectedLesson = selectedSet.size > 0 ? Math.max(...selectedSet) : 1;
+        const allWords = (typeof getAllWords === 'function') ? getAllWords() : [];
+        const allStructs = (typeof getAllStructures === 'function') ? getAllStructures() : [];
 
-    let results = collectCandidates(focusWords, true, usedSentences, usedWords);
-    if (results.length < count) {
-        results = [...results, ...collectCandidates(focusWords, false, usedSentences, usedWords)].slice(0, count);
-    }
-    if (results.length < count && supportWords.length > 0) {
-        results = [...results, ...collectCandidates(supportWords, false, usedSentences, usedWords)].slice(0, count);
-    }
-
-    const preguntas = results.slice(0, count).map((item, idx) => ({
-        id: idx + 1,
-        oracion: item.oracion,
-        palabra_faltante: item.palabra_faltante
-    }));
-
-    // Construir banco de palabras (respuestas + distractores calibrados por dificultad)
-    const bankWords = preguntas.map(p => p.palabra_faltante);
-    const bankSet = new Set(bankWords);
-
-    if (distractorCount > 0) {
-        const usedCats = new Set(results.map(r => r.categoria));
-        const candidateDistractors = [...focusWords, ...supportWords].filter(w => {
-            const hz = (w?.tradicional || '').trim();
-            return hz && hz.length <= 5 && !bankSet.has(hz);
-        });
-
-        const prioritized = difficulty === 'avanzado'
-            ? [
-                ...shuffleArray(candidateDistractors.filter(w => usedCats.has(w.categoria))),
-                ...shuffleArray(candidateDistractors.filter(w => !usedCats.has(w.categoria)))
-            ]
-            : shuffleArray(candidateDistractors);
-
-        for (const d of prioritized) {
-            if (bankWords.length >= preguntas.length + distractorCount) break;
-            const hz = d.tradicional.trim();
-            if (!bankSet.has(hz)) {
-                bankSet.add(hz);
-                bankWords.push(hz);
-            }
-        }
-    }
-
-    const banco_palabras = shuffleArray(bankWords).map((word, idx) => ({
-        chipId: `p3_chip_${idx + 1}`,
-        word
-    }));
-
-    return { preguntas, banco_palabras };
-};
-
-/**
- * Fase 6 Local: Selecciona EXCLUSIVAMENTE palabras obligatorias (sin estructuras gramaticales),
- * calibradas por dificultad:
- * - basico (Repaso): verbos y sustantivos directos
- * - estandar (Clase): mezcla balanceada
- * - avanzado (TOCFL): adverbios, conjunciones, preposiciones y verbos complejos/separables
- */
-const buildLocalWordDirectivesBank = (focusWords = [], supportWords = [], count = 5, difficulty = 'estandar') => {
-    const validFocus = focusWords.filter(w => w && (w.tradicional || '').trim());
-    const validSupport = supportWords.filter(w => w && (w.tradicional || '').trim());
-
-    let primary = [];
-    let secondary = [];
-
-    if (difficulty === 'basico') {
-        primary = validFocus.filter(w => ['N', 'V'].includes(w.categoria));
-        secondary = validFocus.filter(w => !['N', 'V'].includes(w.categoria));
-    } else if (difficulty === 'avanzado') {
-        const isComplex = (w) =>
-            ['Adv', 'Conj', 'Prep', 'Phr'].includes(w.categoria) ||
-            ['V-sep', 'Vs', 'Vst', 'Vs-sep', 'Vp', 'Vpt', 'Vp-sep'].includes(w.posSymbol || w.verbSubtype);
-        primary = validFocus.filter(isComplex);
-        secondary = validFocus.filter(w => !isComplex(w));
-    } else {
-        primary = validFocus.filter(w => ['V', 'Adv', 'Prep', 'Conj', 'Phr', 'N'].includes(w.categoria));
-        secondary = validFocus.filter(w => !['V', 'Adv', 'Prep', 'Conj', 'Phr', 'N'].includes(w.categoria));
-    }
-
-    const ordered = [...shuffleArray(primary), ...shuffleArray(secondary), ...shuffleArray(validSupport)];
-    const picked = [];
-    const seen = new Set();
-
-    for (const w of ordered) {
-        if (picked.length >= count) break;
-        const hz = w.tradicional.trim();
-        if (seen.has(hz)) continue;
-        seen.add(hz);
-        picked.push({ tipo: 'palabra', valor: hz });
-    }
-
-    return picked;
-};
-
-const verifyPhase2Answer = (expectedPinyin, userAnswer) => {
-    const normUser = normalizePinyinComparison((userAnswer || '').trim());
-    if (!normUser) return false;
-    const alternatives = (expectedPinyin || '').split('/').map(a => normalizePinyinComparison(a));
-    return alternatives.includes(normUser);
-};
-
-/**
- * Carga bajo demanda (lazy) un área IA específica con deduplicación de promesas y reintento limpio.
- */
-const ensureAreaLoaded = async (areaKey, { forceRetry = false } = {}) => {
-    if (!areaKey) return true;
-    const areasCfg = examSession.config?.areas || examPrefs.areas;
-    const parentArea = areaKey.startsWith('lectura') ? 'lectura' : areaKey;
-    if (!areasCfg[parentArea]) return true;
-
-    const currentStatus = examSession.areaStatus?.[areaKey];
-    if (currentStatus === 'ready' && !forceRetry) return true;
-
-    if (examAreaPromises.has(areaKey) && !forceRetry) {
-        return examAreaPromises.get(areaKey);
-    }
-
-    const runId = examSessionRunId;
-    const lengthMode = examSession.config?.lengthMode || examPrefs.lengthMode;
-    const pools = getExamPools(examSession.config || examPrefs);
-
-    if (!examSession.areaStatus) {
-        examSession.areaStatus = { escucha: 'idle', gramatica: 'idle', redaccion: 'idle', lectura_vf: 'idle', lectura_mcq: 'idle' };
-    }
-    if (!examSession.areaErrors) {
-        examSession.areaErrors = {};
-    }
-
-    examSession.areaStatus[areaKey] = 'loading';
-    delete examSession.areaErrors[areaKey];
-    saveExamState();
-
-    if (examSession.status === 'active' && getAreaKeyForPhase(examSession.currentPhase) === areaKey) {
-        renderExam();
-    } else if (examSession.status === 'active') {
-        updateStepperIndicators();
-    }
-
-    const promise = (async () => {
-        try {
-            let qCount = 5;
-            if (areaKey === 'escucha') qCount = getPhaseQuestionCount(1, lengthMode);
-            else if (areaKey === 'gramatica') qCount = getPhaseQuestionCount(4, lengthMode);
-            else if (areaKey === 'redaccion') qCount = getPhaseQuestionCount(5, lengthMode);
-            else if (areaKey === 'lectura_vf') qCount = getPhaseQuestionCount(7, lengthMode);
-            else if (areaKey === 'lectura_mcq') qCount = getPhaseQuestionCount(8, lengthMode);
-
-            const payload = {
-                focusWords: pools.focusWords,
-                supportWords: pools.supportWords,
-                focusStructures: pools.focusStructures,
-                supportStructures: pools.supportStructures,
-                selectedLessons: examSession.config?.selectedLessons || examPrefs.selectedLessons,
-                questionCount: qCount,
-                difficulty: examSession.config?.difficulty || examPrefs.difficulty,
-                directivesBank: examSession.directivesBank || []
-            };
-
-            if (areaKey === 'gramatica') {
-                const targetP3 = getPhaseQuestionCount(3, lengthMode);
-                const localP3Count = (examSession.data.phase3?.preguntas || []).length;
-                payload.needPhase3Count = Math.max(0, targetP3 - localP3Count);
-            }
-
-            if (areaKey === 'lectura_mcq' && examSession.data.phase7?.historia) {
-                payload.avoidStoryHint = examSession.data.phase7.historia;
-            }
-
-            const areaData = await generateExamArea(areaKey, payload);
-
-            if (runId !== examSessionRunId || examSession.status !== 'active') {
-                return false;
-            }
-
-            if (areaKey === 'escucha') {
-                examSession.data.phase1 = (areaData.fase1 || []).slice(0, qCount);
-            } else if (areaKey === 'gramatica') {
-                if (Array.isArray(areaData.fase3) && areaData.fase3.length > 0) {
-                    const targetP3 = getPhaseQuestionCount(3, lengthMode);
-                    const mergedP3 = [...(examSession.data.phase3?.preguntas || []), ...areaData.fase3]
-                        .slice(0, targetP3)
-                        .map((item, idx) => ({ ...item, id: idx + 1 }));
-                    const existingBank = (examSession.data.phase3?.banco_palabras || []).map(c => c.word);
-                    const extraWords = areaData.fase3.map(it => it.palabra_faltante).filter(Boolean);
-                    const rebuiltBank = shuffleArray([...existingBank, ...extraWords]).map((word, idx) => ({
-                        chipId: `p3_chip_${idx + 1}`,
-                        word
-                    }));
-                    examSession.data.phase3 = { preguntas: mergedP3, banco_palabras: rebuiltBank };
-                }
-                examSession.data.phase4 = (areaData.fase4 || []).slice(0, qCount);
-            } else if (areaKey === 'redaccion') {
-                examSession.data.phase5 = (areaData.fase5 || []).slice(0, qCount);
-                examSession.data.phase6 = {
-                    banco_caracteres: areaData.fase6?.banco_caracteres || (examSession.directivesBank || []).map(d => d.valor),
-                    preguntas: (areaData.fase6?.preguntas || []).slice(0, qCount)
-                };
-            } else if (areaKey === 'lectura_vf') {
-                examSession.data.phase7 = {
-                    historia: areaData.fase7?.historia || '',
-                    verdadero_falso: (areaData.fase7?.verdadero_falso || []).slice(0, qCount)
-                };
-            } else if (areaKey === 'lectura_mcq') {
-                examSession.data.phase8 = {
-                    historia: areaData.fase8?.historia || '',
-                    opcion_multiple: (areaData.fase8?.opcion_multiple || []).slice(0, qCount)
-                };
-            }
-
-            examSession.areaStatus[areaKey] = 'ready';
-            delete examSession.areaErrors[areaKey];
-            saveExamState();
-
-            if (examSession.status === 'active') {
-                if (getAreaKeyForPhase(examSession.currentPhase) === areaKey || (areaKey === 'gramatica' && examSession.currentPhase === 3)) {
-                    renderExam();
-                } else {
-                    updateStepperIndicators();
-                }
-            }
-            return true;
-        } catch (err) {
-            if (runId !== examSessionRunId) return false;
-            console.error(`Error cargando área IA "${areaKey}":`, err);
-            examSession.areaStatus[areaKey] = 'error';
-            examSession.areaErrors[areaKey] = err.message || tExam('errors.generateSection');
-            saveExamState();
-
-            if (examSession.status === 'active') {
-                if (getAreaKeyForPhase(examSession.currentPhase) === areaKey) {
-                    renderExam();
-                } else {
-                    updateStepperIndicators();
-                }
-            }
+        const focusWords = allWords.filter(w => {
+            const lNum = Number(w.leccion);
+            if (lNum && selectedSet.has(lNum)) return true;
+            if (!w.leccion && !(w.tocfl && w.tocfl.band) && prefs.includeUnassigned) return true;
             return false;
-        } finally {
-            examAreaPromises.delete(areaKey);
+        });
+
+        const supportWords = allWords.filter(w => {
+            const lNum = Number(w.leccion);
+            return Boolean(lNum && lNum <= maxSelectedLesson && !selectedSet.has(lNum));
+        });
+
+        const focusStructures = allStructs.filter(s => {
+            const lNum = Number(s.leccion);
+            if (lNum && selectedSet.has(lNum)) return true;
+            if (!s.leccion && !(s.tocfl && s.tocfl.band) && prefs.includeUnassigned) return true;
+            return false;
+        });
+
+        return { focusWords, supportWords, allWords, focusStructures, maxSelectedLesson };
+    };
+
+    const generatePinyinLocal = (focusWords = [], supportWords = [], count = 8, difficulty = 'estandar') => {
+        if (count <= 0) return [];
+        const weakSet = getSrsWeakHanziSet();
+        const validFocus = focusWords.filter(w => w.tradicional && w.pinyin);
+        const validSupport = supportWords.filter(w => w.tradicional && w.pinyin);
+
+        const weakFocus = shuffleArray(validFocus.filter(w => weakSet.has(w.tradicional.trim())));
+        const weakSupport = shuffleArray(validSupport.filter(w => weakSet.has(w.tradicional.trim())));
+
+        let orderedPool = [];
+        if (difficulty === 'basico') {
+            orderedPool = [
+                ...weakFocus,
+                ...shuffleArray(validFocus.filter(w => w.tradicional.trim().length <= 2)),
+                ...shuffleArray(validFocus.filter(w => w.tradicional.trim().length > 2)),
+                ...weakSupport,
+                ...shuffleArray(validSupport)
+            ];
+        } else if (difficulty === 'avanzado') {
+            orderedPool = [
+                ...weakFocus,
+                ...shuffleArray(validFocus.filter(w => w.tradicional.trim().length >= 2)),
+                ...shuffleArray(validFocus.filter(w => w.tradicional.trim().length < 2)),
+                ...weakSupport,
+                ...shuffleArray(validSupport.filter(w => w.tradicional.trim().length >= 2)),
+                ...shuffleArray(validSupport)
+            ];
+        } else {
+            orderedPool = [...weakFocus, ...shuffleArray(validFocus), ...weakSupport, ...shuffleArray(validSupport)];
         }
-    })();
 
-    examAreaPromises.set(areaKey, promise);
-    return promise;
-};
-
-/**
- * Prefetch en segundo plano de la siguiente área IA pendiente según el orden de las fases activas.
- */
-const prefetchNextAIArea = (currentPhase) => {
-    const activePhases = examSession.activePhases || [];
-    const currentIdx = activePhases.indexOf(currentPhase);
-    const startSearch = currentIdx >= 0 ? currentIdx + 1 : 0;
-
-    for (let i = startSearch; i < activePhases.length; i++) {
-        const areaKey = getAreaKeyForPhase(activePhases[i]);
-        if (!areaKey) continue;
-        const st = examSession.areaStatus?.[areaKey];
-        if (st === 'idle') {
-            ensureAreaLoaded(areaKey);
-            return;
+        const picked = [];
+        const seen = new Set();
+        for (const w of orderedPool) {
+            if (picked.length >= count) break;
+            const hz = w.tradicional.trim();
+            if (seen.has(hz)) continue;
+            seen.add(hz);
+            picked.push({
+                id: `py_${w.id || hz}`,
+                hanzi: hz,
+                pinyin: w.pinyin.trim(),
+                zhuyin: w.zhuyin || '',
+                targetWords: [hz]
+            });
         }
-        if (st === 'loading') {
-            return;
-        }
-    }
-};
+        return picked;
+    };
 
-/**
- * Inicia un nuevo examen de 8 fases (Local-First + Lazy Prefetch).
- */
-const startNewExam = async () => {
-    if (typeof I18N !== 'undefined' && typeof I18N.ensureLanguageDataLoaded === 'function') {
-        try {
-            await I18N.ensureLanguageDataLoaded();
-            if (typeof invalidateStorageCache === 'function') {
-                invalidateStorageCache();
+    const generateClassifiersLocal = (focusWords = [], supportWords = [], allWords = [], count = 6) => {
+        if (count <= 0) return [];
+        const lookup = (id) => (typeof getWordById === 'function' ? getWordById(id) : allWords.find(w => w.id === id));
+
+        // Build global pool of real classifiers from core.json
+        const allClfsMap = new Map();
+        allWords.forEach(w => {
+            if (w && w.categoria === 'M' && (w.tradicional || '').trim()) {
+                const hz = w.tradicional.trim();
+                if (!allClfsMap.has(hz)) allClfsMap.set(hz, w);
             }
-        } catch (loadErr) {
-            console.warn("Advertencia al verificar paquete de idioma antes del examen:", loadErr);
+        });
+        const allClfChars = Array.from(allClfsMap.keys());
+        if (allClfChars.length < 4) return [];
+
+        const weakSet = getSrsWeakHanziSet();
+        const isWeakNoun = (w) => weakSet.has(w.tradicional.trim());
+        const focusNouns = focusWords.filter(w => w && w.categoria === 'N' && w.clasificador && (w.tradicional || '').trim());
+        const supportNouns = supportWords.filter(w => w && w.categoria === 'N' && w.clasificador && (w.tradicional || '').trim());
+        const candidates = [
+            ...shuffleArray(focusNouns.filter(isWeakNoun)),
+            ...shuffleArray(focusNouns.filter(w => !isWeakNoun(w))),
+            ...shuffleArray(supportNouns.filter(isWeakNoun)),
+            ...shuffleArray(supportNouns.filter(w => !isWeakNoun(w)))
+        ];
+
+        const items = [];
+        const seenNouns = new Set();
+        for (const noun of candidates) {
+            if (items.length >= count) break;
+            const nounHz = noun.tradicional.trim();
+            if (seenNouns.has(nounHz)) continue;
+
+            const clfWord = lookup(noun.clasificador);
+            const correctClf = clfWord ? (clfWord.tradicional || '').trim() : '';
+            if (!correctClf) continue;
+
+            const distractors = shuffleArray(allClfChars.filter(c => c !== correctClf)).slice(0, 3);
+            if (distractors.length < 3) continue;
+
+            const opts = shuffleArray([correctClf, ...distractors]);
+            const ansIdx = opts.indexOf(correctClf);
+            const nounMeaning = (typeof I18N !== 'undefined' && typeof I18N.getWordMeaning === 'function')
+                ? I18N.getWordMeaning(noun)
+                : '';
+
+            seenNouns.add(nounHz);
+            items.push({
+                id: `clf_${noun.id || nounHz}`,
+                noun: nounHz,
+                nounPinyin: noun.pinyin || '',
+                nounMeaning,
+                correctClf,
+                correctClfPinyin: clfWord.pinyin || '',
+                opciones: opts,
+                respuesta_correcta: ansIdx,
+                targetWords: [nounHz, correctClf]
+            });
         }
-    }
-
-    loadExamPrefs();
-    const pools = getExamPools(examPrefs);
-    const activePhases = computeActivePhases(examPrefs.areas);
-    const lengthMode = examPrefs.lengthMode || 'medio';
-    const difficulty = examPrefs.difficulty || 'estandar';
-
-    if (pools.focusWords.length < 3) {
-        showToast(tExam('toasts.selectLessonWithVocab'), "warning");
-        return;
-    }
-
-    examSessionRunId += 1;
-    examAreaPromises.clear();
-    selectedPhase3ChipId = null;
-
-    const count2 = getPhaseQuestionCount(2, lengthMode);
-    const count3 = getPhaseQuestionCount(3, lengthMode);
-    const count6 = getPhaseQuestionCount(6, lengthMode);
-
-    // 1. Generación instantánea local (0 ms, 0 tokens): Fase 2 (Pinyin), Fase 3 (Drag & Drop) y banco Fase 6 (Palabras)
-    const p2 = examPrefs.areas.vocabulario
-        ? generatePhase2Local(pools.focusWords, pools.supportWords, count2, difficulty)
-        : [];
-    const p3Local = examPrefs.areas.gramatica
-        ? generatePhase3Local(pools.focusWords, pools.supportWords, count3, difficulty)
-        : { preguntas: [], banco_palabras: [] };
-    const directivesBank = examPrefs.areas.redaccion
-        ? buildLocalWordDirectivesBank(pools.focusWords, pools.supportWords, count6, difficulty)
-        : [];
-
-    examSession.config = JSON.parse(JSON.stringify(examPrefs));
-    examSession.activePhases = activePhases;
-    examSession.currentPhase = activePhases[0];
-    examSession.directivesBank = directivesBank;
-    examSession.areaStatus = {
-        escucha: examPrefs.areas.escucha ? 'idle' : 'ready',
-        gramatica: examPrefs.areas.gramatica ? 'idle' : 'ready',
-        redaccion: examPrefs.areas.redaccion ? 'idle' : 'ready',
-        lectura_vf: examPrefs.areas.lectura ? 'idle' : 'ready',
-        lectura_mcq: examPrefs.areas.lectura ? 'idle' : 'ready'
-    };
-    examSession.areaErrors = {};
-    examSession.userAnswers = {
-        phase1: {},
-        phase1_plays: {},
-        phase2: {},
-        phase3: {},
-        phase3_chips: {},
-        phase4: {},
-        phase5: {},
-        phase6: {},
-        phase7: {},
-        phase8: {}
-    };
-    examSession.results = null;
-    examSession.data = {
-        phase1: [],
-        phase2: p2,
-        phase3: p3Local,
-        phase4: [],
-        phase5: [],
-        phase6: { banco_caracteres: directivesBank.map(d => d.valor), preguntas: [] },
-        phase7: { historia: '', verdadero_falso: [] },
-        phase8: { historia: '', opcion_multiple: [] }
+        return items;
     };
 
-    // 2. Abrir examen inmediatamente y disparar carga perezosa + prefetch
-    examSession.status = 'active';
-    saveExamState();
-    renderExam();
+    const buildClozeFromBankAndFallback = (bankClozeItems, focusWords, supportWords, count, difficulty) => {
+        if (count <= 0) return { preguntas: [], banco_palabras: [] };
+        const preguntas = bankClozeItems.slice(0, count).map((it, idx) => ({
+            id: it.id || `cd_${idx + 1}`,
+            oracion: it.oracion,
+            palabra_faltante: it.palabra_faltante,
+            targetWords: it.targetWords || [it.palabra_faltante],
+            explanation: it.explanation || null
+        }));
 
-    const firstPhaseArea = getAreaKeyForPhase(examSession.currentPhase);
-    if (firstPhaseArea) {
-        ensureAreaLoaded(firstPhaseArea).then(() => {
-            prefetchNextAIArea(examSession.currentPhase);
+        const distractorPool = [];
+        bankClozeItems.forEach(it => {
+            (it.distractores || []).forEach(d => {
+                if (d && !distractorPool.includes(d)) distractorPool.push(d);
+            });
         });
-    } else {
-        prefetchNextAIArea(examSession.currentPhase);
-        showToast(tExam('toasts.examReady'), "success");
-    }
-};
 
-/**
- * Califica todas las áreas activas del examen (Fases 1..8).
- */
-const finishAndEvaluateExam = async () => {
-    const loadingAreas = getActiveAIAreas().filter(a => examSession.areaStatus?.[a] === 'loading');
-    if (loadingAreas.length > 0) {
-        showToast(tExam('toasts.waitLoadingSection'), 'warning');
-        return;
-    }
-
-    const missingPhases = checkIncompletePhases();
-    if (missingPhases.length > 0) {
-        const confirmMsg = tExam('confirm.incompletePhases', { phases: missingPhases.join(', ') });
-        if (!confirm(confirmMsg)) {
-            return;
+        // Fallback to core.json examples only if bank had fewer items than requested
+        if (preguntas.length < count) {
+            const usedSentences = new Set(preguntas.map(p => p.oracion));
+            const usedWords = new Set(preguntas.map(p => p.palabra_faltante));
+            const fallbackWords = shuffleArray([...focusWords, ...supportWords]);
+            for (const w of fallbackWords) {
+                if (preguntas.length >= count) break;
+                const target = (w?.tradicional || '').trim();
+                if (!target || target.length > 5 || usedWords.has(target) || !Array.isArray(w.ejemplos)) continue;
+                for (const rawEx of w.ejemplos) {
+                    const main = String(rawEx || '').split(/\s*[—–]\s*|\s+-\s+/)[0].trim();
+                    if (!main || !/[\u4e00-\u9fff]/.test(main) || !main.includes(target) || main.length <= target.length + 2) continue;
+                    const masked = main.replace(target, '[ ___ ]');
+                    if (usedSentences.has(masked)) continue;
+                    usedSentences.add(masked);
+                    usedWords.add(target);
+                    preguntas.push({
+                        id: `cd_fb_${w.id || preguntas.length}`,
+                        oracion: masked,
+                        palabra_faltante: target,
+                        targetWords: [target],
+                        explanation: null
+                    });
+                    break;
+                }
+            }
         }
-    }
 
-    const activePhases = examSession.activePhases || [1, 2, 3, 4, 5, 6, 7, 8];
-    const hasWriting = activePhases.includes(5) || activePhases.includes(6);
+        const extraDistractorsCount = difficulty === 'basico' ? 0 : (difficulty === 'avanzado' ? 3 : 2);
+        const bankWords = preguntas.map(p => p.palabra_faltante);
+        const bankSet = new Set(bankWords);
+        for (const d of shuffleArray(distractorPool)) {
+            if (bankWords.length >= preguntas.length + extraDistractorsCount) break;
+            if (!bankSet.has(d)) {
+                bankSet.add(d);
+                bankWords.push(d);
+            }
+        }
 
-    if (hasWriting) {
-        examSession.status = 'evaluating';
-        examSession.loadingMessage = tExam('loading.evaluatingWriting');
-        saveExamState();
-        renderExam();
-    }
+        const banco_palabras = shuffleArray(bankWords).map((word, idx) => ({
+            chipId: `cloze_chip_${idx + 1}`,
+            word
+        }));
 
-    const noAnsLabel = tExam('eval.noAnswer');
-    const trueLabel = tExam('eval.trueLabel');
-    const falseLabel = tExam('eval.falseLabel');
+        return { preguntas, banco_palabras };
+    };
 
-    try {
-        // Fase 1: Comprensión Auditiva
-        let scoreP1 = 0;
-        const p1Details = (examSession.data.phase1 || []).map(q => {
-            const userAns = (examSession.userAnswers.phase1 || {})[q.id];
-            const expected = q.respuesta_correcta;
-            const isCorrect = userAns === expected;
-            if (isCorrect) scoreP1 += 1;
-            return {
-                id: q.id,
-                tipo: q.tipo || 'dialogo',
-                turnos: q.turnos || [],
-                pregunta: q.pregunta,
-                userAnswer: userAns || noAnsLabel,
-                correctAnswer: expected,
-                isCorrect
-            };
+    // ----------------------------------------------------------
+    // Local Tokenization + SyntaxEngine Check for Writing Prompts
+    // ----------------------------------------------------------
+    const tokenizeChineseGreedy = (text, wordIndex) => {
+        const clean = String(text || '').trim();
+        const tokens = [];
+        let i = 0;
+        while (i < clean.length) {
+            let matched = null;
+            const maxLen = Math.min(6, clean.length - i);
+            for (let len = maxLen; len >= 1; len--) {
+                const slice = clean.slice(i, i + len);
+                if (wordIndex.has(slice)) {
+                    matched = wordIndex.get(slice);
+                    break;
+                }
+            }
+            if (matched) {
+                tokens.push(matched);
+                i += matched.tradicional.length;
+            } else {
+                const ch = clean[i];
+                if (/[\u4e00-\u9fff]/.test(ch)) {
+                    tokens.push({ id: `anon_${ch}`, tradicional: ch, categoria: 'N' });
+                }
+                i += 1;
+            }
+        }
+        return tokens;
+    };
+
+    const runLocalSyntaxAudit = (rawAnswer) => {
+        if (typeof window === 'undefined' || !window.SyntaxEngine) return [];
+        const text = String(rawAnswer || '').trim();
+        if (!text || !/[\u4e00-\u9fff]/.test(text)) return [];
+
+        const allWords = (typeof getAllWords === 'function') ? getAllWords() : [];
+        const wordIndex = new Map();
+        allWords.forEach(w => {
+            if (w && w.tradicional) {
+                const hz = w.tradicional.trim();
+                if (!wordIndex.has(hz)) wordIndex.set(hz, w);
+            }
         });
 
-        // Fase 2: Escribir Pinyin
-        let scoreP2 = 0;
-        const p2Details = (examSession.data.phase2 || []).map(q => {
-            const userAns = (examSession.userAnswers.phase2[q.id] || '').trim();
-            const expected = q.pinyin;
-            const isCorrect = verifyPhase2Answer(expected, userAns);
-            if (isCorrect) scoreP2 += 1;
-            return {
-                id: q.id,
-                hanzi: q.hanzi,
-                userAnswer: userAns || noAnsLabel,
-                correctAnswer: expected,
-                isCorrect
-            };
-        });
+        const clauses = text.split(/[，。？！；、,.?!;\n]+/).map(c => c.trim()).filter(Boolean);
+        const foundIssues = [];
+        const seenCodes = new Set();
 
-        // Fase 3: Completar Frases (Drag & Drop)
-        let scoreP3 = 0;
-        const p3Details = (examSession.data.phase3?.preguntas || []).map(q => {
-            const userAns = (examSession.userAnswers.phase3[q.id] || '').trim();
-            const expected = (q.palabra_faltante || '').trim();
-            const isCorrect = userAns === expected;
-            if (isCorrect) scoreP3 += 1;
-            return {
-                id: q.id,
-                oracion: q.oracion,
-                userAnswer: userAns || noAnsLabel,
-                correctAnswer: expected,
-                isCorrect
-            };
-        });
-
-        // Fase 4: Selección Múltiple Gramatical
-        let scoreP4 = 0;
-        const p4Details = (examSession.data.phase4 || []).map(q => {
-            const userAns = examSession.userAnswers.phase4[q.id];
-            const expected = q.opcion_correcta;
-            const isCorrect = userAns === expected;
-            if (isCorrect) scoreP4 += 1;
-            return {
-                id: q.id,
-                oracion: q.oracion,
-                userAnswer: userAns || noAnsLabel,
-                correctAnswer: expected,
-                isCorrect
-            };
-        });
-
-        // Fase 7: Comprensión Lectora (Verdadero / Falso)
-        let scoreP7 = 0;
-        const p7Details = (examSession.data.phase7?.verdadero_falso || []).map(q => {
-            const userAns = examSession.userAnswers.phase7[q.id];
-            const expected = q.es_verdadera;
-            const isCorrect = userAns === expected;
-            if (isCorrect) scoreP7 += 1;
-            return {
-                id: q.id,
-                afirmacion: q.afirmacion,
-                userAnswer: userAns === undefined ? noAnsLabel : (userAns ? trueLabel : falseLabel),
-                correctAnswer: expected ? trueLabel : falseLabel,
-                isCorrect
-            };
-        });
-
-        // Fase 8: Comprensión Lectora (Opción Múltiple)
-        let scoreP8 = 0;
-        const p8Details = (examSession.data.phase8?.opcion_multiple || []).map(q => {
-            const userAns = examSession.userAnswers.phase8[q.id];
-            const expected = q.respuesta_correcta;
-            const isCorrect = userAns === expected;
-            if (isCorrect) scoreP8 += 1;
-            return {
-                id: q.id,
-                pregunta: q.pregunta,
-                userAnswer: userAns || noAnsLabel,
-                correctAnswer: expected,
-                isCorrect
-            };
-        });
-
-        // Fases 5 y 6: Evaluación con IA (con pre-filtrado local en evaluateExamAIAnswers)
-        let scoreP5 = 0;
-        let scoreP6 = 0;
-        let p5Details = [];
-        let p6Details = [];
-        let aiSummary = tExam('eval.defaultSummary');
-
-        if (hasWriting) {
-            const p5Submissions = (examSession.data.phase5 || []).map(q => ({
-                id: q.id,
-                escenario: q.escenario,
-                pregunta: q.pregunta,
-                ejemplo_respuesta: q.ejemplo_respuesta || '',
-                respuesta_usuario: examSession.userAnswers.phase5[q.id] || ''
-            }));
-
-            const p6Submissions = (examSession.data.phase6?.preguntas || []).map(q => ({
-                id: q.id,
-                caracter_asignado: q.caracter_asignado,
-                pregunta: q.pregunta,
-                ejemplo_respuesta: q.ejemplo_respuesta || '',
-                respuesta_usuario: examSession.userAnswers.phase6[q.id] || ''
-            }));
-
-            let aiEvaluation = null;
+        clauses.forEach(clause => {
+            const tokens = tokenizeChineseGreedy(clause, wordIndex);
+            if (tokens.length < 2) return;
             try {
-                aiEvaluation = await evaluateExamAIAnswers(p5Submissions, p6Submissions);
-            } catch (evalErr) {
-                console.warn("Fallo al contactar IA para evaluar Fases 5 y 6, usando fallback:", evalErr);
-                aiEvaluation = {
-                    fase5_evaluacion: p5Submissions.map(s => ({
-                        id: s.id,
-                        es_correcta: s.respuesta_usuario.trim().length > 1,
-                        puntaje: s.respuesta_usuario.trim().length > 1 ? 1.0 : 0.0,
-                        comentario: s.respuesta_usuario.trim().length > 1
-                            ? tExam('eval.answerRecorded')
-                            : tExam('eval.noAnswerProvided'),
-                        correccion_sugerida: s.ejemplo_respuesta || ""
-                    })),
-                    fase6_evaluacion: p6Submissions.map(s => {
-                        const hasReply = s.respuesta_usuario.trim().length > 1;
-                        return {
-                            id: s.id,
-                            es_correcta: hasReply,
-                            uso_caracter_banco: hasReply,
-                            puntaje: hasReply ? 1.0 : 0.0,
-                            comentario: hasReply
-                                ? tExam('eval.answerRecorded')
-                                : tExam('eval.noAnswerProvided'),
-                            correccion_sugerida: s.ejemplo_respuesta || ""
-                        };
-                    }),
-                    resumen_general: tExam('eval.examCompleted')
-                };
+                const syntagmas = window.SyntaxEngine.detectSyntagmas(tokens);
+                const result = window.SyntaxEngine.validateSlotOrder(syntagmas, tokens);
+                (result?.issues || []).forEach(iss => {
+                    const key = `${iss.code}_${clause}`;
+                    if (!seenCodes.has(key)) {
+                        seenCodes.add(key);
+                        foundIssues.push({
+                            clause,
+                            severity: iss.severity || 'warning',
+                            title: iss.title || iss.code,
+                            message: iss.message || ''
+                        });
+                    }
+                });
+            } catch (err) {
+                console.warn('SyntaxEngine audit skipped:', err);
+            }
+        });
+
+        return foundIssues;
+    };
+
+    // ----------------------------------------------------------
+    // Start New Local-First Exam (0 AI calls)
+    // ----------------------------------------------------------
+    const startNewExam = async () => {
+        loadExamPrefs();
+        const pools = getExamPools(examPrefs);
+        if (pools.focusWords.length < 3) {
+            if (typeof showToast === 'function') showToast(tExam('toasts.selectLessonWithVocab'), 'warning');
+            return;
+        }
+
+        const activeAreas = computeActiveAreas(examPrefs.areas);
+        const counts = getCountsConfig(examPrefs);
+        const difficulty = examPrefs.difficulty || 'estandar';
+        const hist = loadAcccHistory();
+
+        examSession = createEmptySession();
+        examSession.status = 'loading';
+        examSession.config = JSON.parse(JSON.stringify(examPrefs));
+        examSession.activeAreas = activeAreas;
+        examSession.currentArea = activeAreas[0];
+        renderExam();
+
+        try {
+            const banks = await loadAcccBanksForLessons(examPrefs.selectedLessons);
+
+            const mergeField = (key) => {
+                const out = [];
+                banks.forEach(b => {
+                    if (Array.isArray(b[key])) out.push(...b[key]);
+                });
+                return out;
+            };
+
+            const lmPool = mergeField('listeningMcq');
+            const ldPool = mergeField('listeningDictation');
+            const cdPool = mergeField('clozeDrag');
+            const ssPool = mergeField('sentenceScramble');
+            const esPool = mergeField('errorSpotting');
+            const dcPool = mergeField('dialogueComplete');
+            const rvfPool = mergeField('readingVF');
+            const rmPool = mergeField('readingMcq');
+            const wrPool = mergeField('writingPrompts');
+
+            examSession.data.listeningMcq = examPrefs.areas.escucha
+                ? pickAcccItems(lmPool, counts.listeningMcq, difficulty, hist.itemStats)
+                : [];
+            examSession.data.listeningDictation = examPrefs.areas.escucha
+                ? pickAcccItems(ldPool, counts.listeningDictation, difficulty, hist.itemStats)
+                : [];
+
+            examSession.data.pinyin = examPrefs.areas.lexico
+                ? generatePinyinLocal(pools.focusWords, pools.supportWords, counts.pinyin, difficulty)
+                : [];
+            examSession.data.classifiers = examPrefs.areas.lexico
+                ? generateClassifiersLocal(pools.focusWords, pools.supportWords, pools.allWords, counts.classifiers)
+                : [];
+
+            const pickedCloze = examPrefs.areas.gramatica
+                ? pickAcccItems(cdPool, counts.clozeDrag, difficulty, hist.itemStats)
+                : [];
+            examSession.data.cloze = examPrefs.areas.gramatica
+                ? buildClozeFromBankAndFallback(pickedCloze, pools.focusWords, pools.supportWords, counts.clozeDrag, difficulty)
+                : { preguntas: [], banco_palabras: [] };
+            examSession.data.sentenceScramble = examPrefs.areas.gramatica
+                ? pickAcccItems(ssPool, counts.sentenceScramble, difficulty, hist.itemStats).map(it => ({
+                    ...it,
+                    shuffledFichas: shuffleArray(it.fichas || [])
+                }))
+                : [];
+            examSession.data.errorSpotting = examPrefs.areas.gramatica
+                ? pickAcccItems(esPool, counts.errorSpotting, difficulty, hist.itemStats)
+                : [];
+
+            examSession.data.dialogueComplete = examPrefs.areas.lectura
+                ? pickAcccItems(dcPool, counts.dialogueComplete, difficulty, hist.itemStats)
+                : [];
+            examSession.data.readingVF = examPrefs.areas.lectura
+                ? pickAcccItems(rvfPool, counts.readingVF, difficulty, hist.itemStats)
+                : [];
+            examSession.data.readingMcq = examPrefs.areas.lectura
+                ? pickAcccItems(rmPool, counts.readingMcq, difficulty, hist.itemStats)
+                : [];
+
+            examSession.data.writingPrompts = examPrefs.areas.produccion
+                ? pickAcccItems(wrPool, counts.writingPrompts, difficulty, hist.itemStats)
+                : [];
+
+            // Remove any active area that ended up with 0 items
+            const nonEmptyAreas = activeAreas.filter(a => getAreaTotals(a).total > 0);
+            if (nonEmptyAreas.length === 0) {
+                examSession.status = 'idle';
+                if (typeof showToast === 'function') showToast(tExam('toasts.noBankItems'), 'warning');
+                renderExam();
+                return;
             }
 
-            const p5EvalMap = new Map((aiEvaluation.fase5_evaluacion || []).map(item => [item.id, item]));
-            p5Details = (examSession.data.phase5 || []).map(q => {
-                const ev = p5EvalMap.get(q.id) || { puntaje: 0, es_correcta: false, comentario: '' };
-                scoreP5 += (ev.puntaje || 0);
-                return {
-                    id: q.id,
-                    escenario: q.escenario,
-                    pregunta: q.pregunta,
-                    userAnswer: examSession.userAnswers.phase5[q.id] || noAnsLabel,
-                    eval: ev
-                };
-            });
+            examSession.activeAreas = nonEmptyAreas;
+            examSession.currentArea = nonEmptyAreas[0];
+            examSession.status = 'active';
+            selectedClozeChipId = null;
+            saveExamState();
+            renderExam();
+            if (typeof showToast === 'function') showToast(tExam('toasts.examReady'), 'success');
+        } catch (err) {
+            console.error('Error loading local ACCC banks:', err);
+            examSession.status = 'idle';
+            saveExamState();
+            renderExam();
+            if (typeof showToast === 'function') showToast(tExam('errors.loadLocalBank'), 'error');
+        }
+    };
 
-            const p6EvalMap = new Map((aiEvaluation.fase6_evaluacion || []).map(item => [item.id, item]));
-            p6Details = (examSession.data.phase6?.preguntas || []).map(q => {
-                const ev = p6EvalMap.get(q.id) || { puntaje: 0, es_correcta: false, comentario: '' };
-                scoreP6 += (ev.puntaje || 0);
-                return {
-                    id: q.id,
-                    caracter_asignado: q.caracter_asignado,
-                    pregunta: q.pregunta,
-                    userAnswer: examSession.userAnswers.phase6[q.id] || noAnsLabel,
-                    eval: ev
-                };
-            });
+    const getAreaTotals = (areaKey) => {
+        const d = examSession.data || {};
+        const a = examSession.answers || {};
+        let total = 0;
+        let answered = 0;
 
-            if (aiEvaluation.resumen_general) {
-                aiSummary = aiEvaluation.resumen_general;
+        if (areaKey === 'escucha') {
+            (d.listeningMcq || []).forEach(it => { total++; if (a.listeningMcq?.[it.id] !== undefined) answered++; });
+            (d.listeningDictation || []).forEach(it => { total++; if ((a.listeningDictation?.[it.id] || '').trim()) answered++; });
+        } else if (areaKey === 'lexico') {
+            (d.pinyin || []).forEach(it => { total++; if ((a.pinyin?.[it.id] || '').trim()) answered++; });
+            (d.classifiers || []).forEach(it => { total++; if (a.classifiers?.[it.id] !== undefined) answered++; });
+        } else if (areaKey === 'gramatica') {
+            (d.cloze?.preguntas || []).forEach(it => { total++; if ((a.cloze?.[it.id] || '').trim()) answered++; });
+            (d.sentenceScramble || []).forEach(it => {
+                total++;
+                const picked = a.sentenceScramble?.[it.id] || [];
+                if (picked.length > 0) answered++;
+            });
+            (d.errorSpotting || []).forEach(it => {
+                total++;
+                const st = a.errorSpotting?.[it.id];
+                if (st && Number.isInteger(st.segmentIdx) && Number.isInteger(st.correctionIdx)) answered++;
+            });
+        } else if (areaKey === 'lectura') {
+            (d.dialogueComplete || []).forEach(it => { total++; if (a.dialogueComplete?.[it.id] !== undefined) answered++; });
+            (d.readingVF || []).forEach(s => (s.verdadero_falso || []).forEach(q => {
+                total++;
+                if (a.readingVF?.[q.id] !== undefined) answered++;
+            }));
+            (d.readingMcq || []).forEach(s => (s.opcion_multiple || []).forEach(q => {
+                total++;
+                if (a.readingMcq?.[q.id] !== undefined) answered++;
+            }));
+        } else if (areaKey === 'produccion') {
+            (d.writingPrompts || []).forEach(it => { total++; if ((a.writingPrompts?.[it.id] || '').trim()) answered++; });
+        }
+
+        return { total, answered, completed: total > 0 && answered >= total, label: `${answered}/${total}` };
+    };
+
+    // ----------------------------------------------------------
+    // Grading (Objective Local + Automatic AI for Writing + Auto SRS)
+    // ----------------------------------------------------------
+    const finishAndEvaluateExam = async () => {
+        if (window.AppTTS && typeof window.AppTTS.stop === 'function') window.AppTTS.stop();
+        if (window.AppSTT && typeof window.AppSTT.stop === 'function') window.AppSTT.stop();
+
+        const incomplete = [];
+        examSession.activeAreas.forEach(area => {
+            const st = getAreaTotals(area);
+            if (!st.completed) incomplete.push(`${getAreaLabel(area)} (${st.label})`);
+        });
+        if (incomplete.length > 0) {
+            if (!confirm(tExam('confirm.incompletePhases', { phases: incomplete.join(', ') }))) {
+                return;
             }
         }
 
-        const maxByPhase = {
-            1: (examSession.data.phase1 || []).length,
-            2: (examSession.data.phase2 || []).length,
-            3: (examSession.data.phase3?.preguntas || []).length,
-            4: (examSession.data.phase4 || []).length,
-            5: (examSession.data.phase5 || []).length,
-            6: (examSession.data.phase6?.preguntas || []).length,
-            7: (examSession.data.phase7?.verdadero_falso || []).length,
-            8: (examSession.data.phase8?.opcion_multiple || []).length
+        const d = examSession.data;
+        const a = examSession.answers;
+        const hist = loadAcccHistory();
+        const now = Date.now();
+        const missedWordsMap = new Map(); // hanzi -> Set<'listening'|'production'>
+        const missedGrammarSet = new Set();
+
+        const trackHistoryAndMiss = (id, isCorrect, targetWords, targetGrammar, skill) => {
+            if (id) {
+                const prev = hist.itemStats[id] || { count: 0 };
+                hist.itemStats[id] = { lastSeenAt: now, lastCorrect: isCorrect, count: (prev.count || 0) + 1 };
+            }
+            if (!isCorrect) {
+                (targetWords || []).forEach(w => {
+                    if (!missedWordsMap.has(w)) missedWordsMap.set(w, new Set());
+                    missedWordsMap.get(w).add(skill);
+                });
+                if (targetGrammar) missedGrammarSet.add(targetGrammar);
+            }
         };
 
-        const scoreByPhase = {
-            1: scoreP1,
-            2: scoreP2,
-            3: scoreP3,
-            4: scoreP4,
-            5: scoreP5,
-            6: scoreP6,
-            7: scoreP7,
-            8: scoreP8
+        const areaScores = {
+            escucha: { score: 0, max: 0 },
+            lexico: { score: 0, max: 0 },
+            gramatica: { score: 0, max: 0 },
+            lectura: { score: 0, max: 0 },
+            produccion: { score: 0, max: 0 }
         };
 
-        let totalPoints = 0;
-        let maxPoints = 0;
-        activePhases.forEach(p => {
-            totalPoints += (scoreByPhase[p] || 0);
-            maxPoints += (maxByPhase[p] || 0);
+        const details = {
+            listeningMcq: [],
+            listeningDictation: [],
+            pinyin: [],
+            classifiers: [],
+            cloze: [],
+            sentenceScramble: [],
+            errorSpotting: [],
+            dialogueComplete: [],
+            readingVF: [],
+            readingMcq: [],
+            writingPrompts: []
+        };
+
+        // 1. Escucha: MCQ + Dictation
+        (d.listeningMcq || []).forEach(it => {
+            const userIdx = a.listeningMcq?.[it.id];
+            const isCorrect = userIdx === it.respuesta_correcta;
+            areaScores.escucha.max += 1;
+            if (isCorrect) areaScores.escucha.score += 1;
+            trackHistoryAndMiss(it.id, isCorrect, it.targetWords, it.targetGrammar, 'listening');
+            details.listeningMcq.push({ item: it, userIdx, isCorrect });
         });
-        totalPoints = Math.round(totalPoints * 10) / 10;
-        const percentage = maxPoints > 0 ? Math.round((totalPoints / maxPoints) * 100) : 0;
+
+        (d.listeningDictation || []).forEach(it => {
+            const mode = a.listeningDictationMode?.[it.id] || 'hanzi';
+            const rawAns = String(a.listeningDictation?.[it.id] || '').trim();
+            let isCorrect = false;
+            if (rawAns) {
+                if (mode === 'pinyin') {
+                    isCorrect = verifyPinyinAnswer(it.pinyin, rawAns);
+                } else {
+                    const cleanUser = stripHanziPunct(rawAns);
+                    const acceptable = [it.texto, ...(it.aceptables_hanzi || [])].map(stripHanziPunct).filter(Boolean);
+                    isCorrect = acceptable.includes(cleanUser);
+                }
+            }
+            areaScores.escucha.max += 1;
+            if (isCorrect) areaScores.escucha.score += 1;
+            trackHistoryAndMiss(it.id, isCorrect, it.targetWords, it.targetGrammar, 'listening');
+            details.listeningDictation.push({ item: it, mode, userAnswer: rawAns, isCorrect });
+        });
+
+        // 2. Léxico y Tonos: Pinyin + Classifiers
+        (d.pinyin || []).forEach(it => {
+            const rawAns = String(a.pinyin?.[it.id] || '').trim();
+            const isCorrect = verifyPinyinAnswer(it.pinyin, rawAns);
+            areaScores.lexico.max += 1;
+            if (isCorrect) areaScores.lexico.score += 1;
+            trackHistoryAndMiss(it.id, isCorrect, it.targetWords, null, 'production');
+            details.pinyin.push({ item: it, userAnswer: rawAns, isCorrect });
+        });
+
+        (d.classifiers || []).forEach(it => {
+            const userIdx = a.classifiers?.[it.id];
+            const isCorrect = userIdx === it.respuesta_correcta;
+            areaScores.lexico.max += 1;
+            if (isCorrect) areaScores.lexico.score += 1;
+            trackHistoryAndMiss(it.id, isCorrect, it.targetWords, `${it.correctClf} + ${it.noun}`, 'production');
+            details.classifiers.push({ item: it, userIdx, isCorrect });
+        });
+
+        // 3. Gramática Activa: Cloze + Sentence Scramble + Error Spotting
+        (d.cloze?.preguntas || []).forEach(it => {
+            const userAns = String(a.cloze?.[it.id] || '').trim();
+            const isCorrect = userAns === String(it.palabra_faltante || '').trim();
+            areaScores.gramatica.max += 1;
+            if (isCorrect) areaScores.gramatica.score += 1;
+            trackHistoryAndMiss(it.id, isCorrect, it.targetWords, it.targetGrammar, 'production');
+            details.cloze.push({ item: it, userAnswer: userAns, isCorrect });
+        });
+
+        (d.sentenceScramble || []).forEach(it => {
+            const chosenIndices = Array.isArray(a.sentenceScramble?.[it.id]) ? a.sentenceScramble[it.id] : [];
+            const chips = it.shuffledFichas || it.fichas || [];
+            const assembled = chosenIndices.map(i => chips[i] || '').join('');
+            const cleanAssembled = stripHanziPunct(assembled);
+            const validClean = (it.respuestas_validas || []).map(stripHanziPunct).filter(Boolean);
+            const isCorrect = Boolean(cleanAssembled) && validClean.includes(cleanAssembled);
+            areaScores.gramatica.max += 1;
+            if (isCorrect) areaScores.gramatica.score += 1;
+            trackHistoryAndMiss(it.id, isCorrect, it.targetWords, it.targetGrammar, 'production');
+            details.sentenceScramble.push({ item: it, userAnswer: assembled, isCorrect });
+        });
+
+        (d.errorSpotting || []).forEach(it => {
+            const st = a.errorSpotting?.[it.id] || { segmentIdx: null, correctionIdx: null };
+            const segOk = st.segmentIdx === it.indice_error;
+            const corrOk = st.correctionIdx === it.correccion_correcta;
+            const pts = (segOk && corrOk) ? 1 : (segOk ? 0.5 : 0);
+            areaScores.gramatica.max += 1;
+            areaScores.gramatica.score += pts;
+            trackHistoryAndMiss(it.id, pts === 1, it.targetWords, it.targetGrammar, 'production');
+            details.errorSpotting.push({ item: it, state: st, segOk, corrOk, pts });
+        });
+
+        // 4. Lectura y Diálogos
+        (d.dialogueComplete || []).forEach(it => {
+            const userIdx = a.dialogueComplete?.[it.id];
+            const isCorrect = userIdx === it.respuesta_correcta;
+            areaScores.lectura.max += 1;
+            if (isCorrect) areaScores.lectura.score += 1;
+            trackHistoryAndMiss(it.id, isCorrect, it.targetWords, it.targetGrammar, 'production');
+            details.dialogueComplete.push({ item: it, userIdx, isCorrect });
+        });
+
+        (d.readingVF || []).forEach(story => {
+            let storyAllOk = true;
+            const qResults = (story.verdadero_falso || []).map(q => {
+                const userVal = a.readingVF?.[q.id];
+                const isCorrect = userVal === q.es_verdadera;
+                areaScores.lectura.max += 1;
+                if (isCorrect) areaScores.lectura.score += 1;
+                else storyAllOk = false;
+                return { question: q, userVal, isCorrect };
+            });
+            trackHistoryAndMiss(story.id, storyAllOk, story.targetWords, null, 'production');
+            details.readingVF.push({ story, qResults });
+        });
+
+        (d.readingMcq || []).forEach(story => {
+            let storyAllOk = true;
+            const qResults = (story.opcion_multiple || []).map(q => {
+                const userIdx = a.readingMcq?.[q.id];
+                const isCorrect = userIdx === q.respuesta_correcta;
+                areaScores.lectura.max += 1;
+                if (isCorrect) areaScores.lectura.score += 1;
+                else storyAllOk = false;
+                return { question: q, userIdx, isCorrect };
+            });
+            trackHistoryAndMiss(story.id, storyAllOk, story.targetWords, null, 'production');
+            details.readingMcq.push({ story, qResults });
+        });
+
+        // 5. Escritura — Prepare items (required words + local checks + automatic AI grading)
+        (d.writingPrompts || []).forEach(it => {
+            const userAns = String(a.writingPrompts?.[it.id] || '').trim();
+            const reqWords = it.palabras_obligatorias || [];
+            const reqStatus = reqWords.map(w => ({ word: w, present: userAns.includes(w) }));
+            const syntaxIssues = runLocalSyntaxAudit(userAns);
+            const hasHanzi = /[\u4e00-\u9fff]/.test(userAns);
+            const allReqPresent = reqStatus.every(r => r.present);
+
+            let localScore = 0;
+            if (hasHanzi) {
+                localScore = (allReqPresent && syntaxIssues.every(s => s.severity !== 'error')) ? 1 : 0.5;
+            }
+            areaScores.produccion.max += 1;
+            areaScores.produccion.score += localScore;
+            if (!hasHanzi || !allReqPresent) {
+                trackHistoryAndMiss(it.id, false, it.targetWords, it.estructura_objetivo, 'production');
+            } else {
+                trackHistoryAndMiss(it.id, true, it.targetWords, it.estructura_objetivo, 'production');
+            }
+
+            details.writingPrompts.push({
+                item: it,
+                userAnswer: userAns,
+                reqStatus,
+                syntaxIssues,
+                localScore,
+                aiEval: null
+            });
+        });
+
+        // Match missed words against core.json
+        const allWords = (typeof getAllWords === 'function') ? getAllWords() : [];
+        const matchedMissedCards = [];
+        const seenCardIds = new Set();
+        missedWordsMap.forEach((skillsSet, hanzi) => {
+            const match = allWords.find(w => w.tradicional === hanzi || (w.tradicional || '').split('/').map(s => s.trim()).includes(hanzi));
+            if (match && !seenCardIds.has(match.id)) {
+                seenCardIds.add(match.id);
+                matchedMissedCards.push({ word: match, skills: Array.from(skillsSet) });
+            }
+        });
+
+        const totalScore = Math.round(Object.values(areaScores).reduce((s, x) => s + x.score, 0) * 10) / 10;
+        const maxScore = Object.values(areaScores).reduce((s, x) => s + x.max, 0);
+        const percentage = maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : 0;
+
+        hist.attempts.push({
+            at: new Date().toISOString(),
+            lessons: [...(examSession.config?.selectedLessons || [])],
+            difficulty: examSession.config?.difficulty || 'estandar',
+            score: totalScore,
+            maxScore,
+            percentage
+        });
+        if (hist.attempts.length > 40) hist.attempts = hist.attempts.slice(-40);
+        saveAcccHistory(hist);
 
         examSession.results = {
-            scores: {
-                phase1: scoreP1,
-                phase2: scoreP2,
-                phase3: scoreP3,
-                phase4: scoreP4,
-                phase5: scoreP5,
-                phase6: scoreP6,
-                phase7: scoreP7,
-                phase8: scoreP8,
-                maxByPhase,
-                totalPoints,
-                maxPoints,
-                percentage
-            },
-            details: {
-                phase1: p1Details,
-                phase2: p2Details,
-                phase3: p3Details,
-                phase4: p4Details,
-                phase5: p5Details,
-                phase6: p6Details,
-                phase7: p7Details,
-                phase8: p8Details
-            },
-            aiSummary
+            areaScores,
+            totalScore,
+            maxScore,
+            percentage,
+            details,
+            matchedMissedCards,
+            missedGrammar: Array.from(missedGrammarSet),
+            aiSummary: ''
         };
+        examSession.aiEvalState = 'idle';
+        examSession.aiEvalError = '';
+        examSession.srsSynced = false;
 
+        // Automatic AI grading for answered writing prompts (1 single call)
+        const answeredWriting = details.writingPrompts.filter(wp => /[\u4e00-\u9fff]/.test(wp.userAnswer || ''));
+        if (answeredWriting.length > 0 && typeof evaluateExamAIAnswers === 'function') {
+            examSession.status = 'evaluating';
+            examSession.aiEvalState = 'loading';
+            destroyScrambleSortables();
+            renderExam();
+            try {
+                const payload = answeredWriting.map(wp => ({
+                    id: wp.item.id,
+                    escenario: wp.item.escenario,
+                    pregunta: wp.item.pregunta,
+                    palabras_obligatorias: wp.item.palabras_obligatorias || [],
+                    estructura_objetivo: wp.item.estructura_objetivo || '',
+                    respuestas_modelo: wp.item.respuestas_modelo || [],
+                    respuesta_usuario: wp.userAnswer
+                }));
+                const aiRes = await evaluateExamAIAnswers(payload);
+                const evMap = new Map((aiRes.evaluaciones || []).map(ev => [ev.id, ev]));
+                details.writingPrompts.forEach(wp => {
+                    if (evMap.has(wp.item.id)) {
+                        wp.aiEval = evMap.get(wp.item.id);
+                    }
+                });
+                examSession.results.aiSummary = aiRes.resumen_general || '';
+                examSession.aiEvalState = 'done';
+                recomputeTotalsFromResults();
+            } catch (err) {
+                console.warn('Automatic writing AI eval failed:', err);
+                examSession.aiEvalState = 'error';
+                examSession.aiEvalError = tExam('writing.evalUnavailable');
+            }
+        }
+
+        // Automatically sync missed words to AppSRS
+        if (matchedMissedCards.length > 0) {
+            syncMissedWordsToSRS();
+        }
+
+        destroyScrambleSortables();
         examSession.status = 'completed';
         saveExamState();
         renderExam();
-        showToast(tExam('toasts.gradedSuccess'), "success");
-    } catch (error) {
-        console.error("Error durante la evaluación del examen:", error);
-        examSession.status = 'active';
-        saveExamState();
+        if (typeof showToast === 'function') showToast(tExam('toasts.gradedSuccess'), 'success');
+    };
+
+    const recomputeTotalsFromResults = () => {
+        if (!examSession.results) return;
+        const r = examSession.results;
+        let prodScore = 0;
+        let prodMax = 0;
+        (r.details.writingPrompts || []).forEach(wp => {
+            prodMax += 1;
+            prodScore += wp.aiEval ? Number(wp.aiEval.puntaje || 0) : Number(wp.localScore || 0);
+        });
+        r.areaScores.produccion = { score: Math.round(prodScore * 10) / 10, max: prodMax };
+        r.totalScore = Math.round(Object.values(r.areaScores).reduce((s, x) => s + x.score, 0) * 10) / 10;
+        r.maxScore = Object.values(r.areaScores).reduce((s, x) => s + x.max, 0);
+        r.percentage = r.maxScore > 0 ? Math.round((r.totalScore / r.maxScore) * 100) : 0;
+    };
+
+    const runOptionalAIWritingEvaluation = async () => {
+        if (!examSession.results) return;
+        const writingEntries = (examSession.results.details.writingPrompts || [])
+            .filter(wp => (wp.userAnswer || '').trim().length > 0);
+        if (writingEntries.length === 0) return;
+
+        examSession.aiEvalState = 'loading';
+        examSession.aiEvalError = '';
         renderExam();
-        showToast(
-            tExam('toasts.gradingError', { error: error.message }),
-            "error"
-        );
-    }
-};
 
-const checkIncompletePhases = () => {
-    const incomplete = [];
-    const activePhases = examSession.activePhases || [1, 2, 3, 4, 5, 6, 7, 8];
+        try {
+            const payload = writingEntries.map(wp => ({
+                id: wp.item.id,
+                escenario: wp.item.escenario,
+                pregunta: wp.item.pregunta,
+                palabras_obligatorias: wp.item.palabras_obligatorias || [],
+                estructura_objetivo: wp.item.estructura_objetivo || '',
+                respuestas_modelo: wp.item.respuestas_modelo || [],
+                respuesta_usuario: wp.userAnswer
+            }));
 
-    activePhases.forEach(p => {
-        const status = getPhaseAnsweredStatus(p);
-        if (!status.completed) {
-            incomplete.push(`${tExam('common.phaseNumber', { num: p })} (${status.label})`);
+            const aiRes = await evaluateExamAIAnswers(payload);
+            const evMap = new Map((aiRes.evaluaciones || []).map(ev => [ev.id, ev]));
+            (examSession.results.details.writingPrompts || []).forEach(wp => {
+                if (evMap.has(wp.item.id)) {
+                    wp.aiEval = evMap.get(wp.item.id);
+                }
+            });
+            examSession.results.aiSummary = aiRes.resumen_general || '';
+            examSession.aiEvalState = 'done';
+            recomputeTotalsFromResults();
+            saveExamState();
+            renderExam();
+            if (typeof showToast === 'function') showToast(tExam('writing.aiDoneToast'), 'success');
+        } catch (err) {
+            console.error('Writing AI eval failed:', err);
+            examSession.aiEvalState = 'error';
+            examSession.aiEvalError = tExam('writing.evalUnavailable');
+            renderExam();
+            if (typeof showToast === 'function') showToast(examSession.aiEvalError, 'error');
         }
-    });
+    };
 
-    return incomplete;
-};
-
-const setExamPhase = (phaseNumber) => {
-    const activePhases = examSession.activePhases || [1, 2, 3, 4, 5, 6, 7, 8];
-    if (!activePhases.includes(phaseNumber)) return;
-    if (window.AppTTS && typeof window.AppTTS.stop === 'function') window.AppTTS.stop();
-    selectedPhase3ChipId = null;
-    examSession.currentPhase = phaseNumber;
-    saveExamState();
-    renderExam();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-
-    const areaKey = getAreaKeyForPhase(phaseNumber);
-    if (areaKey && examSession.areaStatus?.[areaKey] === 'idle') {
-        ensureAreaLoaded(areaKey).then(() => prefetchNextAIArea(phaseNumber));
-    } else {
-        prefetchNextAIArea(phaseNumber);
-    }
-};
-
-const resetExam = () => {
-    const msg = tExam('confirm.leaveExam');
-    if (confirm(msg)) {
-        examSessionRunId += 1;
-        examAreaPromises.clear();
-        selectedPhase3ChipId = null;
-        examSession.status = 'idle';
-        examSession.results = null;
+    const syncMissedWordsToSRS = () => {
+        if (!examSession.results || examSession.srsSynced || typeof window === 'undefined' || !window.AppSRS) return 0;
+        let synced = 0;
+        (examSession.results.matchedMissedCards || []).forEach(({ word, skills }) => {
+            if (!window.AppSRS.isCardFriction(word.id)) {
+                window.AppSRS.toggleCardFriction(word.id);
+            }
+            skills.forEach(sk => {
+                window.AppSRS.recordReview(word.id, sk === 'listening' ? 'listening' : 'production', 'again');
+            });
+            synced++;
+        });
+        examSession.srsSynced = true;
         saveExamState();
-        renderExam();
-    }
-};
+        return synced;
+    };
 
-const renderExam = () => {
-    const container = document.getElementById('exam-container');
-    if (!container) return;
-
-    if (examSession.status === 'idle') {
-        renderExamWelcome(container);
-    } else if (examSession.status === 'loading' || examSession.status === 'evaluating') {
-        renderExamLoading(container);
-    } else if (examSession.status === 'active') {
-        renderExamActive(container);
-    } else if (examSession.status === 'completed') {
-        renderExamResults(container);
-    }
-};
-
-const getEstimatedTotalQuestions = (prefs = examPrefs, lengthOverride) => {
-    const mode = lengthOverride || prefs.lengthMode || 'medio';
-    const phases = computeActivePhases(prefs.areas);
-    return phases.reduce((acc, p) => acc + getPhaseQuestionCount(p, mode), 0);
-};
-
-/**
- * Pantalla de bienvenida y configuración del examen.
- */
-const renderExamWelcome = (container) => {
-    loadExamPrefs();
-    const mode = examPrefs.lengthMode || 'medio';
-    const totalQuestions = getEstimatedTotalQuestions(examPrefs, mode);
-    const totalCorto = getEstimatedTotalQuestions(examPrefs, 'corto');
-    const totalMedio = getEstimatedTotalQuestions(examPrefs, 'medio');
-    const totalLargo = getEstimatedTotalQuestions(examPrefs, 'largo');
-    const pools = getExamPools(examPrefs);
-
-    const lessonItems = (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.getAvailableLessons === 'function')
-        ? APP_CONFIG.getAvailableLessons()
-        : ((typeof APP_CONFIG !== 'undefined' && APP_CONFIG.lessons && APP_CONFIG.lessons.items) || []);
-    const normalizedItems = lessonItems.length > 0
-        ? lessonItems
-        : [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => ({ id: String(n), book: 1, number: n, shortLabel: `B1L${n}` }));
-    const allLessonNumbers = normalizedItems.map(l => Number(l.number));
-    const allSelected = allLessonNumbers.length > 0 && allLessonNumbers.every(n => examPrefs.selectedLessons.includes(n));
-
-    const lessonsByBook = new Map();
-    normalizedItems.forEach(item => {
-        const b = Number(item.book) || 1;
-        if (!lessonsByBook.has(b)) lessonsByBook.set(b, []);
-        lessonsByBook.get(b).push(item);
-    });
-    const sortedBooks = Array.from(lessonsByBook.keys()).sort((a, b) => a - b);
-
-    const areaIcons = {
+    // ----------------------------------------------------------
+    // Icons & Labels
+    // ----------------------------------------------------------
+    const AREA_ICONS = {
         escucha: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="18" height="18"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
-        vocabulario: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="18" height="18"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+        lexico: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="18" height="18"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
         gramatica: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="18" height="18"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`,
-        redaccion: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="18" height="18"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
-        lectura: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="18" height="18"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`
+        lectura: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="18" height="18"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+        produccion: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="18" height="18"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`
     };
 
-    const activeAreasCount = Object.values(examPrefs.areas).filter(Boolean).length;
-    const diffLabelMap = {
-        basico: tExam('difficulty.basico'),
-        estandar: tExam('difficulty.estandar'),
-        avanzado: tExam('difficulty.avanzado')
-    };
+    const ICON_MIC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`;
+    const ICON_VOLUME = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
 
-    const areasDef = [
-        {
-            key: 'escucha',
-            featured: true,
-            title: tExam('areas.escucha.title'),
-            desc: tExam('areas.escucha.desc'),
-            items: getPhaseQuestionCount(1, mode)
-        },
-        {
-            key: 'vocabulario',
-            title: tExam('areas.vocabulario.title'),
-            desc: tExam('areas.vocabulario.desc'),
-            items: getPhaseQuestionCount(2, mode)
-        },
-        {
-            key: 'gramatica',
-            title: tExam('areas.gramatica.title'),
-            desc: tExam('areas.gramatica.desc'),
-            items: getPhaseQuestionCount(3, mode) + getPhaseQuestionCount(4, mode)
-        },
-        {
-            key: 'redaccion',
-            title: tExam('areas.redaccion.title'),
-            desc: tExam('areas.redaccion.desc'),
-            items: getPhaseQuestionCount(5, mode) + getPhaseQuestionCount(6, mode)
-        },
-        {
-            key: 'lectura',
-            title: tExam('areas.lectura.title'),
-            desc: tExam('areas.lectura.desc'),
-            items: getPhaseQuestionCount(7, mode) + getPhaseQuestionCount(8, mode)
+    const getAreaLabel = (areaKey) => tExam(`areas.${areaKey}.title`);
+
+    // ----------------------------------------------------------
+    // Root Render & Dual Mode Switcher (Preserves TOCFL)
+    // ----------------------------------------------------------
+    const renderExam = () => {
+        const container = document.getElementById('exam-container');
+        if (!container) return;
+
+        if (examSession.status === 'idle') {
+            const simMode = (window.TocflExam && window.TocflExam.isBusy && window.TocflExam.isBusy())
+                ? 'tocfl'
+                : getExamSimulatorMode();
+
+            if (simMode === 'tocfl' && window.TocflExam && typeof window.TocflExam.render === 'function') {
+                if (window.TocflExam.isBusy && window.TocflExam.isBusy()) {
+                    window.TocflExam.render(container);
+                    return;
+                }
+                container.innerHTML = `
+                    <div class="exam-mode-switcher" role="tablist">
+                        <button type="button" class="exam-mode-tab active" data-sim-mode="tocfl" role="tab">${tExam('tocfl.modeSwitchTocfl')}</button>
+                        <button type="button" class="exam-mode-tab" data-sim-mode="accc" role="tab">${tExam('tocfl.modeSwitchAccc')}</button>
+                    </div>
+                    <div id="tocfl-exam-mount"></div>
+                `;
+                container.querySelectorAll('[data-sim-mode]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        setExamSimulatorMode(btn.dataset.simMode);
+                        renderExam();
+                    });
+                });
+                window.TocflExam.render(container.querySelector('#tocfl-exam-mount'));
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="exam-mode-switcher" role="tablist">
+                    <button type="button" class="exam-mode-tab" data-sim-mode="tocfl" role="tab">${tExam('tocfl.modeSwitchTocfl')}</button>
+                    <button type="button" class="exam-mode-tab active" data-sim-mode="accc" role="tab">${tExam('tocfl.modeSwitchAccc')}</button>
+                </div>
+                <div id="accc-exam-mount"></div>
+            `;
+            container.querySelectorAll('[data-sim-mode]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setExamSimulatorMode(btn.dataset.simMode);
+                    renderExam();
+                });
+            });
+            renderExamWelcome(container.querySelector('#accc-exam-mount'));
+        } else if (examSession.status === 'loading') {
+            container.innerHTML = `
+                <div class="exam-loading-card">
+                    <div class="exam-spinner"></div>
+                    <h2 class="exam-loading-title">${tExam('loading.preparingTitle')}</h2>
+                </div>
+            `;
+        } else if (examSession.status === 'evaluating') {
+            container.innerHTML = `
+                <div class="exam-loading-card">
+                    <div class="exam-spinner"></div>
+                    <h2 class="exam-loading-title">${tExam('loading.evaluatingExam')}</h2>
+                </div>
+            `;
+        } else if (examSession.status === 'active') {
+            renderExamActive(container);
+        } else if (examSession.status === 'completed') {
+            renderExamResults(container);
         }
-    ];
+    };
 
-    container.innerHTML = `
-        <div class="exam-studio-card">
-            <div class="exam-studio-header">
-                <div>
-                    <h1 class="exam-studio-title">${tExam('welcome.title')}</h1>
-                    <p class="exam-studio-subtitle">${tExam('welcome.subtitle')}</p>
-                </div>
-                <div class="exam-pool-pill" title="${tExam('welcome.poolTooltip')}">
-                    <span><strong>${pools.focusWords.length}</strong> ${tExam('welcome.words', { count: pools.focusWords.length })}</span>
-                    <span class="exam-pool-sep">·</span>
-                    <span><strong>${pools.focusStructures.length}</strong> ${tExam('welcome.structures', { count: pools.focusStructures.length })}</span>
-                </div>
-            </div>
+    // ----------------------------------------------------------
+    // Welcome Screen (Lessons + Always-Visible Customization)
+    // ----------------------------------------------------------
+    const renderExamWelcome = (container) => {
+        if (!container) return;
+        loadExamPrefs();
+        const areaCounts = getAreaCounts(examPrefs);
+        const activeAreas = computeActiveAreas(examPrefs.areas);
+        const totalQuestions = activeAreas.reduce((sum, k) => sum + (areaCounts[k] || 0), 0);
 
-            <div class="exam-studio-block">
-                <div class="exam-block-top">
-                    <span class="exam-block-label">${tExam('welcome.stepLessons')}</span>
-                    <div class="exam-block-tools">
-                        <label class="switch-label exam-inline-switch">
-                            <span>${tExam('welcome.includeUnassigned')}</span>
-                            <span class="switch">
-                                <input type="checkbox" id="exam-toggle-unassigned" ${examPrefs.includeUnassigned ? 'checked' : ''}>
-                                <span class="slider"></span>
-                            </span>
-                        </label>
-                        <button type="button" class="btn btn-ghost btn-sm exam-select-all-btn" id="btn-exam-all-lessons">
-                            ${allSelected ? tExam('welcome.onlyLatest') : tExam('welcome.selectAll')}
-                        </button>
+        const sumForLength = (lengthMode) => {
+            const c = getCountsConfig({ ...examPrefs, lengthMode });
+            const map = {
+                escucha: c.listeningMcq + c.listeningDictation,
+                lexico: c.pinyin + c.classifiers,
+                gramatica: c.clozeDrag + c.sentenceScramble + c.errorSpotting,
+                lectura: c.dialogueComplete + c.readingVF + c.readingMcq,
+                produccion: c.writingPrompts
+            };
+            return activeAreas.reduce((s, k) => s + (map[k] || 0), 0);
+        };
+        const totalCorto = sumForLength('corto');
+        const totalMedio = sumForLength('medio');
+        const totalLargo = sumForLength('largo');
+
+        const lessonItems = (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.getAvailableLessons === 'function')
+            ? APP_CONFIG.getAvailableLessons()
+            : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => ({ id: String(n), book: 1, number: n, shortLabel: `B1L${n}` }));
+        const allLessonNums = lessonItems.map(l => Number(l.number));
+        const allSelected = allLessonNums.length > 0 && allLessonNums.every(n => examPrefs.selectedLessons.includes(n));
+
+        const lessonsByBook = new Map();
+        lessonItems.forEach(item => {
+            const b = Number(item.book) || 1;
+            if (!lessonsByBook.has(b)) lessonsByBook.set(b, []);
+            lessonsByBook.get(b).push(item);
+        });
+        const sortedBooks = Array.from(lessonsByBook.keys()).sort((a, b) => a - b);
+
+        const areasDef = AREA_ORDER.map(key => ({
+            key,
+            featured: key === 'escucha',
+            title: tExam(`areas.${key}.title`),
+            desc: tExam(`areas.${key}.desc`),
+            items: areaCounts[key] || 0
+        }));
+
+        const diffLabel = tExam(`difficulty.${examPrefs.difficulty}`);
+
+        container.innerHTML = `
+            <div class="exam-studio-card">
+                <div class="exam-studio-header">
+                    <div>
+                        <h1 class="exam-studio-title">${tExam('welcome.title')}</h1>
+                        <p class="exam-studio-subtitle">${tExam('welcome.subtitle')}</p>
                     </div>
                 </div>
 
-                <div class="exam-books-container" id="exam-lesson-pills">
-                    ${sortedBooks.map(bookNum => {
-                        const items = lessonsByBook.get(bookNum) || [];
-                        const bookNums = items.map(i => Number(i.number));
-                        const allBookActive = bookNums.length > 0 && bookNums.every(n => examPrefs.selectedLessons.includes(n));
-                        const bookName = (typeof I18N !== 'undefined' && typeof I18N.getBookLabel === 'function')
-                            ? I18N.getBookLabel(bookNum)
-                            : tExam('common.bookLabel', { num: bookNum });
-                        return `
-                            <div class="exam-book-row">
-                                <button type="button" class="exam-book-tag ${allBookActive ? 'active' : ''}" data-exam-book="${bookNum}" title="${tExam('welcome.toggleBookTooltip', { book: bookName })}">
-                                    ${bookName}
-                                </button>
-                                <div class="exam-lesson-pill-list">
-                                    ${items.map(it => {
-                                        const num = Number(it.number);
-                                        const isActive = examPrefs.selectedLessons.includes(num);
-                                        const lbl = bookNum > 1 ? `B${bookNum}L${num}` : `L${num}`;
-                                        return `
-                                            <button type="button" class="exam-lesson-pill ${isActive ? 'active' : ''}" data-lesson="${num}" aria-pressed="${isActive}">
-                                                ${lbl}
-                                            </button>
-                                        `;
-                                    }).join('')}
-                                </div>
-                            </div>
-                        `;
-                    }).join('')}
-                </div>
-            </div>
-
-            <div class="exam-studio-block">
-                <div class="exam-block-top">
-                    <span class="exam-block-label">${tExam('welcome.stepAreas')}</span>
-                </div>
-                <div class="exam-areas-grid exam-studio-areas" id="exam-areas-grid">
-                    ${areasDef.map(area => {
-                        const isActive = Boolean(examPrefs.areas[area.key]);
-                        return `
-                            <button type="button" class="exam-skill-card ${area.featured ? 'exam-area-card-featured' : ''} ${isActive ? 'active' : ''}" data-area="${area.key}" aria-pressed="${isActive}">
-                                <span class="exam-skill-icon">${areaIcons[area.key]}</span>
-                                <span class="exam-skill-body">
-                                    <span class="exam-skill-head">
-                                        <strong class="exam-skill-title">${area.title}</strong>
-                                        <span class="exam-skill-count">${tExam('welcome.questionsShort', { count: area.items })}</span>
-                                    </span>
-                                    <span class="exam-skill-desc">${area.desc}</span>
-                                </span>
-                                <span class="exam-skill-check" aria-hidden="true">✓</span>
+                <!-- 1. Lessons -->
+                <div class="exam-studio-block">
+                    <div class="exam-block-top">
+                        <span class="exam-block-label">${tExam('welcome.stepLessons')}</span>
+                        <div class="exam-block-tools">
+                            <button type="button" class="btn btn-ghost btn-sm exam-select-all-btn" id="btn-exam-all-lessons">
+                                ${allSelected ? tExam('welcome.onlyLatest') : tExam('welcome.selectAll')}
                             </button>
-                        `;
-                    }).join('')}
-                </div>
-            </div>
+                        </div>
+                    </div>
 
-            <div class="exam-studio-row-2col">
+                    <div class="exam-books-container" id="exam-lesson-pills">
+                        ${sortedBooks.map(bookNum => {
+                            const items = lessonsByBook.get(bookNum) || [];
+                            const bookNums = items.map(i => Number(i.number));
+                            const allBookActive = bookNums.length > 0 && bookNums.every(n => examPrefs.selectedLessons.includes(n));
+                            const bookName = (typeof I18N !== 'undefined' && typeof I18N.getBookLabel === 'function')
+                                ? I18N.getBookLabel(bookNum)
+                                : tExam('common.bookLabel', { num: bookNum });
+                            return `
+                                <div class="exam-book-row">
+                                    <button type="button" class="exam-book-tag ${allBookActive ? 'active' : ''}" data-exam-book="${bookNum}" title="${tExam('welcome.toggleBookTooltip', { book: bookName })}">
+                                        ${bookName}
+                                    </button>
+                                    <div class="exam-lesson-pill-list">
+                                        ${items.map(it => {
+                                            const num = Number(it.number);
+                                            const isActive = examPrefs.selectedLessons.includes(num);
+                                            const lbl = bookNum > 1 ? `B${bookNum}L${num}` : `L${num}`;
+                                            return `<button type="button" class="exam-lesson-pill ${isActive ? 'active' : ''}" data-lesson="${num}" aria-pressed="${isActive}">${lbl}</button>`;
+                                        }).join('')}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <p class="exam-lesson-scope-note">${tExam('welcome.lessonScopeNote')}</p>
+                </div>
+
+                <!-- 2. Areas -->
                 <div class="exam-studio-block">
                     <div class="exam-block-top">
-                        <span class="exam-block-label">${tExam('welcome.stepLength')}</span>
+                        <span class="exam-block-label">${tExam('welcome.stepAreas')}</span>
                     </div>
-                    <div class="exam-pill-segmented" id="exam-length-group">
-                        <button type="button" class="exam-pill-seg ${mode === 'corto' ? 'active' : ''}" data-length="corto">
-                            <strong>${tExam('length.corto')}</strong>
-                            <span>${tExam('welcome.questionsShort', { count: totalCorto })}</span>
-                        </button>
-                        <button type="button" class="exam-pill-seg ${mode === 'medio' ? 'active' : ''}" data-length="medio">
-                            <strong>${tExam('length.medio')}</strong>
-                            <span>${tExam('welcome.questionsShort', { count: totalMedio })}</span>
-                        </button>
-                        <button type="button" class="exam-pill-seg ${mode === 'largo' ? 'active' : ''}" data-length="largo">
-                            <strong>${tExam('length.largo')}</strong>
-                            <span>${tExam('welcome.questionsShort', { count: totalLargo })}</span>
-                        </button>
+                    <div class="exam-areas-grid exam-studio-areas" id="exam-areas-grid">
+                        ${areasDef.map(area => {
+                            const isActive = Boolean(examPrefs.areas[area.key]);
+                            return `
+                                <button type="button" class="exam-skill-card ${area.featured ? 'exam-area-card-featured' : ''} ${isActive ? 'active' : ''}" data-area="${area.key}" aria-pressed="${isActive}">
+                                    <span class="exam-skill-icon">${AREA_ICONS[area.key]}</span>
+                                    <span class="exam-skill-body">
+                                        <span class="exam-skill-head">
+                                            <strong class="exam-skill-title">${area.title}</strong>
+                                            <span class="exam-skill-count">${tExam('welcome.questionsShort', { count: area.items })}</span>
+                                        </span>
+                                        <span class="exam-skill-desc">${area.desc}</span>
+                                    </span>
+                                    <span class="exam-skill-check" aria-hidden="true">✓</span>
+                                </button>
+                            `;
+                        }).join('')}
                     </div>
                 </div>
 
-                <div class="exam-studio-block">
-                    <div class="exam-block-top">
-                        <span class="exam-block-label">${tExam('welcome.stepDifficulty')}</span>
+                <!-- 3. Length & 4. Difficulty -->
+                <div class="exam-studio-row-2col">
+                    <div class="exam-studio-block">
+                        <div class="exam-block-top">
+                            <span class="exam-block-label">${tExam('welcome.stepLength')}</span>
+                        </div>
+                        <div class="exam-pill-segmented" id="exam-length-group">
+                            <button type="button" class="exam-pill-seg ${examPrefs.lengthMode === 'corto' ? 'active' : ''}" data-length="corto">
+                                <strong>${tExam('length.corto')}</strong>
+                                <span>${tExam('welcome.questionsShort', { count: totalCorto })}</span>
+                            </button>
+                            <button type="button" class="exam-pill-seg ${examPrefs.lengthMode === 'medio' ? 'active' : ''}" data-length="medio">
+                                <strong>${tExam('length.medio')}</strong>
+                                <span>${tExam('welcome.questionsShort', { count: totalMedio })}</span>
+                            </button>
+                            <button type="button" class="exam-pill-seg ${examPrefs.lengthMode === 'largo' ? 'active' : ''}" data-length="largo">
+                                <strong>${tExam('length.largo')}</strong>
+                                <span>${tExam('welcome.questionsShort', { count: totalLargo })}</span>
+                            </button>
+                        </div>
                     </div>
-                    <div class="exam-pill-segmented" id="exam-difficulty-group">
-                        <button type="button" class="exam-pill-seg ${examPrefs.difficulty === 'basico' ? 'active' : ''}" data-diff="basico">
-                            <strong>${tExam('difficulty.basico')}</strong>
-                        </button>
-                        <button type="button" class="exam-pill-seg ${examPrefs.difficulty === 'estandar' ? 'active' : ''}" data-diff="estandar">
-                            <strong>${tExam('difficulty.estandar')}</strong>
-                        </button>
-                        <button type="button" class="exam-pill-seg ${examPrefs.difficulty === 'avanzado' ? 'active' : ''}" data-diff="avanzado">
-                            <strong>${tExam('difficulty.avanzado')}</strong>
-                        </button>
+
+                    <div class="exam-studio-block">
+                        <div class="exam-block-top">
+                            <span class="exam-block-label">${tExam('welcome.stepDifficulty')}</span>
+                        </div>
+                        <div class="exam-pill-segmented" id="exam-difficulty-group">
+                            <button type="button" class="exam-pill-seg ${examPrefs.difficulty === 'basico' ? 'active' : ''}" data-diff="basico"><strong>${tExam('difficulty.basico')}</strong></button>
+                            <button type="button" class="exam-pill-seg ${examPrefs.difficulty === 'estandar' ? 'active' : ''}" data-diff="estandar"><strong>${tExam('difficulty.estandar')}</strong></button>
+                            <button type="button" class="exam-pill-seg ${examPrefs.difficulty === 'avanzado' ? 'active' : ''}" data-diff="avanzado"><strong>${tExam('difficulty.avanzado')}</strong></button>
+                        </div>
                     </div>
+                </div>
+
+                <div class="exam-launch-bar">
+                    <div class="exam-launch-summary">
+                        <span>${tExam('welcome.activeAreas', { count: activeAreas.length })}</span>
+                        <span class="exam-pool-sep">·</span>
+                        <span><strong>${totalQuestions}</strong> ${tExam('welcome.questions', { count: totalQuestions })}</span>
+                        <span class="exam-pool-sep">·</span>
+                        <span>${diffLabel}</span>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-lg" id="btn-start-exam">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        <span>${tExam('welcome.startExam')}</span>
+                    </button>
                 </div>
             </div>
+        `;
 
-            <div class="exam-launch-bar">
-                <div class="exam-launch-summary">
-                    <span>${tExam('welcome.activeAreas', { count: activeAreasCount })}</span>
-                    <span class="exam-pool-sep">·</span>
-                    <span><strong>${totalQuestions}</strong> ${tExam('welcome.questions', { count: totalQuestions })}</span>
-                    <span class="exam-pool-sep">·</span>
-                    <span>${diffLabelMap[examPrefs.difficulty] || ''}</span>
-                </div>
-                <button class="btn btn-primary btn-lg" id="btn-start-exam">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
-                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                    </svg>
-                    <span>${tExam('welcome.startExam')}</span>
-                </button>
-            </div>
-        </div>
-    `;
-
-    // Eventos de Lecciones
-    const pillsContainer = container.querySelector('#exam-lesson-pills');
-    if (pillsContainer) {
-        pillsContainer.addEventListener('click', (e) => {
+        // Listeners
+        container.querySelector('#exam-lesson-pills')?.addEventListener('click', (e) => {
             const bookBtn = e.target.closest('.exam-book-tag[data-exam-book]');
             if (bookBtn) {
                 const bNum = parseInt(bookBtn.dataset.examBook, 10);
                 const bookNums = (lessonsByBook.get(bNum) || []).map(i => Number(i.number));
-                if (bookNums.length === 0) return;
                 const allBookActive = bookNums.every(n => examPrefs.selectedLessons.includes(n));
                 if (allBookActive) {
-                    const remaining = examPrefs.selectedLessons.filter(n => !bookNums.includes(n));
-                    if (remaining.length === 0) {
-                        showToast(tExam('toasts.minOneLesson'), 'warning');
+                    const rem = examPrefs.selectedLessons.filter(n => !bookNums.includes(n));
+                    if (rem.length === 0) {
+                        if (typeof showToast === 'function') showToast(tExam('toasts.minOneLesson'), 'warning');
                         return;
                     }
-                    examPrefs.selectedLessons = remaining;
+                    examPrefs.selectedLessons = rem;
                 } else {
-                    const merged = new Set([...examPrefs.selectedLessons, ...bookNums]);
-                    examPrefs.selectedLessons = Array.from(merged).sort((a, b) => a - b);
+                    examPrefs.selectedLessons = Array.from(new Set([...examPrefs.selectedLessons, ...bookNums])).sort((a, b) => a - b);
                 }
                 saveExamPrefs();
                 renderExamWelcome(container);
                 return;
             }
-
             const pill = e.target.closest('.exam-lesson-pill[data-lesson]');
             if (!pill) return;
             const num = parseInt(pill.dataset.lesson, 10);
             if (examPrefs.selectedLessons.includes(num)) {
                 if (examPrefs.selectedLessons.length <= 1) {
-                    showToast(tExam('toasts.minOneLesson'), 'warning');
+                    if (typeof showToast === 'function') showToast(tExam('toasts.minOneLesson'), 'warning');
                     return;
                 }
                 examPrefs.selectedLessons = examPrefs.selectedLessons.filter(n => n !== num);
@@ -1387,1228 +1555,1332 @@ const renderExamWelcome = (container) => {
             saveExamPrefs();
             renderExamWelcome(container);
         });
-    }
 
-    container.querySelector('#btn-exam-all-lessons')?.addEventListener('click', () => {
-        if (allSelected) {
-            const latest = allLessonNumbers[allLessonNumbers.length - 1] || 1;
-            examPrefs.selectedLessons = [latest];
-        } else {
-            examPrefs.selectedLessons = [...allLessonNumbers];
-        }
-        saveExamPrefs();
-        renderExamWelcome(container);
-    });
-
-    container.querySelector('#exam-toggle-unassigned')?.addEventListener('change', (e) => {
-        examPrefs.includeUnassigned = e.target.checked;
-        saveExamPrefs();
-        renderExamWelcome(container);
-    });
-
-    container.querySelector('#exam-areas-grid')?.addEventListener('click', (e) => {
-        const card = e.target.closest('.exam-skill-card[data-area]');
-        if (!card) return;
-        const areaKey = card.dataset.area;
-        examPrefs.areas[areaKey] = !examPrefs.areas[areaKey];
-        if (!Object.values(examPrefs.areas).some(Boolean)) {
-            examPrefs.areas[areaKey] = true;
-            showToast(tExam('toasts.minOneArea'), 'warning');
-            return;
-        }
-        saveExamPrefs();
-        renderExamWelcome(container);
-    });
-
-    container.querySelectorAll('#exam-length-group .exam-pill-seg').forEach(btn => {
-        btn.addEventListener('click', () => {
-            examPrefs.lengthMode = btn.dataset.length;
+        container.querySelector('#btn-exam-all-lessons')?.addEventListener('click', () => {
+            examPrefs.selectedLessons = allSelected ? [allLessonNums[allLessonNums.length - 1] || 1] : [...allLessonNums];
             saveExamPrefs();
             renderExamWelcome(container);
         });
-    });
 
-    container.querySelectorAll('#exam-difficulty-group .exam-pill-seg').forEach(btn => {
-        btn.addEventListener('click', () => {
-            examPrefs.difficulty = btn.dataset.diff;
+        container.querySelector('#exam-areas-grid')?.addEventListener('click', (e) => {
+            const card = e.target.closest('.exam-skill-card[data-area]');
+            if (!card) return;
+            const key = card.dataset.area;
+            examPrefs.areas[key] = !examPrefs.areas[key];
+            if (!Object.values(examPrefs.areas).some(Boolean)) {
+                examPrefs.areas[key] = true;
+                if (typeof showToast === 'function') showToast(tExam('toasts.minOneArea'), 'warning');
+                return;
+            }
             saveExamPrefs();
             renderExamWelcome(container);
         });
-    });
 
-    document.getElementById('btn-start-exam')?.addEventListener('click', startNewExam);
-};
+        container.querySelectorAll('#exam-length-group [data-length]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                examPrefs.lengthMode = btn.dataset.length;
+                saveExamPrefs();
+                renderExamWelcome(container);
+            });
+        });
 
-const renderExamLoading = (container) => {
-    const isEvaluating = examSession.status === 'evaluating';
-    const title = isEvaluating
-        ? tExam('loading.evaluatingTitle')
-        : tExam('loading.preparingTitle');
-    const message = examSession.loadingMessage || (isEvaluating
-        ? tExam('loading.evaluatingDefault')
-        : tExam('loading.preparingDefault'));
+        container.querySelectorAll('#exam-difficulty-group [data-diff]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                examPrefs.difficulty = btn.dataset.diff;
+                saveExamPrefs();
+                renderExamWelcome(container);
+            });
+        });
 
-    container.innerHTML = `
-        <div class="exam-loading-card">
-            <div class="exam-spinner"></div>
-            <h2 class="exam-loading-title">${title}</h2>
-            <p class="exam-loading-text">${message}</p>
-        </div>
-    `;
-};
+        container.querySelector('#btn-start-exam')?.addEventListener('click', startNewExam);
+    };
 
-const getPhaseName = (phaseNum) => {
-    const key = `phaseNames.${phaseNum}`;
-    const translated = tExam(key);
-    return (translated && translated !== `exam.${key}` && translated !== key) ? translated : `${phaseNum}`;
-};
+    // ----------------------------------------------------------
+    // Active Exam Shell (Up to 5 Areas Stepper)
+    // ----------------------------------------------------------
+    const setExamArea = (areaKey) => {
+        if (!examSession.activeAreas.includes(areaKey)) return;
+        if (window.AppTTS && typeof window.AppTTS.stop === 'function') window.AppTTS.stop();
+        if (window.AppSTT && typeof window.AppSTT.stop === 'function') window.AppSTT.stop();
+        destroyScrambleSortables();
+        selectedClozeChipId = null;
+        examSession.currentArea = areaKey;
+        saveExamState();
+        renderExam();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
 
-const renderExamActive = (container) => {
-    const activePhases = examSession.activePhases || [1, 2, 3, 4, 5, 6, 7, 8];
-    const currentPhase = activePhases.includes(examSession.currentPhase) ? examSession.currentPhase : activePhases[0];
-    examSession.currentPhase = currentPhase;
+    const updateStepperIndicators = () => {
+        document.querySelectorAll('.exam-step-btn[data-area-step]').forEach(btn => {
+            const key = btn.dataset.areaStep;
+            const st = getAreaTotals(key);
+            const lbl = btn.querySelector('.step-label');
+            if (lbl) lbl.textContent = st.label;
+            btn.classList.toggle('completed', st.completed);
+        });
+        const footerSpan = document.querySelector('.exam-footer-info span');
+        if (footerSpan) {
+            footerSpan.textContent = tExam('active.answeredProgress', { label: getAreaTotals(examSession.currentArea).label });
+        }
+    };
 
-    const currentIdx = activePhases.indexOf(currentPhase);
-    const prevPhase = currentIdx > 0 ? activePhases[currentIdx - 1] : null;
-    const nextPhase = currentIdx < activePhases.length - 1 ? activePhases[currentIdx + 1] : null;
-    const focusedLessons = (examSession.config?.selectedLessons || [8]).join(', L');
+    const renderExamActive = (container) => {
+        const active = examSession.activeAreas;
+        const current = active.includes(examSession.currentArea) ? examSession.currentArea : active[0];
+        examSession.currentArea = current;
+        const idx = active.indexOf(current);
+        const prev = idx > 0 ? active[idx - 1] : null;
+        const next = idx < active.length - 1 ? active[idx + 1] : null;
+        const lessonsLabel = (examSession.config?.selectedLessons || [1]).join(', L');
 
-    container.innerHTML = `
-        <div class="exam-active-layout">
-            <div class="exam-active-header">
-                <div class="exam-header-top">
-                    <div class="exam-active-title">
-                        <h2>${tExam('active.examTitle', { lessons: focusedLessons })}</h2>
-                        <span class="exam-phase-indicator">${getPhaseName(currentPhase)}</span>
+        container.innerHTML = `
+            <div class="exam-active-layout">
+                <div class="exam-active-header">
+                    <div class="exam-header-top">
+                        <div class="exam-active-title">
+                            <h2>${tExam('active.examTitle', { lessons: lessonsLabel })}</h2>
+                            <span class="exam-phase-indicator">${getAreaLabel(current)}</span>
+                        </div>
+                        <div class="exam-header-actions">
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-exam">${tExam('active.leave')}</button>
+                        </div>
                     </div>
-                    <div class="exam-header-actions">
-                        <button class="btn btn-secondary btn-sm" id="btn-cancel-exam">
-                            ${tExam('active.leave')}
-                        </button>
+                    <div class="exam-stepper">
+                        ${active.map((key, i) => {
+                            const st = getAreaTotals(key);
+                            return `
+                                <button type="button" class="exam-step-btn ${key === current ? 'active' : ''} ${st.completed ? 'completed' : ''}" data-area-step="${key}">
+                                    <span class="step-num">${i + 1}. ${getAreaLabel(key)}</span>
+                                    <span class="step-label">${st.label}</span>
+                                </button>
+                            `;
+                        }).join('')}
                     </div>
                 </div>
 
-                <div class="exam-stepper">
-                    ${activePhases.map(num => {
-                        const isCurrent = num === currentPhase;
-                        const answeredStatus = getPhaseAnsweredStatus(num);
+                <div class="exam-phase-content" id="exam-phase-content">
+                    ${renderAreaBody(current)}
+                </div>
+
+                <div class="exam-active-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-prev-area" ${prev === null ? 'disabled' : ''}>&larr; ${tExam('active.previous')}</button>
+                    <div class="exam-footer-info">
+                        <span>${tExam('active.answeredProgress', { label: getAreaTotals(current).label })}</span>
+                    </div>
+                    ${next !== null ? `
+                        <button type="button" class="btn btn-primary" id="btn-next-area">${tExam('active.next')} &rarr;</button>
+                    ` : `
+                        <button type="button" class="btn btn-primary btn-submit-exam" id="btn-finish-exam">${tExam('active.submitAndGrade')}</button>
+                    `}
+                </div>
+            </div>
+        `;
+
+        container.querySelectorAll('.exam-step-btn[data-area-step]').forEach(btn => {
+            btn.addEventListener('click', () => setExamArea(btn.dataset.areaStep));
+        });
+        container.querySelector('#btn-cancel-exam')?.addEventListener('click', () => {
+            if (!confirm(tExam('confirm.leaveExam'))) return;
+            if (window.AppTTS?.stop) window.AppTTS.stop();
+            if (window.AppSTT?.stop) window.AppSTT.stop();
+            destroyScrambleSortables();
+            examSession = createEmptySession();
+            saveExamState();
+            renderExam();
+        });
+        if (prev) container.querySelector('#btn-prev-area')?.addEventListener('click', () => setExamArea(prev));
+        if (next) container.querySelector('#btn-next-area')?.addEventListener('click', () => setExamArea(next));
+        container.querySelector('#btn-finish-exam')?.addEventListener('click', finishAndEvaluateExam);
+
+        initAreaListeners(current, container);
+    };
+
+    // ----------------------------------------------------------
+    // Area Bodies
+    // ----------------------------------------------------------
+    const renderAreaBody = (areaKey) => {
+        switch (areaKey) {
+            case 'escucha': return renderListeningArea();
+            case 'lexico': return renderLexicoArea();
+            case 'gramatica': return renderGramaticaArea();
+            case 'lectura': return renderLecturaArea();
+            case 'produccion': return renderProduccionArea();
+            default: return '';
+        }
+    };
+
+    const renderListeningArea = () => {
+        const mcqs = examSession.data.listeningMcq || [];
+        const dictations = examSession.data.listeningDictation || [];
+        const playsMap = examSession.answers.listeningMcqPlays || {};
+        const ansMcq = examSession.answers.listeningMcq || {};
+        const ansDict = examSession.answers.listeningDictation || {};
+        const modeDict = examSession.answers.listeningDictationMode || {};
+
+        let html = '';
+        if (mcqs.length > 0) {
+            html += `
+                <div class="phase-container">
+                    <div class="phase-header-banner">
+                        <h3>${tExam('sub.listeningMcqTitle')}</h3>
+                        <p>${tExam('phase1.instructions')}</p>
+                    </div>
+                    <div class="phase-questions-list">
+                        ${mcqs.map((q, idx) => {
+                            const used = Number(playsMap[q.id] || 0);
+                            const rem = Math.max(0, MAX_LISTENING_PLAYS - used);
+                            const chosen = ansMcq[q.id];
+                            return `
+                                <div class="exam-question-card" data-lm-id="${escapeHtml(q.id)}">
+                                    <div class="q-header"><span class="q-number">${idx + 1} / ${mcqs.length}</span></div>
+                                    <div class="listening-player-box">
+                                        <button type="button" class="btn btn-primary listening-play-btn" data-lm-play="${escapeHtml(q.id)}" ${rem <= 0 ? 'disabled' : ''}>
+                                            ${ICON_VOLUME}
+                                            <span class="listening-btn-text">${rem <= 0 ? tExam('phase1.noReplays') : (used > 0 ? tExam('phase1.replayAudio') : tExam('phase1.playAudio'))}</span>
+                                        </button>
+                                        <span class="listening-plays-badge ${rem <= 0 ? 'is-exhausted' : ''}" data-lm-badge="${escapeHtml(q.id)}">${rem}/${MAX_LISTENING_PLAYS}</span>
+                                    </div>
+                                    <div class="phase7-mcq-prompt listening-q-prompt chinese-text">${escapeHtml(q.pregunta)}</div>
+                                    <div class="phase4-options-list">
+                                        ${(q.opciones || []).map((opt, optIdx) => `
+                                            <button type="button" class="phase4-opt-btn ${chosen === optIdx ? 'selected' : ''}" data-lm-opt="${escapeHtml(q.id)}" data-idx="${optIdx}">
+                                                <span class="opt-letter">${String.fromCharCode(65 + optIdx)}</span>
+                                                <span class="opt-text chinese-text">${escapeHtml(opt)}</span>
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        if (dictations.length > 0) {
+            html += `
+                <div class="phase-container" style="${mcqs.length > 0 ? 'margin-top:1.75rem;' : ''}">
+                    <div class="phase-header-banner">
+                        <h3>${tExam('sub.dictationTitle')}</h3>
+                        <p>${tExam('sub.dictationDesc')}</p>
+                    </div>
+                    <div class="phase-questions-list">
+                        ${dictations.map((q, idx) => {
+                            const mode = modeDict[q.id] || 'hanzi';
+                            const val = ansDict[q.id] || '';
+                            return `
+                                <div class="exam-question-card accc-dictation-card" data-ld-id="${escapeHtml(q.id)}">
+                                    <div class="q-header">
+                                        <span class="q-number">${idx + 1} / ${dictations.length}</span>
+                                        <div class="accc-mode-toggle" role="group">
+                                            <button type="button" class="accc-mini-toggle ${mode === 'hanzi' ? 'active' : ''}" data-ld-mode="${escapeHtml(q.id)}" data-mode="hanzi">漢字</button>
+                                            <button type="button" class="accc-mini-toggle ${mode === 'pinyin' ? 'active' : ''}" data-ld-mode="${escapeHtml(q.id)}" data-mode="pinyin">Pinyin</button>
+                                        </div>
+                                    </div>
+                                    <div class="listening-player-box">
+                                        <button type="button" class="btn btn-primary btn-sm" data-ld-play="${escapeHtml(q.id)}" data-rate="1.0">${ICON_VOLUME} <span>1.0x</span></button>
+                                        <button type="button" class="btn btn-secondary btn-sm" data-ld-play="${escapeHtml(q.id)}" data-rate="0.75">0.75x</button>
+                                    </div>
+                                    <p class="accc-hint-line"><strong>${tExam('sub.hintLabel')}</strong> ${escapeHtml(getLocalizedText(q.pista))}</p>
+                                    <input type="text" class="form-control phase2-pinyin-input ${mode === 'hanzi' ? 'chinese-text' : ''}"
+                                           data-ld-input="${escapeHtml(q.id)}"
+                                           placeholder="${mode === 'pinyin' ? tExam('phase2.placeholder') : tExam('sub.dictationHanziPh')}"
+                                           value="${escapeHtml(val)}"
+                                           autocomplete="off" spellcheck="false">
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        return html;
+    };
+
+    const renderLexicoArea = () => {
+        const pinyinItems = examSession.data.pinyin || [];
+        const classifiers = examSession.data.classifiers || [];
+        let html = '';
+
+        if (pinyinItems.length > 0) {
+            html += `
+                <div class="phase-container">
+                    <div class="phase-header-banner">
+                        <h3>${tExam('phase2.title')}</h3>
+                        <p>${tExam('phase2.instructions')}</p>
+                    </div>
+                    <div class="phase-questions-list">
+                        ${pinyinItems.map((q, idx) => `
+                            <div class="exam-question-card phase2-card">
+                                <div class="q-header"><span class="q-number">${idx + 1} / ${pinyinItems.length}</span></div>
+                                <div class="phase2-hanzi-banner"><div class="phase2-hanzi chinese-text">${escapeHtml(q.hanzi)}</div></div>
+                                <div class="phase2-input-wrapper">
+                                    <input type="text" class="form-control phase2-pinyin-input" data-py-input="${escapeHtml(q.id)}"
+                                           placeholder="${tExam('phase2.placeholder')}"
+                                           value="${escapeHtml(examSession.answers.pinyin?.[q.id] || '')}"
+                                           autocomplete="off" spellcheck="false">
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        if (classifiers.length > 0) {
+            html += `
+                <div class="phase-container" style="${pinyinItems.length > 0 ? 'margin-top:1.75rem;' : ''}">
+                    <div class="phase-header-banner">
+                        <h3>${tExam('sub.classifiersTitle')}</h3>
+                        <p>${tExam('sub.classifiersDesc')}</p>
+                    </div>
+                    <div class="phase-questions-list">
+                        ${classifiers.map((q, idx) => {
+                            const chosen = examSession.answers.classifiers?.[q.id];
+                            return `
+                                <div class="exam-question-card accc-classifier-card">
+                                    <div class="q-header"><span class="q-number">${idx + 1} / ${classifiers.length}</span></div>
+                                    <div class="accc-clf-prompt chinese-text">
+                                        一 <span class="accc-clf-blank">${chosen !== undefined ? escapeHtml(q.opciones[chosen]) : '___'}</span> ${escapeHtml(q.noun)}
+                                        ${q.nounMeaning ? `<small class="accc-clf-meaning">(${escapeHtml(q.nounMeaning)})</small>` : ''}
+                                    </div>
+                                    <div class="accc-clf-options">
+                                        ${(q.opciones || []).map((opt, optIdx) => `
+                                            <button type="button" class="accc-clf-btn chinese-text ${chosen === optIdx ? 'selected' : ''}" data-clf-opt="${escapeHtml(q.id)}" data-idx="${optIdx}">
+                                                ${escapeHtml(opt)}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        return html;
+    };
+
+    const renderClozeSection = () => {
+        const questions = examSession.data.cloze?.preguntas || [];
+        const bank = examSession.data.cloze?.banco_palabras || [];
+        if (questions.length === 0) return '';
+        const usedChips = new Set(Object.values(examSession.answers.clozeChips || {}).filter(Boolean));
+
+        return `
+            <div class="phase-container" id="accc-cloze-section">
+                <div class="phase-header-banner">
+                    <h3>${tExam('phase3.title')}</h3>
+                    <p>${tExam('phase3.instructions')}</p>
+                </div>
+                <div class="phase3-word-bank" id="phase3-word-bank">
+                    ${bank.map(item => {
+                        const isUsed = usedChips.has(item.chipId);
+                        const isSel = selectedClozeChipId === item.chipId;
                         return `
-                            <button class="exam-step-btn ${isCurrent ? 'active' : ''} ${answeredStatus.completed ? 'completed' : ''}" 
-                                    data-phase="${num}">
-                                <span class="step-num">${num}</span>
-                                <span class="step-label">${answeredStatus.label}</span>
+                            <button type="button" class="phase3-word-chip chinese-text ${isUsed ? 'used' : ''} ${isSel ? 'selected' : ''}"
+                                    data-chip-id="${escapeHtml(item.chipId)}" data-word="${escapeHtml(item.word)}"
+                                    draggable="${isUsed ? 'false' : 'true'}" ${isUsed ? 'disabled' : ''}>
+                                ${escapeHtml(item.word)}
                             </button>
                         `;
                     }).join('')}
                 </div>
-            </div>
-
-            <div class="exam-phase-content" id="exam-phase-content">
-                ${renderPhaseBody(currentPhase)}
-            </div>
-
-            <div class="exam-active-footer">
-                <button class="btn btn-secondary" id="btn-prev-phase" ${prevPhase === null ? 'disabled' : ''}>
-                    &larr; ${tExam('active.previous')}
-                </button>
-                <div class="exam-footer-info">
-                    <span>${getPhaseProgressSummary(currentPhase)}</span>
+                <div class="phase-questions-list">
+                    ${questions.map((q, idx) => {
+                        const placed = examSession.answers.cloze?.[q.id] || '';
+                        const parts = String(q.oracion || '').split('[ ___ ]');
+                        const slotHtml = placed
+                            ? `<span class="phase3-drop-slot filled chinese-text" data-cloze-id="${escapeHtml(q.id)}" draggable="true" title="${tExam('phase3.slotReturnTooltip')}">${escapeHtml(placed)}</span>`
+                            : `<span class="phase3-drop-slot" data-cloze-id="${escapeHtml(q.id)}">&nbsp;</span>`;
+                        const sentenceHtml = parts.length >= 2 ? `${escapeHtml(parts[0])}${slotHtml}${escapeHtml(parts.slice(1).join('[ ___ ]'))}` : `${escapeHtml(q.oracion)} ${slotHtml}`;
+                        return `
+                            <div class="exam-question-card phase3-dnd-card">
+                                <div class="q-header"><span class="q-number">${idx + 1} / ${questions.length}</span></div>
+                                <div class="phase3-sentence-box"><div class="phase3-chinese-text chinese-text">${sentenceHtml}</div></div>
+                            </div>
+                        `;
+                    }).join('')}
                 </div>
-                ${nextPhase !== null ? `
-                    <button class="btn btn-primary" id="btn-next-phase">
-                        ${tExam('active.next')} &rarr;
-                    </button>
-                ` : `
-                    <button class="btn btn-primary btn-submit-exam" id="btn-finish-exam">
-                        ${tExam('active.submitAndGrade')}
-                    </button>
-                `}
             </div>
-        </div>
-    `;
+        `;
+    };
 
-    container.querySelectorAll('.exam-step-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const phase = parseInt(btn.dataset.phase, 10);
-            setExamPhase(phase);
-        });
-    });
+    const renderScrambleSection = () => {
+        const list = examSession.data.sentenceScramble || [];
+        if (list.length === 0) return '';
+        return `
+            <div class="phase-container" id="accc-scramble-section" style="margin-top:1.75rem;">
+                <div class="phase-header-banner">
+                    <h3>${tExam('sub.scrambleTitle')}</h3>
+                    <p>${tExam('sub.scrambleDesc')}</p>
+                </div>
+                <div class="phase-questions-list">
+                    ${list.map((q, idx) => {
+                        const chips = q.shuffledFichas || q.fichas || [];
+                        const chosenIdx = Array.isArray(examSession.answers.sentenceScramble?.[q.id]) ? examSession.answers.sentenceScramble[q.id] : [];
+                        const chosenSet = new Set(chosenIdx);
+                        const remainingIdx = chips.map((_, ci) => ci).filter(ci => !chosenSet.has(ci));
+                        return `
+                            <div class="exam-question-card accc-scramble-card" data-ss-card="${escapeHtml(q.id)}">
+                                <div class="q-header">
+                                    <span class="q-number">${idx + 1} / ${list.length}</span>
+                                    <div class="accc-scramble-actions">
+                                        <button type="button" class="btn btn-ghost btn-sm" data-ss-undo="${escapeHtml(q.id)}" ${chosenIdx.length === 0 ? 'disabled' : ''}>${tExam('sub.undo')}</button>
+                                        <button type="button" class="btn btn-ghost btn-sm" data-ss-clear="${escapeHtml(q.id)}" ${chosenIdx.length === 0 ? 'disabled' : ''}>${tExam('sub.clear')}</button>
+                                    </div>
+                                </div>
+                                <div class="accc-scramble-tray ${chosenIdx.length === 0 ? 'is-empty' : ''}" data-ss-tray="${escapeHtml(q.id)}" data-placeholder="${escapeHtml(tExam('sub.scrambleTrayPh'))}">
+                                    ${chosenIdx.map(ci => `<button type="button" class="accc-chip is-placed chinese-text" data-ci="${ci}">${escapeHtml(chips[ci])}</button>`).join('')}
+                                </div>
+                                <div class="accc-scramble-bank" data-ss-bank="${escapeHtml(q.id)}">
+                                    ${remainingIdx.map(ci => `<button type="button" class="accc-chip chinese-text" data-ci="${ci}">${escapeHtml(chips[ci])}</button>`).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+    };
 
-    document.getElementById('btn-cancel-exam')?.addEventListener('click', resetExam);
-    if (prevPhase !== null) {
-        document.getElementById('btn-prev-phase')?.addEventListener('click', () => setExamPhase(prevPhase));
-    }
-    if (nextPhase !== null) {
-        document.getElementById('btn-next-phase')?.addEventListener('click', () => setExamPhase(nextPhase));
-    }
-    document.getElementById('btn-finish-exam')?.addEventListener('click', finishAndEvaluateExam);
+    const renderErrorSpottingSection = () => {
+        const list = examSession.data.errorSpotting || [];
+        if (list.length === 0) return '';
+        return `
+            <div class="phase-container" id="accc-error-section" style="margin-top:1.75rem;">
+                <div class="phase-header-banner">
+                    <h3>${tExam('sub.errorSpotTitle')}</h3>
+                    <p>${tExam('sub.errorSpotDesc')}</p>
+                </div>
+                <div class="phase-questions-list">
+                    ${list.map((q, idx) => {
+                        const st = examSession.answers.errorSpotting?.[q.id] || { segmentIdx: null, correctionIdx: null };
+                        const hasSeg = Number.isInteger(st.segmentIdx);
+                        return `
+                            <div class="exam-question-card accc-error-card" data-es-card="${escapeHtml(q.id)}">
+                                <div class="q-header"><span class="q-number">${idx + 1} / ${list.length}</span></div>
+                                <div class="accc-error-sentence-box chinese-text">
+                                    ${(q.segmentos || []).map((seg, si) => `
+                                        <button type="button" class="accc-inline-seg ${st.segmentIdx === si ? 'selected' : ''}" data-es-seg="${escapeHtml(q.id)}" data-si="${si}">
+                                            <span class="accc-inline-seg-text">${escapeHtml(seg)}</span>
+                                            <span class="accc-inline-seg-tag">${String.fromCharCode(65 + si)}</span>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                                ${hasSeg ? `
+                                    <div class="accc-error-corrections">
+                                        <div class="accc-corr-label">${tExam('sub.errorPickFix', { seg: String.fromCharCode(65 + st.segmentIdx) })}</div>
+                                        <div class="phase4-options-list">
+                                            ${(q.correcciones || []).map((fix, fi) => `
+                                                <button type="button" class="phase4-opt-btn ${st.correctionIdx === fi ? 'selected' : ''}" data-es-fix="${escapeHtml(q.id)}" data-fi="${fi}">
+                                                    <span class="opt-letter">${String.fromCharCode(65 + fi)}</span>
+                                                    <span class="opt-text chinese-text">${escapeHtml(fix)}</span>
+                                                </button>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+    };
 
-    initPhaseSpecificListeners(currentPhase, container);
-};
+    const renderGramaticaArea = () => `${renderClozeSection()}${renderScrambleSection()}${renderErrorSpottingSection()}`;
 
-const getPhaseAnsweredStatus = (phaseNum) => {
-    const areaKey = getAreaKeyForPhase(phaseNum);
-    if (areaKey) {
-        const st = examSession.areaStatus?.[areaKey];
-        if (st === 'loading') return { completed: false, label: '⏳' };
-        if (st === 'error') return { completed: false, label: '⚠️' };
-        if (st === 'idle') {
-            const expectedTotal = getPhaseQuestionCount(phaseNum, examSession.config?.lengthMode || examPrefs.lengthMode);
-            return { completed: false, label: `0/${expectedTotal}` };
-        }
-    }
-    switch (phaseNum) {
-        case 1: {
-            const total = (examSession.data.phase1 || []).length;
-            const count = Object.keys(examSession.userAnswers.phase1 || {}).length;
-            return { completed: total > 0 && count >= total, label: `${count}/${total}` };
-        }
-        case 2: {
-            const total = (examSession.data.phase2 || []).length;
-            const count = Object.values(examSession.userAnswers.phase2 || {}).filter(v => v && v.trim()).length;
-            return { completed: total > 0 && count >= total, label: `${count}/${total}` };
-        }
-        case 3: {
-            const total = (examSession.data.phase3?.preguntas || []).length;
-            const count = Object.values(examSession.userAnswers.phase3 || {}).filter(v => v && v.trim()).length;
-            return { completed: total > 0 && count >= total, label: `${count}/${total}` };
-        }
-        case 4: {
-            const total = (examSession.data.phase4 || []).length;
-            const count = Object.keys(examSession.userAnswers.phase4 || {}).length;
-            return { completed: total > 0 && count >= total, label: `${count}/${total}` };
-        }
-        case 5: {
-            const total = (examSession.data.phase5 || []).length;
-            const count = Object.values(examSession.userAnswers.phase5 || {}).filter(v => v && v.trim()).length;
-            return { completed: total > 0 && count >= total, label: `${count}/${total}` };
-        }
-        case 6: {
-            const total = (examSession.data.phase6?.preguntas || []).length;
-            const count = Object.values(examSession.userAnswers.phase6 || {}).filter(v => v && v.trim()).length;
-            return { completed: total > 0 && count >= total, label: `${count}/${total}` };
-        }
-        case 7: {
-            const total = (examSession.data.phase7?.verdadero_falso || []).length;
-            const count = Object.keys(examSession.userAnswers.phase7 || {}).length;
-            return { completed: total > 0 && count >= total, label: `${count}/${total}` };
-        }
-        case 8: {
-            const total = (examSession.data.phase8?.opcion_multiple || []).length;
-            const count = Object.keys(examSession.userAnswers.phase8 || {}).length;
-            return { completed: total > 0 && count >= total, label: `${count}/${total}` };
-        }
-        default:
-            return { completed: false, label: '0/0' };
-    }
-};
+    const renderLecturaArea = () => {
+        const dialogues = examSession.data.dialogueComplete || [];
+        const vfs = examSession.data.readingVF || [];
+        const mcqs = examSession.data.readingMcq || [];
+        let html = '';
 
-const getPhaseProgressSummary = (phaseNum) => {
-    const status = getPhaseAnsweredStatus(phaseNum);
-    return tExam('active.answeredProgress', { label: status.label });
-};
-
-const renderPhaseBody = (phaseNum) => {
-    const areaKey = getAreaKeyForPhase(phaseNum);
-    if (areaKey) {
-        const st = examSession.areaStatus?.[areaKey];
-        if (st === 'loading' || st === 'idle') {
-            return `
-                <div class="exam-loading-card" style="margin: 1rem 0;">
-                    <div class="exam-spinner"></div>
-                    <h3 class="exam-loading-title">${getPhaseName(phaseNum)}</h3>
-                    <p class="exam-loading-text">${tExam('active.generatingSection')}</p>
+        if (dialogues.length > 0) {
+            html += `
+                <div class="phase-container">
+                    <div class="phase-header-banner">
+                        <h3>${tExam('sub.dialogueTitle')}</h3>
+                        <p>${tExam('sub.dialogueDesc')}</p>
+                    </div>
+                    <div class="phase-questions-list">
+                        ${dialogues.map((q, idx) => {
+                            const chosen = examSession.answers.dialogueComplete?.[q.id];
+                            return `
+                                <div class="exam-question-card">
+                                    <div class="q-header"><span class="q-number">${idx + 1} / ${dialogues.length}</span></div>
+                                    <div class="accc-dialogue-box">
+                                        ${(q.turnos || []).map(t => `
+                                            <div class="accc-dialogue-turn ${t.hueco ? 'is-blank' : ''}">
+                                                <span class="accc-speaker-pill">${escapeHtml(t.hablante)}</span>
+                                                <span class="chinese-text">${t.hueco ? (chosen !== undefined ? escapeHtml(q.opciones[chosen]) : '＿＿＿＿＿＿') : escapeHtml(t.texto)}</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                    <div class="phase4-options-list">
+                                        ${(q.opciones || []).map((opt, optIdx) => `
+                                            <button type="button" class="phase4-opt-btn ${chosen === optIdx ? 'selected' : ''}" data-dc-opt="${escapeHtml(q.id)}" data-idx="${optIdx}">
+                                                <span class="opt-letter">${String.fromCharCode(65 + optIdx)}</span>
+                                                <span class="opt-text chinese-text">${escapeHtml(opt)}</span>
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
                 </div>
             `;
         }
-        if (st === 'error') {
-            const errMsg = tExam('active.sectionError');
-            return `
-                <div class="exam-loading-card" style="margin: 1rem 0;">
-                    <h3 class="exam-loading-title">⚠️ ${getPhaseName(phaseNum)}</h3>
-                    <p class="exam-loading-text">${errMsg}</p>
-                    <button type="button" class="btn btn-primary" id="btn-retry-exam-area" data-area="${areaKey}">
-                        ${tExam('active.retrySection')}
-                    </button>
-                </div>
-            `;
-        }
-    }
 
-    switch (phaseNum) {
-        case 1: return renderPhase1();
-        case 2: return renderPhase2();
-        case 3: return renderPhase3();
-        case 4: return renderPhase4();
-        case 5: return renderPhase5();
-        case 6: return renderPhase6();
-        case 7: return renderPhase7();
-        case 8: return renderPhase8();
-        default: return '';
-    }
-};
-
-// --------------------------------------------------------------------------
-// FASE 1: Comprensión Auditiva
-// --------------------------------------------------------------------------
-const renderPhase1 = () => {
-    const questions = examSession.data.phase1 || [];
-    const playsMap = examSession.userAnswers.phase1_plays || {};
-    const answersMap = examSession.userAnswers.phase1 || {};
-
-    return `
-        <div class="phase-container phase-1-container">
-            <div class="phase-header-banner">
-                <h3>${tExam('phase1.title')}</h3>
-                <p>${tExam('phase1.instructions')}</p>
-            </div>
-            <div class="phase-questions-list">
-                ${questions.map((q, idx) => {
-                    const usedPlays = Number(playsMap[q.id] || 0);
-                    const remaining = Math.max(0, MAX_LISTENING_PLAYS - usedPlays);
-                    const isExhausted = remaining <= 0;
-                    const chosen = answersMap[q.id];
-                    return `
-                        <div class="exam-question-card listening-question-card" data-listening-id="${q.id}">
-                            <div class="q-header">
-                                <span class="q-number">${idx + 1} / ${questions.length}</span>
-                            </div>
-
-                            <div class="listening-player-box">
-                                <button type="button"
-                                        class="btn btn-primary listening-play-btn"
-                                        id="btn-listening-play-${q.id}"
-                                        data-listening-id="${q.id}"
-                                        disabled>
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
-                                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-                                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-                                    </svg>
-                                    <span class="listening-btn-text">${isExhausted
-                                        ? tExam('phase1.noReplays')
-                                        : tExam('phase1.preloadingAudio')}</span>
-                                </button>
-                                <span class="listening-plays-badge ${isExhausted ? 'is-exhausted' : ''}" id="listening-plays-badge-${q.id}">
-                                    ${remaining}/${MAX_LISTENING_PLAYS}
-                                </span>
-                            </div>
-
-                            <div class="phase7-mcq-prompt listening-q-prompt">${q.pregunta}</div>
-
-                            <div class="phase4-options-list">
-                                ${(q.opciones || []).map((opt, optIdx) => {
-                                    const letter = String.fromCharCode(65 + optIdx);
-                                    const isChosen = chosen === opt;
-                                    return `
-                                        <button type="button"
-                                                class="phase4-opt-btn listening-opt-btn ${isChosen ? 'selected' : ''}"
-                                                data-listening-id="${q.id}"
-                                                data-option="${opt}">
-                                            <span class="opt-letter">${letter}</span>
-                                            <span class="opt-text">${opt}</span>
-                                        </button>
-                                    `;
-                                }).join('')}
-                            </div>
+        if (vfs.length > 0) {
+            html += `
+                <div class="phase-container" style="${dialogues.length > 0 ? 'margin-top:1.75rem;' : ''}">
+                    <div class="phase-header-banner">
+                        <h3>${tExam('phase7.title')}</h3>
+                        <p>${tExam('phase7.instructions')}</p>
+                    </div>
+                    ${vfs.map(story => `
+                        <div class="phase7-story-card">
+                            <h4 class="accc-story-title chinese-text">${escapeHtml(story.titulo)}</h4>
+                            <p class="phase7-story-chinese chinese-text">${escapeHtml(story.historia).replace(/\n/g, '<br>')}</p>
                         </div>
-                    `;
-                }).join('')}
-            </div>
-        </div>
-    `;
-};
-
-// --------------------------------------------------------------------------
-// FASE 2: Escribir Pinyin (Cards aleatorias, solo Pinyin)
-// --------------------------------------------------------------------------
-const renderPhase2 = () => {
-    const questions = examSession.data.phase2 || [];
-    return `
-        <div class="phase-container phase-2-container">
-            <div class="phase-header-banner">
-                <h3>${tExam('phase2.title')}</h3>
-                <p>${tExam('phase2.instructions')}</p>
-            </div>
-            <div class="phase-questions-list">
-                ${questions.map((q, idx) => {
-                    const typed = examSession.userAnswers.phase2[q.id] || '';
-                    return `
-                        <div class="exam-question-card phase2-card" data-q-id="${q.id}">
-                            <div class="q-header">
-                                <span class="q-number">${idx + 1} / ${questions.length}</span>
-                            </div>
-                            <div class="phase2-hanzi-banner">
-                                <div class="phase2-hanzi">${q.hanzi}</div>
-                            </div>
-                            <div class="phase2-input-wrapper">
-                                <input type="text" 
-                                       class="form-control phase2-pinyin-input" 
-                                       id="p2-input-${q.id}" 
-                                       data-q-id="${q.id}" 
-                                       placeholder="${tExam('phase2.placeholder')}" 
-                                       value="${typed}" 
-                                       autocomplete="off" 
-                                       spellcheck="false">
-                            </div>
+                        <div class="phase-questions-list" style="margin-bottom:1.25rem;">
+                            ${(story.verdadero_falso || []).map((q, idx) => {
+                                const chosen = examSession.answers.readingVF?.[q.id];
+                                return `
+                                    <div class="exam-question-card">
+                                        <div class="q-header"><span class="q-number">${idx + 1} / ${story.verdadero_falso.length}</span></div>
+                                        <div class="phase7-statement-text chinese-text">${escapeHtml(q.afirmacion)}</div>
+                                        <div class="phase7-vf-buttons">
+                                            <button type="button" class="btn-vf ${chosen === true ? 'selected-true' : ''}" data-rvf-btn="${escapeHtml(q.id)}" data-val="true">✓ 是 (${tExam('eval.trueLabel')})</button>
+                                            <button type="button" class="btn-vf ${chosen === false ? 'selected-false' : ''}" data-rvf-btn="${escapeHtml(q.id)}" data-val="false">✗ 否 (${tExam('eval.falseLabel')})</button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
                         </div>
-                    `;
-                }).join('')}
-            </div>
-        </div>
-    `;
-};
-
-// --------------------------------------------------------------------------
-// FASE 3: Completar Frases — Drag & Drop + Clic con Banco de Palabras
-// --------------------------------------------------------------------------
-const renderPhase3SentenceWithSlot = (oracion, qId, placedWord) => {
-    const parts = String(oracion || '').split('[ ___ ]');
-    const slotHtml = placedWord
-        ? `<span class="phase3-drop-slot filled" data-q-id="${qId}" draggable="true" title="${tExam('phase3.slotReturnTooltip')}">${placedWord}</span>`
-        : `<span class="phase3-drop-slot" data-q-id="${qId}" aria-label="${tExam('phase3.slotDropAria')}">&nbsp;</span>`;
-
-    if (parts.length < 2) {
-        return `${oracion} ${slotHtml}`;
-    }
-    return `${parts[0]}${slotHtml}${parts.slice(1).join('[ ___ ]')}`;
-};
-
-const renderPhase3 = () => {
-    const questions = examSession.data.phase3?.preguntas || [];
-    const bank = examSession.data.phase3?.banco_palabras || [];
-    const usedChipIds = new Set(Object.values(examSession.userAnswers.phase3_chips || {}).filter(Boolean));
-
-    return `
-        <div class="phase-container phase-3-container">
-            <div class="phase-header-banner">
-                <h3>${tExam('phase3.title')}</h3>
-                <p>${tExam('phase3.instructions')}</p>
-            </div>
-
-            <div class="phase3-word-bank" id="phase3-word-bank">
-                ${bank.map(item => {
-                    const isUsed = usedChipIds.has(item.chipId);
-                    const isSelected = selectedPhase3ChipId === item.chipId;
-                    return `
-                        <button type="button"
-                                class="phase3-word-chip ${isUsed ? 'used' : ''} ${isSelected ? 'selected' : ''}"
-                                data-chip-id="${item.chipId}"
-                                data-word="${item.word}"
-                                draggable="${isUsed ? 'false' : 'true'}"
-                                ${isUsed ? 'disabled' : ''}>
-                            ${item.word}
-                        </button>
-                    `;
-                }).join('')}
-            </div>
-
-            <div class="phase-questions-list" id="phase3-questions-list">
-                ${questions.map((q, idx) => {
-                    const placedWord = examSession.userAnswers.phase3[q.id] || '';
-                    return `
-                        <div class="exam-question-card phase3-dnd-card" data-q-id="${q.id}">
-                            <div class="q-header">
-                                <span class="q-number">${idx + 1} / ${questions.length}</span>
-                            </div>
-                            <div class="phase3-sentence-box">
-                                <div class="phase3-chinese-text">${renderPhase3SentenceWithSlot(q.oracion, q.id, placedWord)}</div>
-                            </div>
-                        </div>
-                    `;
-                }).join('')}
-            </div>
-        </div>
-    `;
-};
-
-// --------------------------------------------------------------------------
-// FASE 4: Selección Múltiple Gramatical
-// --------------------------------------------------------------------------
-const renderPhase4 = () => {
-    const questions = examSession.data.phase4 || [];
-    return `
-        <div class="phase-container phase-4-container">
-            <div class="phase-header-banner">
-                <h3>${tExam('phase4.title')}</h3>
-                <p>${tExam('phase4.instructions')}</p>
-            </div>
-            <div class="phase-questions-list">
-                ${questions.map((q, idx) => {
-                    const selected = examSession.userAnswers.phase4[q.id];
-                    return `
-                        <div class="exam-question-card" data-q-id="${q.id}">
-                            <div class="q-header">
-                                <span class="q-number">${idx + 1} / ${questions.length}</span>
-                            </div>
-                            <div class="phase4-sentence-box">
-                                <div class="phase4-chinese-text">${q.oracion}</div>
-                            </div>
-                            <div class="phase4-options-list">
-                                ${(q.opciones || []).map((opt, optIdx) => {
-                                    const letter = String.fromCharCode(65 + optIdx);
-                                    const isChosen = selected === opt;
-                                    return `
-                                        <button type="button" 
-                                                class="phase4-opt-btn ${isChosen ? 'selected' : ''}" 
-                                                data-q-id="${q.id}" 
-                                                data-option="${opt}">
-                                            <span class="opt-letter">${letter}</span>
-                                            <span class="opt-text">${opt}</span>
-                                        </button>
-                                    `;
-                                }).join('')}
-                            </div>
-                        </div>
-                    `;
-                }).join('')}
-            </div>
-        </div>
-    `;
-};
-
-// --------------------------------------------------------------------------
-// FASE 5: Respuesta Libre
-// --------------------------------------------------------------------------
-const renderPhase5 = () => {
-    const questions = examSession.data.phase5 || [];
-    return `
-        <div class="phase-container phase-5-container">
-            <div class="phase-header-banner">
-                <h3>${tExam('phase5.title')}</h3>
-                <p>${tExam('phase5.instructions')}</p>
-            </div>
-            <div class="phase-questions-list">
-                ${questions.map((q, idx) => {
-                    const typed = examSession.userAnswers.phase5[q.id] || '';
-                    return `
-                        <div class="exam-question-card phase5-card" data-q-id="${q.id}">
-                            <div class="q-header">
-                                <span class="q-number">${idx + 1} / ${questions.length}</span>
-                            </div>
-                            <div class="phase5-scenario-desc">${q.escenario}</div>
-                            <div class="phase5-question-box">
-                                <div class="phase5-chinese-q">${q.pregunta}</div>
-                            </div>
-                            <div class="phase5-input-box">
-                                <textarea class="form-control phase5-textarea" 
-                                          id="p5-input-${q.id}" 
-                                          data-q-id="${q.id}" 
-                                          rows="2" 
-                                          placeholder="請在此輸入你的中文回答...">${typed}</textarea>
-                            </div>
-                        </div>
-                    `;
-                }).join('')}
-            </div>
-        </div>
-    `;
-};
-
-// --------------------------------------------------------------------------
-// FASE 6: Redacción con Palabra Obligatoria
-// --------------------------------------------------------------------------
-const renderPhase6 = () => {
-    const questions = examSession.data.phase6?.preguntas || [];
-    return `
-        <div class="phase-container phase-6-container">
-            <div class="phase-header-banner">
-                <h3>${tExam('phase6.title')}</h3>
-                <p>${tExam('phase6.instructions')}</p>
-            </div>
-
-            <div class="phase-questions-list">
-                ${questions.map((q, idx) => {
-                    const typed = examSession.userAnswers.phase6[q.id] || '';
-                    return `
-                        <div class="exam-question-card" data-q-id="${q.id}">
-                            <div class="q-header">
-                                <span class="q-number">${idx + 1} / ${questions.length}</span>
-                                <span class="q-badge-required"><strong>${q.caracter_asignado}</strong></span>
-                            </div>
-                            <div class="phase6-q-box">
-                                <div class="phase6-chinese-q">${q.pregunta}</div>
-                            </div>
-                            <div class="phase6-input-box">
-                                <input type="text" 
-                                       class="form-control phase6-input" 
-                                       id="p6-input-${q.id}" 
-                                       data-q-id="${q.id}" 
-                                       placeholder="${tExam('phase6.placeholder', { word: q.caracter_asignado })}" 
-                                       value="${typed}">
-                            </div>
-                        </div>
-                    `;
-                }).join('')}
-            </div>
-        </div>
-    `;
-};
-
-// --------------------------------------------------------------------------
-// FASE 7: Comprensión Lectora (Verdadero / Falso)
-// --------------------------------------------------------------------------
-const renderPhase7 = () => {
-    const p7 = examSession.data.phase7 || {};
-    const story = p7.historia || '';
-    const vfList = p7.verdadero_falso || [];
-
-    return `
-        <div class="phase-container phase-7-container">
-            <div class="phase-header-banner">
-                <h3>${tExam('phase7.title')}</h3>
-                <p>${tExam('phase7.instructions')}</p>
-            </div>
-
-            <div class="phase7-story-card">
-                <div class="phase7-story-body">
-                    <p class="phase7-story-chinese">${story}</p>
-                </div>
-            </div>
-
-            <div class="phase-questions-list">
-                ${vfList.map((q, idx) => {
-                    const chosen = examSession.userAnswers.phase7[q.id];
-                    return `
-                        <div class="exam-question-card" data-vf-id="${q.id}">
-                            <div class="q-header">
-                                <span class="q-number">${idx + 1} / ${vfList.length}</span>
-                            </div>
-                            <div class="phase7-statement-text">${q.afirmacion}</div>
-                            <div class="phase7-vf-buttons">
-                                <button type="button" 
-                                        class="btn-vf ${chosen === true ? 'selected-true' : ''}" 
-                                        data-vf-id="${q.id}" 
-                                        data-val="true">
-                                    ✓ 是 (${tExam('eval.trueLabel')})
-                                </button>
-                                <button type="button" 
-                                        class="btn-vf ${chosen === false ? 'selected-false' : ''}" 
-                                        data-vf-id="${q.id}" 
-                                        data-val="false">
-                                    ✗ 否 (${tExam('eval.falseLabel')})
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }).join('')}
-            </div>
-        </div>
-    `;
-};
-
-// --------------------------------------------------------------------------
-// FASE 8: Comprensión Lectora (Opción Múltiple · Historia Nueva)
-// --------------------------------------------------------------------------
-const renderPhase8 = () => {
-    const p8 = examSession.data.phase8 || {};
-    const story = p8.historia || '';
-    const mcqList = p8.opcion_multiple || [];
-
-    return `
-        <div class="phase-container phase-8-container">
-            <div class="phase-header-banner">
-                <h3>${tExam('phase8.title')}</h3>
-                <p>${tExam('phase8.instructions')}</p>
-            </div>
-
-            <div class="phase7-story-card">
-                <div class="phase7-story-body">
-                    <p class="phase7-story-chinese">${story}</p>
-                </div>
-            </div>
-
-            <div class="phase-questions-list">
-                ${mcqList.map((q, idx) => {
-                    const chosen = examSession.userAnswers.phase8[q.id];
-                    return `
-                        <div class="exam-question-card" data-mcq-id="${q.id}">
-                            <div class="q-header">
-                                <span class="q-number">${idx + 1} / ${mcqList.length}</span>
-                            </div>
-                            <div class="phase7-mcq-prompt">${q.pregunta}</div>
-                            <div class="phase4-options-list">
-                                ${(q.opciones || []).map((opt, optIdx) => {
-                                    const letter = String.fromCharCode(65 + optIdx);
-                                    const isChosen = chosen === opt;
-                                    return `
-                                        <button type="button" 
-                                                class="phase4-opt-btn ${isChosen ? 'selected' : ''}" 
-                                                data-mcq-id="${q.id}" 
-                                                data-option="${opt}">
-                                            <span class="opt-letter">${letter}</span>
-                                            <span class="opt-text">${opt}</span>
-                                        </button>
-                                    `;
-                                }).join('')}
-                            </div>
-                        </div>
-                    `;
-                }).join('')}
-            </div>
-        </div>
-    `;
-};
-
-/**
- * Actualiza solo el contenido de Fase 3 sin perder la posición del scroll.
- */
-const refreshPhase3UI = (container) => {
-    const contentEl = container.querySelector('#exam-phase-content') || document.getElementById('exam-phase-content');
-    if (!contentEl) return;
-    contentEl.innerHTML = renderPhase3();
-    updateStepperIndicators();
-    initPhase3Listeners(container);
-};
-
-const placeChipInPhase3Slot = (qId, chipId, word, container) => {
-    if (!examSession.userAnswers.phase3) examSession.userAnswers.phase3 = {};
-    if (!examSession.userAnswers.phase3_chips) examSession.userAnswers.phase3_chips = {};
-
-    // Si el chip ya estaba en otro hueco, liberarlo primero
-    Object.keys(examSession.userAnswers.phase3_chips).forEach(existingQId => {
-        if (examSession.userAnswers.phase3_chips[existingQId] === chipId) {
-            delete examSession.userAnswers.phase3_chips[existingQId];
-            delete examSession.userAnswers.phase3[existingQId];
-        }
-    });
-
-    examSession.userAnswers.phase3[qId] = word;
-    examSession.userAnswers.phase3_chips[qId] = chipId;
-    selectedPhase3ChipId = null;
-    saveExamState();
-    refreshPhase3UI(container);
-};
-
-const clearPhase3Slot = (qId, container) => {
-    if (examSession.userAnswers.phase3) delete examSession.userAnswers.phase3[qId];
-    if (examSession.userAnswers.phase3_chips) delete examSession.userAnswers.phase3_chips[qId];
-    saveExamState();
-    refreshPhase3UI(container);
-};
-
-const initPhase3Listeners = (container) => {
-    const bank = examSession.data.phase3?.banco_palabras || [];
-    const chipMap = new Map(bank.map(c => [c.chipId, c.word]));
-
-    // 1. Chips del banco (dragstart + click para seleccionar)
-    container.querySelectorAll('.phase3-word-chip').forEach(chip => {
-        const chipId = chip.dataset.chipId;
-        const word = chip.dataset.word;
-
-        chip.addEventListener('dragstart', (e) => {
-            if (chip.disabled) return;
-            e.dataTransfer.setData('text/plain', JSON.stringify({ chipId, word }));
-            e.dataTransfer.effectAllowed = 'move';
-            chip.classList.add('dragging');
-        });
-
-        chip.addEventListener('dragend', () => {
-            chip.classList.remove('dragging');
-        });
-
-        chip.addEventListener('click', () => {
-            if (chip.disabled) return;
-            selectedPhase3ChipId = (selectedPhase3ChipId === chipId) ? null : chipId;
-            container.querySelectorAll('.phase3-word-chip').forEach(c => {
-                c.classList.toggle('selected', c.dataset.chipId === selectedPhase3ChipId);
-            });
-        });
-    });
-
-    // 2. Huecos inline (.phase3-drop-slot): dragover/drop + drag desde hueco + click para colocar/quitar
-    container.querySelectorAll('.phase3-drop-slot').forEach(slot => {
-        const qId = parseInt(slot.dataset.qId, 10);
-
-        slot.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            e.dataTransfer.dropEffect = 'move';
-            slot.classList.add('drag-over');
-        });
-
-        slot.addEventListener('dragleave', () => {
-            slot.classList.remove('drag-over');
-        });
-
-        slot.addEventListener('drop', (e) => {
-            e.preventDefault();
-            slot.classList.remove('drag-over');
-            try {
-                const raw = e.dataTransfer.getData('text/plain');
-                if (!raw) return;
-                const payload = JSON.parse(raw);
-                if (payload && payload.chipId && payload.word) {
-                    placeChipInPhase3Slot(qId, payload.chipId, payload.word, container);
-                }
-            } catch (_) {}
-        });
-
-        slot.addEventListener('dragstart', (e) => {
-            const currentChipId = examSession.userAnswers.phase3_chips?.[qId];
-            const currentWord = examSession.userAnswers.phase3?.[qId];
-            if (!currentChipId || !currentWord) {
-                e.preventDefault();
-                return;
-            }
-            e.dataTransfer.setData('text/plain', JSON.stringify({ chipId: currentChipId, word: currentWord }));
-            e.dataTransfer.effectAllowed = 'move';
-        });
-
-        slot.addEventListener('click', () => {
-            if (selectedPhase3ChipId && chipMap.has(selectedPhase3ChipId)) {
-                placeChipInPhase3Slot(qId, selectedPhase3ChipId, chipMap.get(selectedPhase3ChipId), container);
-                return;
-            }
-            if (examSession.userAnswers.phase3?.[qId]) {
-                clearPhase3Slot(qId, container);
-            }
-        });
-    });
-};
-
-const initPhaseSpecificListeners = (phaseNum, container) => {
-    const retryBtn = container.querySelector('#btn-retry-exam-area');
-    if (retryBtn) {
-        retryBtn.addEventListener('click', () => {
-            const areaKey = retryBtn.dataset.area;
-            if (areaKey) {
-                ensureAreaLoaded(areaKey, { forceRetry: true }).then(() => prefetchNextAIArea(phaseNum));
-            }
-        });
-        return;
-    }
-
-    const areaKey = getAreaKeyForPhase(phaseNum);
-    if (areaKey && examSession.areaStatus?.[areaKey] !== 'ready') {
-        if (examSession.areaStatus?.[areaKey] === 'idle') {
-            ensureAreaLoaded(areaKey).then(() => prefetchNextAIArea(phaseNum));
-        }
-        return;
-    }
-
-    if (phaseNum === 1) {
-        const questions = examSession.data.phase1 || [];
-        if (!examSession.userAnswers.phase1) examSession.userAnswers.phase1 = {};
-        if (!examSession.userAnswers.phase1_plays) examSession.userAnswers.phase1_plays = {};
-
-        questions.forEach((q) => {
-            const playBtn = container.querySelector(`#btn-listening-play-${q.id}`);
-            const badgeEl = container.querySelector(`#listening-plays-badge-${q.id}`);
-            const textEl = playBtn?.querySelector('.listening-btn-text');
-            const used = Number(examSession.userAnswers.phase1_plays[q.id] || 0);
-            const remaining = Math.max(0, MAX_LISTENING_PLAYS - used);
-
-            const enableIfReady = () => {
-                if (!playBtn) return;
-                if (remaining <= 0) {
-                    playBtn.disabled = true;
-                    if (textEl) textEl.textContent = tExam('phase1.noReplays');
-                } else {
-                    playBtn.disabled = false;
-                    if (textEl) textEl.textContent = tExam('phase1.playAudio');
-                }
-            };
-
-            if (remaining > 0 && window.AppTTS && typeof window.AppTTS.preloadSequence === 'function') {
-                window.AppTTS.preloadSequence(q.turnos || [], { rate: 1.0 }).finally(enableIfReady);
-            } else {
-                enableIfReady();
-            }
-
-            playBtn?.addEventListener('click', async () => {
-                const curUsed = Number(examSession.userAnswers.phase1_plays[q.id] || 0);
-                if (curUsed >= MAX_LISTENING_PLAYS) return;
-
-                const nextUsed = curUsed + 1;
-                const nextRem = Math.max(0, MAX_LISTENING_PLAYS - nextUsed);
-                examSession.userAnswers.phase1_plays[q.id] = nextUsed;
-                saveExamState();
-
-                if (badgeEl) {
-                    badgeEl.textContent = `${nextRem}/${MAX_LISTENING_PLAYS}`;
-                    badgeEl.classList.toggle('is-exhausted', nextRem <= 0);
-                }
-
-                playBtn.disabled = true;
-                if (textEl) textEl.textContent = tExam('phase1.playing');
-
-                if (window.AppTTS && typeof window.AppTTS.speakSequence === 'function') {
-                    await window.AppTTS.speakSequence(q.turnos || [], { rate: 1.0, buttonEl: playBtn });
-                }
-
-                if (nextRem <= 0) {
-                    playBtn.disabled = true;
-                    if (textEl) textEl.textContent = tExam('phase1.noReplays');
-                } else {
-                    playBtn.disabled = false;
-                    if (textEl) textEl.textContent = tExam('phase1.replayAudio');
-                }
-            });
-        });
-
-        container.querySelectorAll('.listening-opt-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const qId = parseInt(btn.dataset.listeningId, 10);
-                const opt = btn.dataset.option;
-                examSession.userAnswers.phase1[qId] = opt;
-                saveExamState();
-
-                const card = btn.closest('.exam-question-card');
-                card.querySelectorAll('.listening-opt-btn').forEach(b => b.classList.remove('selected'));
-                btn.classList.add('selected');
-                updateStepperIndicators();
-            });
-        });
-    } else if (phaseNum === 2) {
-        container.querySelectorAll('.phase2-pinyin-input').forEach(input => {
-            if (typeof window.attachPinyinToneInput === 'function') {
-                window.attachPinyinToneInput(input);
-            }
-            input.addEventListener('input', (e) => {
-                const qId = parseInt(input.dataset.qId, 10);
-                examSession.userAnswers.phase2[qId] = e.target.value;
-                saveExamState();
-                updateStepperIndicators();
-            });
-        });
-    } else if (phaseNum === 3) {
-        initPhase3Listeners(container);
-    } else if (phaseNum === 4) {
-        container.querySelectorAll('.phase4-opt-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const qId = parseInt(btn.dataset.qId, 10);
-                const opt = btn.dataset.option;
-                examSession.userAnswers.phase4[qId] = opt;
-                saveExamState();
-
-                const card = btn.closest('.exam-question-card');
-                card.querySelectorAll('.phase4-opt-btn').forEach(b => b.classList.remove('selected'));
-                btn.classList.add('selected');
-                updateStepperIndicators();
-            });
-        });
-    } else if (phaseNum === 5) {
-        container.querySelectorAll('.phase5-textarea').forEach(textarea => {
-            textarea.addEventListener('input', (e) => {
-                const qId = parseInt(textarea.dataset.qId, 10);
-                examSession.userAnswers.phase5[qId] = e.target.value;
-                saveExamState();
-                updateStepperIndicators();
-            });
-        });
-    } else if (phaseNum === 6) {
-        container.querySelectorAll('.phase6-input').forEach(input => {
-            input.addEventListener('input', (e) => {
-                const qId = parseInt(input.dataset.qId, 10);
-                examSession.userAnswers.phase6[qId] = e.target.value;
-                saveExamState();
-                updateStepperIndicators();
-            });
-        });
-    } else if (phaseNum === 7) {
-        container.querySelectorAll('.btn-vf').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const vfId = parseInt(btn.dataset.vfId, 10);
-                const val = btn.dataset.val === 'true';
-                examSession.userAnswers.phase7[vfId] = val;
-                saveExamState();
-
-                const card = btn.closest('.exam-question-card');
-                card.querySelectorAll('.btn-vf').forEach(b => {
-                    b.classList.remove('selected-true', 'selected-false');
-                });
-                btn.classList.add(val ? 'selected-true' : 'selected-false');
-                updateStepperIndicators();
-            });
-        });
-    } else if (phaseNum === 8) {
-        container.querySelectorAll('.phase4-opt-btn[data-mcq-id]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const mcqId = parseInt(btn.dataset.mcqId, 10);
-                const opt = btn.dataset.option;
-                examSession.userAnswers.phase8[mcqId] = opt;
-                saveExamState();
-
-                const card = btn.closest('.exam-question-card');
-                card.querySelectorAll('.phase4-opt-btn').forEach(b => b.classList.remove('selected'));
-                btn.classList.add('selected');
-                updateStepperIndicators();
-            });
-        });
-    }
-};
-
-const updateStepperIndicators = () => {
-    document.querySelectorAll('.exam-step-btn').forEach(btn => {
-        const num = parseInt(btn.dataset.phase, 10);
-        const status = getPhaseAnsweredStatus(num);
-        const labelEl = btn.querySelector('.step-label');
-        if (labelEl) labelEl.textContent = status.label;
-        btn.classList.toggle('completed', status.completed);
-    });
-
-    const footerSpan = document.querySelector('.exam-footer-info span');
-    if (footerSpan) {
-        footerSpan.textContent = getPhaseProgressSummary(examSession.currentPhase);
-    }
-};
-
-// --------------------------------------------------------------------------
-// PANTALLA DE RESULTADOS (Fases 1..8)
-// --------------------------------------------------------------------------
-const renderExamResults = (container) => {
-    const res = examSession.results;
-    if (!res) {
-        container.innerHTML = `<p>${tExam('results.noResults')}</p>`;
-        return;
-    }
-
-    const { scores, details, aiSummary } = res;
-    const activePhases = examSession.activePhases || [1, 2, 3, 4, 5, 6, 7, 8];
-    const isPassing = scores.percentage >= 60;
-    const firstReviewPhase = activePhases[0] || 1;
-
-    container.innerHTML = `
-        <div class="exam-results-container">
-            <div class="exam-score-hero ${isPassing ? 'passing' : 'failing'}">
-                <div class="score-badge">${isPassing
-                    ? tExam('results.passedBadge')
-                    : tExam('results.failedBadge')}</div>
-                <div class="score-circle">
-                    <span class="score-number">${scores.percentage}%</span>
-                    <span class="score-points">${scores.totalPoints} / ${scores.maxPoints} pts</span>
-                </div>
-                <p class="score-feedback-text">${aiSummary}</p>
-                <div class="results-actions">
-                    <button class="btn btn-primary" id="btn-configure-new-exam">
-                        ${tExam('results.newExam')}
-                    </button>
-                    <button class="btn btn-secondary" id="btn-review-library">
-                        ${tExam('results.goToLibrary')}
-                    </button>
-                </div>
-            </div>
-
-            <div class="exam-breakdown-cards">
-                ${activePhases.map(num => {
-                    const sc = scores[`phase${num}`] || 0;
-                    const mx = scores.maxByPhase?.[num] || 0;
-                    return `
-                        <div class="breakdown-card">
-                            <div class="b-phase">${getPhaseName(num)}</div>
-                            <div class="b-score">${sc} / ${mx} pts</div>
-                        </div>
-                    `;
-                }).join('')}
-            </div>
-
-            <div class="exam-review-section">
-                <h3 class="review-title">${tExam('results.detailedReview')}</h3>
-                <div class="review-tabs">
-                    ${activePhases.map((num, idx) => `
-                        <button class="review-tab-btn ${idx === 0 ? 'active' : ''}" data-review-phase="${num}">
-                            ${tExam('common.phaseNumber', { num })}
-                        </button>
                     `).join('')}
                 </div>
-                <div class="review-phase-details" id="review-phase-details">
-                    ${renderReviewPhaseContent(firstReviewPhase, details)}
+            `;
+        }
+
+        if (mcqs.length > 0) {
+            html += `
+                <div class="phase-container" style="${(dialogues.length > 0 || vfs.length > 0) ? 'margin-top:1.75rem;' : ''}">
+                    <div class="phase-header-banner">
+                        <h3>${tExam('phase8.title')}</h3>
+                        <p>${tExam('phase8.instructions')}</p>
+                    </div>
+                    ${mcqs.map(story => `
+                        <div class="phase7-story-card">
+                            <h4 class="accc-story-title chinese-text">${escapeHtml(story.titulo)}</h4>
+                            <p class="phase7-story-chinese chinese-text">${escapeHtml(story.historia).replace(/\n/g, '<br>')}</p>
+                        </div>
+                        <div class="phase-questions-list" style="margin-bottom:1.25rem;">
+                            ${(story.opcion_multiple || []).map((q, idx) => {
+                                const chosen = examSession.answers.readingMcq?.[q.id];
+                                return `
+                                    <div class="exam-question-card">
+                                        <div class="q-header"><span class="q-number">${idx + 1} / ${story.opcion_multiple.length}</span></div>
+                                        <div class="phase7-mcq-prompt chinese-text">${escapeHtml(q.pregunta)}</div>
+                                        <div class="phase4-options-list">
+                                            ${(q.opciones || []).map((opt, optIdx) => `
+                                                <button type="button" class="phase4-opt-btn ${chosen === optIdx ? 'selected' : ''}" data-rm-opt="${escapeHtml(q.id)}" data-idx="${optIdx}">
+                                                    <span class="opt-letter">${String.fromCharCode(65 + optIdx)}</span>
+                                                    <span class="opt-text chinese-text">${escapeHtml(opt)}</span>
+                                                </button>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        return html;
+    };
+
+    const renderProduccionArea = () => {
+        const prompts = examSession.data.writingPrompts || [];
+        const sttSupported = Boolean(window.AppSTT && typeof window.AppSTT.isSupported === 'function' && window.AppSTT.isSupported());
+
+        return `
+            <div class="phase-container">
+                <div class="phase-header-banner">
+                    <h3>${tExam('writing.title')}</h3>
+                    <p>${tExam('writing.instructions')}</p>
+                </div>
+                <div class="phase-questions-list">
+                    ${prompts.map((q, idx) => {
+                        const typed = examSession.answers.writingPrompts?.[q.id] || '';
+                        const reqWords = q.palabras_obligatorias || [];
+                        return `
+                            <div class="exam-question-card accc-writing-card" data-wr-card="${escapeHtml(q.id)}">
+                                <div class="q-header">
+                                    <span class="q-number">${idx + 1} / ${prompts.length}</span>
+                                    <span class="accc-grammar-pill">${escapeHtml(q.estructura_objetivo)}</span>
+                                </div>
+                                <div class="phase5-scenario-desc">${escapeHtml(getLocalizedText(q.escenario))}</div>
+                                <div class="phase5-question-box"><div class="phase5-chinese-q chinese-text">${escapeHtml(q.pregunta)}</div></div>
+                                <div class="accc-req-words-row">
+                                    <span class="accc-req-label">${tExam('writing.requiredWordsLabel')}</span>
+                                    ${reqWords.map(w => `
+                                        <span class="accc-req-badge chinese-text ${typed.includes(w) ? 'is-met' : ''}" data-wr-req="${escapeHtml(q.id)}" data-word="${escapeHtml(w)}">
+                                            ${typed.includes(w) ? '✓ ' : ''}${escapeHtml(w)}
+                                        </span>
+                                    `).join('')}
+                                </div>
+                                <div class="accc-writing-input-row">
+                                    <textarea class="form-control phase5-textarea chinese-text" rows="3"
+                                              data-wr-input="${escapeHtml(q.id)}"
+                                              placeholder="${tExam('writing.placeholder')}">${escapeHtml(typed)}</textarea>
+                                    ${sttSupported ? `
+                                        <button type="button" class="btn btn-secondary btn-sm accc-mic-btn" data-wr-mic="${escapeHtml(q.id)}" title="${tExam('writing.micTooltip')}">
+                                            ${ICON_MIC} <span>${tExam('writing.micBtn')}</span>
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
                 </div>
             </div>
-        </div>
-    `;
+        `;
+    };
 
-    document.getElementById('btn-configure-new-exam')?.addEventListener('click', () => {
-        examSession.status = 'idle';
-        examSession.results = null;
-        saveExamState();
-        renderExam();
-    });
-    document.getElementById('btn-review-library')?.addEventListener('click', () => {
-        navigateTo('biblioteca');
-    });
+    // ----------------------------------------------------------
+    // Listeners for Active Area
+    // ----------------------------------------------------------
+    const refreshSubSection = (selector, renderFn, initFn) => {
+        const el = document.querySelector(selector);
+        if (!el) return;
+        const tmp = document.createElement('div');
+        tmp.innerHTML = renderFn();
+        const nextEl = tmp.firstElementChild;
+        if (nextEl) {
+            el.replaceWith(nextEl);
+            updateStepperIndicators();
+            initFn();
+        }
+    };
 
-    const attachReviewListeningHandlers = () => {
-        container.querySelectorAll('.review-listening-play-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const qId = parseInt(btn.dataset.reviewListeningId, 10);
-                const item = (details.phase1 || []).find(i => i.id === qId);
-                if (item && window.AppTTS && typeof window.AppTTS.speakSequence === 'function') {
-                    window.AppTTS.speakSequence(item.turnos || [], { rate: 1.0, buttonEl: btn });
+    const initClozeListeners = () => {
+        const bank = examSession.data.cloze?.banco_palabras || [];
+        const chipMap = new Map(bank.map(c => [c.chipId, c.word]));
+        const section = document.getElementById('accc-cloze-section');
+        if (!section) return;
+
+        const placeChip = (qId, chipId, word) => {
+            if (!examSession.answers.cloze) examSession.answers.cloze = {};
+            if (!examSession.answers.clozeChips) examSession.answers.clozeChips = {};
+            Object.keys(examSession.answers.clozeChips).forEach(existingId => {
+                if (examSession.answers.clozeChips[existingId] === chipId) {
+                    delete examSession.answers.clozeChips[existingId];
+                    delete examSession.answers.cloze[existingId];
+                }
+            });
+            examSession.answers.cloze[qId] = word;
+            examSession.answers.clozeChips[qId] = chipId;
+            selectedClozeChipId = null;
+            saveExamState();
+            refreshSubSection('#accc-cloze-section', renderClozeSection, initClozeListeners);
+        };
+
+        section.querySelectorAll('.phase3-word-chip').forEach(chip => {
+            const chipId = chip.dataset.chipId;
+            const word = chip.dataset.word;
+            chip.addEventListener('dragstart', (e) => {
+                if (chip.disabled) return;
+                e.dataTransfer.setData('text/plain', JSON.stringify({ chipId, word }));
+                e.dataTransfer.effectAllowed = 'move';
+            });
+            chip.addEventListener('click', () => {
+                if (chip.disabled) return;
+                selectedClozeChipId = (selectedClozeChipId === chipId) ? null : chipId;
+                section.querySelectorAll('.phase3-word-chip').forEach(c => c.classList.toggle('selected', c.dataset.chipId === selectedClozeChipId));
+            });
+        });
+
+        section.querySelectorAll('.phase3-drop-slot').forEach(slot => {
+            const qId = slot.dataset.clozeId;
+            slot.addEventListener('dragover', (e) => { e.preventDefault(); slot.classList.add('drag-over'); });
+            slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+            slot.addEventListener('drop', (e) => {
+                e.preventDefault();
+                slot.classList.remove('drag-over');
+                try {
+                    const p = JSON.parse(e.dataTransfer.getData('text/plain') || '{}');
+                    if (p.chipId && p.word) placeChip(qId, p.chipId, p.word);
+                } catch (_) {}
+            });
+            slot.addEventListener('click', () => {
+                if (selectedClozeChipId && chipMap.has(selectedClozeChipId)) {
+                    placeChip(qId, selectedClozeChipId, chipMap.get(selectedClozeChipId));
+                } else if (examSession.answers.cloze?.[qId]) {
+                    delete examSession.answers.cloze[qId];
+                    delete examSession.answers.clozeChips[qId];
+                    saveExamState();
+                    refreshSubSection('#accc-cloze-section', renderClozeSection, initClozeListeners);
                 }
             });
         });
     };
-    attachReviewListeningHandlers();
 
-    container.querySelectorAll('.review-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            container.querySelectorAll('.review-tab-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            const phase = parseInt(btn.dataset.reviewPhase, 10);
-            const reviewContainer = document.getElementById('review-phase-details');
-            if (reviewContainer) {
-                reviewContainer.innerHTML = renderReviewPhaseContent(phase, details);
-                attachReviewListeningHandlers();
+    const initScrambleListeners = () => {
+        destroyScrambleSortables();
+        const sec = document.getElementById('accc-scramble-section');
+        if (!sec) return;
+
+        const syncTrayState = (id, cardEl) => {
+            const tray = cardEl.querySelector(`[data-ss-tray="${id}"]`);
+            const bank = cardEl.querySelector(`[data-ss-bank="${id}"]`);
+            if (!tray || !bank) return;
+            const trayChips = Array.from(tray.querySelectorAll('.accc-chip'));
+            const indices = trayChips.map(el => parseInt(el.dataset.ci, 10)).filter(Number.isInteger);
+            trayChips.forEach(el => el.classList.add('is-placed'));
+            bank.querySelectorAll('.accc-chip').forEach(el => el.classList.remove('is-placed'));
+
+            examSession.answers.sentenceScramble[id] = indices;
+            tray.classList.toggle('is-empty', indices.length === 0);
+            const undoBtn = cardEl.querySelector(`[data-ss-undo="${id}"]`);
+            const clearBtn = cardEl.querySelector(`[data-ss-clear="${id}"]`);
+            if (undoBtn) undoBtn.disabled = indices.length === 0;
+            if (clearBtn) clearBtn.disabled = indices.length === 0;
+            saveExamState();
+            updateStepperIndicators();
+        };
+
+        sec.querySelectorAll('[data-ss-card]').forEach(cardEl => {
+            const id = cardEl.dataset.ssCard;
+            const tray = cardEl.querySelector(`[data-ss-tray="${id}"]`);
+            const bank = cardEl.querySelector(`[data-ss-bank="${id}"]`);
+            if (!tray || !bank) return;
+
+            if (typeof window.Sortable === 'function') {
+                const groupName = `scramble-${id}`;
+                activeSortableInstances.push(
+                    window.Sortable.create(tray, {
+                        group: groupName,
+                        animation: 150,
+                        draggable: '.accc-chip',
+                        ghostClass: 'sortable-ghost',
+                        chosenClass: 'sortable-chosen',
+                        onAdd: () => syncTrayState(id, cardEl),
+                        onUpdate: () => syncTrayState(id, cardEl),
+                        onRemove: () => syncTrayState(id, cardEl)
+                    }),
+                    window.Sortable.create(bank, {
+                        group: groupName,
+                        animation: 150,
+                        sort: false,
+                        draggable: '.accc-chip',
+                        ghostClass: 'sortable-ghost',
+                        chosenClass: 'sortable-chosen'
+                    })
+                );
             }
-        });
-    });
-};
 
-const renderReviewPhaseContent = (phaseNum, details) => {
-    switch (phaseNum) {
-        case 1:
-            return (details.phase1 || []).map((item, idx) => `
-                <div class="review-item ${item.isCorrect ? 'correct' : 'incorrect'}">
-                    <div class="review-item-header">
-                        <span>${idx + 1}. ${item.pregunta}</span>
-                        <span class="review-status">${item.isCorrect
-                            ? tExam('review.correctBadge')
-                            : tExam('review.incorrectBadge')}</span>
-                    </div>
-                    <div class="review-listening-transcript">
-                        <div class="review-transcript-header">
-                            <strong>${tExam('review.transcript')}</strong>
-                            <button type="button" class="btn btn-secondary btn-sm review-listening-play-btn" data-review-listening-id="${item.id}">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-                                <span>${tExam('review.listenAgain')}</span>
-                            </button>
+            // Click-to-move fallback & convenience
+            cardEl.addEventListener('click', (e) => {
+                const chip = e.target.closest('.accc-chip');
+                if (!chip) return;
+                if (chip.parentElement === bank) {
+                    tray.appendChild(chip);
+                    syncTrayState(id, cardEl);
+                } else if (chip.parentElement === tray) {
+                    bank.appendChild(chip);
+                    syncTrayState(id, cardEl);
+                }
+            });
+
+            cardEl.querySelector(`[data-ss-undo="${id}"]`)?.addEventListener('click', () => {
+                const trayChips = tray.querySelectorAll('.accc-chip');
+                if (trayChips.length === 0) return;
+                bank.appendChild(trayChips[trayChips.length - 1]);
+                syncTrayState(id, cardEl);
+            });
+
+            cardEl.querySelector(`[data-ss-clear="${id}"]`)?.addEventListener('click', () => {
+                Array.from(tray.querySelectorAll('.accc-chip')).forEach(el => bank.appendChild(el));
+                syncTrayState(id, cardEl);
+            });
+        });
+    };
+
+    const initErrorSpottingListeners = () => {
+        const sec = document.getElementById('accc-error-section');
+        if (!sec) return;
+        const refresh = () => refreshSubSection('#accc-error-section', renderErrorSpottingSection, initErrorSpottingListeners);
+
+        sec.querySelectorAll('[data-es-seg]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.dataset.esSeg;
+                const si = parseInt(btn.dataset.si, 10);
+                const prev = examSession.answers.errorSpotting[id] || {};
+                examSession.answers.errorSpotting[id] = { segmentIdx: si, correctionIdx: prev.segmentIdx === si ? prev.correctionIdx : null };
+                saveExamState();
+                refresh();
+            });
+        });
+        sec.querySelectorAll('[data-es-fix]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.dataset.esFix;
+                const fi = parseInt(btn.dataset.fi, 10);
+                const prev = examSession.answers.errorSpotting[id] || {};
+                examSession.answers.errorSpotting[id] = { segmentIdx: prev.segmentIdx, correctionIdx: fi };
+                saveExamState();
+                refresh();
+            });
+        });
+    };
+
+    const initAreaListeners = (areaKey, container) => {
+        if (areaKey === 'escucha') {
+            container.querySelectorAll('[data-lm-play]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const id = btn.dataset.lmPlay;
+                    const q = (examSession.data.listeningMcq || []).find(x => x.id === id);
+                    if (!q) return;
+                    const used = Number(examSession.answers.listeningMcqPlays[id] || 0);
+                    if (used >= MAX_LISTENING_PLAYS) return;
+                    examSession.answers.listeningMcqPlays[id] = used + 1;
+                    const rem = Math.max(0, MAX_LISTENING_PLAYS - examSession.answers.listeningMcqPlays[id]);
+                    saveExamState();
+                    const badge = container.querySelector(`[data-lm-badge="${id}"]`);
+                    if (badge) { badge.textContent = `${rem}/${MAX_LISTENING_PLAYS}`; badge.classList.toggle('is-exhausted', rem <= 0); }
+                    btn.disabled = true;
+                    const txt = btn.querySelector('.listening-btn-text');
+                    if (txt) txt.textContent = tExam('phase1.playing');
+                    if (window.AppTTS?.speakSequence) {
+                        await window.AppTTS.speakSequence(q.turnos || [], { rate: 1.0, buttonEl: btn });
+                    }
+                    if (rem <= 0) {
+                        btn.disabled = true;
+                        if (txt) txt.textContent = tExam('phase1.noReplays');
+                    } else {
+                        btn.disabled = false;
+                        if (txt) txt.textContent = tExam('phase1.replayAudio');
+                    }
+                });
+            });
+
+            container.querySelectorAll('[data-lm-opt]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.lmOpt;
+                    const idx = parseInt(btn.dataset.idx, 10);
+                    examSession.answers.listeningMcq[id] = idx;
+                    saveExamState();
+                    btn.closest('.exam-question-card')?.querySelectorAll('[data-lm-opt]').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    updateStepperIndicators();
+                });
+            });
+
+            container.querySelectorAll('[data-ld-play]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.ldPlay;
+                    const rate = parseFloat(btn.dataset.rate || '1') || 1;
+                    const q = (examSession.data.listeningDictation || []).find(x => x.id === id);
+                    if (q && window.AppTTS?.speak) {
+                        window.AppTTS.speak(q.texto, { rate, buttonEl: btn });
+                    }
+                });
+            });
+
+            container.querySelectorAll('[data-ld-mode]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.ldMode;
+                    examSession.answers.listeningDictationMode[id] = btn.dataset.mode;
+                    saveExamState();
+                    renderExam();
+                });
+            });
+
+            container.querySelectorAll('[data-ld-input]').forEach(input => {
+                const id = input.dataset.ldInput;
+                if ((examSession.answers.listeningDictationMode?.[id] || 'hanzi') === 'pinyin' && typeof window.attachPinyinToneInput === 'function') {
+                    window.attachPinyinToneInput(input);
+                }
+                input.addEventListener('input', (e) => {
+                    examSession.answers.listeningDictation[id] = e.target.value;
+                    saveExamState();
+                    updateStepperIndicators();
+                });
+            });
+        } else if (areaKey === 'lexico') {
+            container.querySelectorAll('[data-py-input]').forEach(input => {
+                if (typeof window.attachPinyinToneInput === 'function') window.attachPinyinToneInput(input);
+                input.addEventListener('input', (e) => {
+                    examSession.answers.pinyin[input.dataset.pyInput] = e.target.value;
+                    saveExamState();
+                    updateStepperIndicators();
+                });
+            });
+
+            container.querySelectorAll('[data-clf-opt]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.clfOpt;
+                    const idx = parseInt(btn.dataset.idx, 10);
+                    examSession.answers.classifiers[id] = idx;
+                    saveExamState();
+                    const card = btn.closest('.exam-question-card');
+                    card?.querySelectorAll('[data-clf-opt]').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    const blank = card?.querySelector('.accc-clf-blank');
+                    if (blank) blank.textContent = btn.textContent.trim();
+                    updateStepperIndicators();
+                });
+            });
+        } else if (areaKey === 'gramatica') {
+            initClozeListeners();
+            initScrambleListeners();
+            initErrorSpottingListeners();
+        } else if (areaKey === 'lectura') {
+            container.querySelectorAll('[data-dc-opt]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.dcOpt;
+                    const idx = parseInt(btn.dataset.idx, 10);
+                    examSession.answers.dialogueComplete[id] = idx;
+                    saveExamState();
+                    const card = btn.closest('.exam-question-card');
+                    card?.querySelectorAll('[data-dc-opt]').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    const blank = card?.querySelector('.accc-dialogue-turn.is-blank span:last-child');
+                    if (blank) blank.textContent = btn.querySelector('.opt-text')?.textContent || '';
+                    updateStepperIndicators();
+                });
+            });
+
+            container.querySelectorAll('[data-rvf-btn]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.rvfBtn;
+                    const val = btn.dataset.val === 'true';
+                    examSession.answers.readingVF[id] = val;
+                    saveExamState();
+                    const card = btn.closest('.exam-question-card');
+                    card?.querySelectorAll('[data-rvf-btn]').forEach(b => b.classList.remove('selected-true', 'selected-false'));
+                    btn.classList.add(val ? 'selected-true' : 'selected-false');
+                    updateStepperIndicators();
+                });
+            });
+
+            container.querySelectorAll('[data-rm-opt]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.rmOpt;
+                    const idx = parseInt(btn.dataset.idx, 10);
+                    examSession.answers.readingMcq[id] = idx;
+                    saveExamState();
+                    btn.closest('.exam-question-card')?.querySelectorAll('[data-rm-opt]').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    updateStepperIndicators();
+                });
+            });
+        } else if (areaKey === 'produccion') {
+            const updateReqBadges = (card, id, text) => {
+                card.querySelectorAll(`[data-wr-req="${id}"]`).forEach(badge => {
+                    const word = badge.dataset.word;
+                    const met = text.includes(word);
+                    badge.classList.toggle('is-met', met);
+                    badge.textContent = met ? `✓ ${word}` : word;
+                });
+            };
+
+            container.querySelectorAll('[data-wr-input]').forEach(ta => {
+                ta.addEventListener('input', (e) => {
+                    const id = ta.dataset.wrInput;
+                    const val = e.target.value;
+                    examSession.answers.writingPrompts[id] = val;
+                    saveExamState();
+                    updateReqBadges(ta.closest('.exam-question-card'), id, val);
+                    updateStepperIndicators();
+                });
+            });
+
+            container.querySelectorAll('[data-wr-mic]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (!window.AppSTT) return;
+                    const id = btn.dataset.wrMic;
+                    const ta = container.querySelector(`[data-wr-input="${id}"]`);
+                    if (!ta) return;
+
+                    if (window.AppSTT.isListening()) {
+                        window.AppSTT.stop();
+                        btn.classList.remove('is-listening');
+                        return;
+                    }
+
+                    const baseText = ta.value;
+                    btn.classList.add('is-listening');
+                    window.AppSTT.start({
+                        lang: 'zh-TW',
+                        onInterim: (txt) => {
+                            ta.value = baseText ? `${baseText}${txt}` : txt;
+                            updateReqBadges(ta.closest('.exam-question-card'), id, ta.value);
+                        },
+                        onResult: (finalTxt) => {
+                            const merged = baseText ? `${baseText}${finalTxt}` : finalTxt;
+                            ta.value = merged;
+                            examSession.answers.writingPrompts[id] = merged;
+                            saveExamState();
+                            updateReqBadges(ta.closest('.exam-question-card'), id, merged);
+                            updateStepperIndicators();
+                        },
+                        onError: (_code, msg) => {
+                            btn.classList.remove('is-listening');
+                            if (typeof showToast === 'function' && msg) showToast(msg, 'warning');
+                        },
+                        onEnd: () => {
+                            btn.classList.remove('is-listening');
+                        }
+                    });
+                });
+            });
+        }
+    };
+
+    // ----------------------------------------------------------
+    // Results Screen (Layer 1 Local + Optional AI + SRS Bridge)
+    // ----------------------------------------------------------
+    const renderExamResults = (container) => {
+        const res = examSession.results;
+        if (!res) {
+            container.innerHTML = `<p>${tExam('results.noResults')}</p>`;
+            return;
+        }
+        const isPassing = res.percentage >= 60;
+        const letters = ['A', 'B', 'C', 'D'];
+        const answeredWritingCount = (res.details.writingPrompts || []).filter(w => (w.userAnswer || '').trim().length > 0).length;
+
+        const breakdownCards = examSession.activeAreas.map(key => {
+            const sc = res.areaScores[key] || { score: 0, max: 0 };
+            return `
+                <div class="breakdown-card">
+                    <div class="b-phase">${getAreaLabel(key)}</div>
+                    <div class="b-score">${sc.score} / ${sc.max} pts</div>
+                </div>
+            `;
+        }).join('');
+
+        const renderReviewList = (areaKey) => {
+            const d = res.details;
+            if (areaKey === 'escucha') {
+                const lmHtml = (d.listeningMcq || []).map((x, idx) => `
+                    <div class="review-item ${x.isCorrect ? 'correct' : 'incorrect'}">
+                        <div class="review-item-header">
+                            <span class="chinese-text">${idx + 1}. ${escapeHtml(x.item.pregunta)}</span>
+                            <span class="review-status">${x.isCorrect ? tExam('review.correctBadge') : tExam('review.incorrectBadge')}</span>
                         </div>
-                        ${(item.turnos || []).map(t => `
-                            <div class="review-transcript-line">
-                                <span class="transcript-speaker">${t.genero === 'male' ? '👨' : '👩'} ${t.hablante || 'A'}:</span>
-                                <span class="transcript-chinese">${t.texto}</span>
+                        <div class="review-listening-transcript">
+                            <div class="review-transcript-header">
+                                <strong>${tExam('review.transcript')}</strong>
+                                <button type="button" class="btn btn-secondary btn-sm review-listening-play-btn" data-rev-lm="${escapeHtml(x.item.id)}">${ICON_VOLUME} <span>${tExam('review.listenAgain')}</span></button>
                             </div>
+                            ${(x.item.turnos || []).map(t => `<div class="review-transcript-line"><span class="transcript-speaker">${t.genero === 'male' ? '👨' : '👩'} ${escapeHtml(t.hablante)}:</span><span class="transcript-chinese chinese-text">${escapeHtml(t.texto)}</span></div>`).join('')}
+                        </div>
+                        <div class="review-content-row chinese-text">
+                            <div>${tExam('review.yourAnswer')} <strong>${x.userIdx !== undefined ? `(${letters[x.userIdx]}) ${escapeHtml(x.item.opciones[x.userIdx])}` : tExam('eval.noAnswer')}</strong></div>
+                            <div>${tExam('review.correctAnswer')} <strong class="text-success">(${letters[x.item.respuesta_correcta]}) ${escapeHtml(x.item.opciones[x.item.respuesta_correcta])}</strong></div>
+                        </div>
+                        <p class="review-explanation">${escapeHtml(getLocalizedText(x.item.explanation))}</p>
+                    </div>
+                `).join('');
+
+                const ldHtml = (d.listeningDictation || []).map((x, idx) => `
+                    <div class="review-item ${x.isCorrect ? 'correct' : 'incorrect'}">
+                        <div class="review-item-header">
+                            <span>${tExam('sub.dictationTitle')} #${idx + 1}</span>
+                            <span class="review-status">${x.isCorrect ? tExam('review.correctBadge') : tExam('review.incorrectBadge')}</span>
+                        </div>
+                        <div class="review-content-row chinese-text">
+                            <div>${tExam('review.yourAnswer')} <strong>${escapeHtml(x.userAnswer || tExam('eval.noAnswer'))}</strong></div>
+                            <div>${tExam('review.correctAnswer')} <strong class="text-success">${escapeHtml(x.item.texto)}</strong> (<code>${escapeHtml(x.item.pinyin)}</code>)</div>
+                        </div>
+                        <button type="button" class="btn btn-ghost btn-sm tts-btn" data-tts-text="${escapeHtml(x.item.texto)}" data-tts-rate="1">${ICON_VOLUME} <span>${tExam('review.listenAgain')}</span></button>
+                        <p class="review-explanation">${escapeHtml(getLocalizedText(x.item.explanation))}</p>
+                    </div>
+                `).join('');
+                return lmHtml + ldHtml;
+            }
+
+            if (areaKey === 'lexico') {
+                const pyHtml = (d.pinyin || []).map((x, idx) => `
+                    <div class="review-item ${x.isCorrect ? 'correct' : 'incorrect'}">
+                        <div class="review-item-header">
+                            <span>${idx + 1}. <strong class="chinese-text" style="font-size:1.2rem;">${escapeHtml(x.item.hanzi)}</strong></span>
+                            <span class="review-status">${x.isCorrect ? tExam('review.correctBadge') : tExam('review.incorrectBadge')}</span>
+                        </div>
+                        <div class="review-content-row">
+                            <div>${tExam('review.yourPinyin')} <code>${escapeHtml(x.userAnswer || tExam('eval.noAnswer'))}</code></div>
+                            <div>${tExam('review.expectedPinyin')} <code>${escapeHtml(x.item.pinyin)}</code></div>
+                        </div>
+                    </div>
+                `).join('');
+                const clfHtml = (d.classifiers || []).map((x, idx) => `
+                    <div class="review-item ${x.isCorrect ? 'correct' : 'incorrect'}">
+                        <div class="review-item-header">
+                            <span class="chinese-text">${tExam('sub.classifiersTitle')} #${idx + 1} · 一 [ ___ ] ${escapeHtml(x.item.noun)}</span>
+                            <span class="review-status">${x.isCorrect ? tExam('review.correctBadge') : tExam('review.incorrectBadge')}</span>
+                        </div>
+                        <div class="review-content-row chinese-text">
+                            <div>${tExam('review.yourChoice')} <strong>${x.userIdx !== undefined ? escapeHtml(x.item.opciones[x.userIdx]) : tExam('eval.noAnswer')}</strong></div>
+                            <div>${tExam('review.correctOption')} <strong class="text-success">${escapeHtml(x.item.correctClf)}</strong> (${escapeHtml(x.item.correctClfPinyin)})</div>
+                        </div>
+                    </div>
+                `).join('');
+                return pyHtml + clfHtml;
+            }
+
+            if (areaKey === 'gramatica') {
+                const cdHtml = (d.cloze || []).map((x, idx) => `
+                    <div class="review-item ${x.isCorrect ? 'correct' : 'incorrect'}">
+                        <div class="review-item-header">
+                            <span class="chinese-text">${idx + 1}. ${escapeHtml(x.item.oracion)}</span>
+                            <span class="review-status">${x.isCorrect ? tExam('review.correctBadge') : tExam('review.incorrectBadge')}</span>
+                        </div>
+                        <div class="review-content-row chinese-text">
+                            <div>${tExam('review.yourAnswer')} <strong>${escapeHtml(x.userAnswer || tExam('eval.noAnswer'))}</strong></div>
+                            <div>${tExam('review.correctAnswer')} <strong class="text-success">${escapeHtml(x.item.palabra_faltante)}</strong></div>
+                        </div>
+                        ${x.item.explanation ? `<p class="review-explanation">${escapeHtml(getLocalizedText(x.item.explanation))}</p>` : ''}
+                    </div>
+                `).join('');
+                const ssHtml = (d.sentenceScramble || []).map((x, idx) => `
+                    <div class="review-item ${x.isCorrect ? 'correct' : 'incorrect'}">
+                        <div class="review-item-header">
+                            <span>${tExam('sub.scrambleTitle')} #${idx + 1} · ${escapeHtml(getLocalizedText(x.item.pista))}</span>
+                            <span class="review-status">${x.isCorrect ? tExam('review.correctBadge') : tExam('review.incorrectBadge')}</span>
+                        </div>
+                        <div class="review-content-row chinese-text">
+                            <div>${tExam('review.yourSentence')} <strong>${escapeHtml(x.userAnswer || tExam('eval.noAnswer'))}</strong></div>
+                            <div>${tExam('review.correctAnswer')} <strong class="text-success">${escapeHtml((x.item.respuestas_validas || [])[0] || '')}</strong></div>
+                        </div>
+                        <p class="review-explanation">${escapeHtml(getLocalizedText(x.item.explanation))}</p>
+                    </div>
+                `).join('');
+                const esHtml = (d.errorSpotting || []).map((x, idx) => `
+                    <div class="review-item ${x.pts === 1 ? 'correct' : (x.pts > 0 ? 'partial' : 'incorrect')}">
+                        <div class="review-item-header">
+                            <span class="chinese-text">${tExam('sub.errorSpotTitle')} #${idx + 1} · ${escapeHtml((x.item.segmentos || []).join(' '))}</span>
+                            <span class="review-status">${x.pts} / 1 pt</span>
+                        </div>
+                        <div class="review-content-row chinese-text">
+                            <div>${tExam('review.yourChoice')} <strong>${Number.isInteger(x.state.segmentIdx) ? `${letters[x.state.segmentIdx]}` : tExam('eval.noAnswer')}${Number.isInteger(x.state.correctionIdx) ? ` → ${escapeHtml(x.item.correcciones[x.state.correctionIdx])}` : ''}</strong></div>
+                            <div>${tExam('review.correctAnswer')} <strong class="text-success">${letters[x.item.indice_error]} → ${escapeHtml(x.item.correcciones[x.item.correccion_correcta])}</strong> (${escapeHtml(x.item.oracion_corregida)})</div>
+                        </div>
+                        <p class="review-explanation">${escapeHtml(getLocalizedText(x.item.explanation))}</p>
+                    </div>
+                `).join('');
+                return cdHtml + ssHtml + esHtml;
+            }
+
+            if (areaKey === 'lectura') {
+                const dcHtml = (d.dialogueComplete || []).map((x, idx) => `
+                    <div class="review-item ${x.isCorrect ? 'correct' : 'incorrect'}">
+                        <div class="review-item-header">
+                            <span>${tExam('sub.dialogueTitle')} #${idx + 1}</span>
+                            <span class="review-status">${x.isCorrect ? tExam('review.correctBadge') : tExam('review.incorrectBadge')}</span>
+                        </div>
+                        <div class="review-content-row chinese-text">
+                            <div>${tExam('review.yourChoice')} <strong>${x.userIdx !== undefined ? escapeHtml(x.item.opciones[x.userIdx]) : tExam('eval.noAnswer')}</strong></div>
+                            <div>${tExam('review.correctOption')} <strong class="text-success">${escapeHtml(x.item.opciones[x.item.respuesta_correcta])}</strong></div>
+                        </div>
+                        <p class="review-explanation">${escapeHtml(getLocalizedText(x.item.explanation))}</p>
+                    </div>
+                `).join('');
+                const vfHtml = (d.readingVF || []).map(st => (st.qResults || []).map((qr, idx) => `
+                    <div class="review-item ${qr.isCorrect ? 'correct' : 'incorrect'}">
+                        <div class="review-item-header">
+                            <span class="chinese-text">${escapeHtml(st.story.titulo)} #${idx + 1} · ${escapeHtml(qr.question.afirmacion)}</span>
+                            <span class="review-status">${qr.isCorrect ? tExam('review.correctBadge') : tExam('review.incorrectBadge')}</span>
+                        </div>
+                        <div class="review-content-row">
+                            <div>${tExam('review.yourAnswer')} <strong>${qr.userVal === undefined ? tExam('eval.noAnswer') : (qr.userVal ? tExam('eval.trueLabel') : tExam('eval.falseLabel'))}</strong></div>
+                            <div>${tExam('review.correctAnswer')} <strong class="text-success">${qr.question.es_verdadera ? tExam('eval.trueLabel') : tExam('eval.falseLabel')}</strong></div>
+                        </div>
+                        <p class="review-explanation">${escapeHtml(getLocalizedText(qr.question.explanation))}</p>
+                    </div>
+                `).join('')).join('');
+                const rmHtml = (d.readingMcq || []).map(st => (st.qResults || []).map((qr, idx) => `
+                    <div class="review-item ${qr.isCorrect ? 'correct' : 'incorrect'}">
+                        <div class="review-item-header">
+                            <span class="chinese-text">${escapeHtml(st.story.titulo)} #${idx + 1} · ${escapeHtml(qr.question.pregunta)}</span>
+                            <span class="review-status">${qr.isCorrect ? tExam('review.correctBadge') : tExam('review.incorrectBadge')}</span>
+                        </div>
+                        <div class="review-content-row chinese-text">
+                            <div>${tExam('review.yourChoice')} <strong>${qr.userIdx !== undefined ? escapeHtml(qr.question.opciones[qr.userIdx]) : tExam('eval.noAnswer')}</strong></div>
+                            <div>${tExam('review.correctOption')} <strong class="text-success">${escapeHtml(qr.question.opciones[qr.question.respuesta_correcta])}</strong></div>
+                        </div>
+                        <p class="review-explanation">${escapeHtml(getLocalizedText(qr.question.explanation))}</p>
+                    </div>
+                `).join('')).join('');
+                return dcHtml + vfHtml + rmHtml;
+            }
+
+            if (areaKey === 'produccion') {
+                return (d.writingPrompts || []).map((wp, idx) => {
+                    const effectiveScore = wp.aiEval ? wp.aiEval.puntaje : wp.localScore;
+                    return `
+                        <div class="review-item accc-writing-review ${effectiveScore >= 1 ? 'correct' : (effectiveScore > 0 ? 'partial' : 'incorrect')}">
+                            <div class="review-item-header">
+                                <span>${idx + 1}. ${escapeHtml(getLocalizedText(wp.item.escenario))}</span>
+                                <span class="review-status">${effectiveScore} / 1 pt</span>
+                            </div>
+                            <div class="review-q-prompt chinese-text">${escapeHtml(wp.item.pregunta)}</div>
+                            <div class="review-content-row">
+                                <div>${tExam('review.yourSentence')} <strong class="chinese-text">${escapeHtml(wp.userAnswer || tExam('eval.noAnswer'))}</strong></div>
+                            </div>
+
+                            <div class="accc-req-words-row">
+                                ${wp.reqStatus.map(r => `<span class="accc-req-badge chinese-text ${r.present ? 'is-met' : 'is-missing'}">${r.present ? '✓' : '✗'} ${escapeHtml(r.word)}</span>`).join('')}
+                            </div>
+
+                            ${wp.aiEval ? `
+                                <div class="review-ai-feedback">
+                                    <p><strong>${tExam('writing.feedbackLabel')}</strong> ${escapeHtml(wp.aiEval.comentario)}</p>
+                                    ${wp.aiEval.correccion_sugerida ? `
+                                        <div class="accc-model-row">
+                                            <p style="margin:0;"><strong>${tExam('review.modelAnswer')}</strong> <span class="chinese-text">${escapeHtml(wp.aiEval.correccion_sugerida)}</span></p>
+                                            <button type="button" class="btn btn-ghost btn-sm tts-btn" data-tts-text="${escapeHtml(wp.aiEval.correccion_sugerida)}" data-tts-rate="1">${ICON_VOLUME}</button>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            ` : ((wp.syntaxIssues || []).length > 0 ? `
+                                <div class="accc-syntax-alerts">
+                                    <strong>${tExam('writing.grammarNotesTitle')}</strong>
+                                    ${wp.syntaxIssues.map(iss => `<div class="accc-syntax-alert-item"><span>${escapeHtml(iss.title)}</span>: ${escapeHtml(iss.message)}</div>`).join('')}
+                                </div>
+                            ` : '')}
+
+                            <div class="accc-models-box">
+                                <strong>${tExam('writing.modelAnswersTitle')}</strong>
+                                ${(wp.item.respuestas_modelo || []).map(m => `
+                                    <div class="accc-model-row">
+                                        <span class="chinese-text">${escapeHtml(m)}</span>
+                                        <button type="button" class="btn btn-ghost btn-sm tts-btn" data-tts-text="${escapeHtml(m)}" data-tts-rate="1">${ICON_VOLUME}</button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            return '';
+        };
+
+        const firstTab = examSession.activeAreas[0] || 'lexico';
+
+        container.innerHTML = `
+            <div class="exam-results-container">
+                <div class="exam-score-hero ${isPassing ? 'passing' : 'failing'}">
+                    <div class="score-badge">${isPassing ? tExam('results.passedBadge') : tExam('results.failedBadge')}</div>
+                    <div class="score-circle">
+                        <span class="score-number">${res.percentage}%</span>
+                        <span class="score-points">${res.totalScore} / ${res.maxScore} pts</span>
+                    </div>
+                    <p class="score-feedback-text">${escapeHtml(res.aiSummary || tExam('eval.defaultSummary'))}</p>
+                    <div class="results-actions">
+                        <button type="button" class="btn btn-primary" id="btn-configure-new-exam">${tExam('results.newExam')}</button>
+                        <button type="button" class="btn btn-secondary" id="btn-review-library">${tExam('results.goToLibrary')}</button>
+                    </div>
+                </div>
+
+                ${(answeredWritingCount > 0 && examSession.aiEvalState === 'error') ? `
+                    <div class="accc-optional-ai-banner">
+                        <div>
+                            <p class="accc-ai-err" style="margin:0;">${escapeHtml(examSession.aiEvalError || tExam('writing.evalUnavailable'))}</p>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-eval-writing-ai">${tExam('writing.retryEvalBtn')}</button>
+                    </div>
+                ` : ''}
+
+                ${((res.matchedMissedCards || []).length > 0 || (res.missedGrammar || []).length > 0) ? `
+                    <div class="tocfl-weakness-panel">
+                        <div class="tocfl-weakness-header">
+                            <div>
+                                <h3>${tExam('tocfl.results.weaknessTitle')}</h3>
+                                ${res.matchedMissedCards.length > 0 ? `<span class="accc-srs-auto-badge">${tExam('srs.autoAddedNotice', { count: res.matchedMissedCards.length })}</span>` : ''}
+                            </div>
+                            ${res.matchedMissedCards.length > 0 ? `
+                                <button type="button" class="btn btn-primary btn-sm" id="btn-accc-review-study">
+                                    ${tExam('srs.reviewInStudyBtn')} &rarr;
+                                </button>
+                            ` : ''}
+                        </div>
+                        ${res.matchedMissedCards.length > 0 ? `
+                            <div class="tocfl-weakness-chips">
+                                ${res.matchedMissedCards.map(({ word }) => `<span class="tocfl-weak-word chinese-text">${escapeHtml(word.tradicional)} <small>(${escapeHtml(word.pinyin)})</small></span>`).join('')}
+                            </div>
+                        ` : ''}
+                        ${res.missedGrammar.length > 0 ? `
+                            <div class="tocfl-weakness-grammar">
+                                <strong>${tExam('tocfl.results.grammarToReview')}:</strong>
+                                ${res.missedGrammar.map(g => `<span class="tocfl-grammar-tag chinese-text">${escapeHtml(g)}</span>`).join(' ')}
+                            </div>
+                        ` : ''}
+                    </div>
+                ` : ''}
+
+                <div class="exam-breakdown-cards">${breakdownCards}</div>
+
+                <div class="exam-review-section">
+                    <h3 class="review-title">${tExam('results.detailedReview')}</h3>
+                    <div class="review-tabs">
+                        ${examSession.activeAreas.map((key, idx) => `
+                            <button type="button" class="review-tab-btn ${idx === 0 ? 'active' : ''}" data-review-area="${key}">${getAreaLabel(key)}</button>
                         `).join('')}
                     </div>
-                    <div class="review-content-row">
-                        <div>${tExam('review.yourAnswer')} <strong>${item.userAnswer}</strong></div>
-                        <div>${tExam('review.correctAnswer')} <strong style="color:var(--accent);">${item.correctAnswer}</strong></div>
+                    <div class="review-phase-details" id="review-area-details">
+                        ${renderReviewList(firstTab)}
                     </div>
                 </div>
-            `).join('');
+            </div>
+        `;
 
-        case 2:
-            return (details.phase2 || []).map((item, idx) => `
-                <div class="review-item ${item.isCorrect ? 'correct' : 'incorrect'}">
-                    <div class="review-item-header">
-                        <span>${idx + 1}. <strong style="font-size:1.2rem; font-family:var(--font-chinese);">${item.hanzi}</strong></span>
-                        <span class="review-status">${item.isCorrect
-                            ? tExam('review.correctBadge')
-                            : tExam('review.incorrectBadge')}</span>
-                    </div>
-                    <div class="review-content-row">
-                        <div>${tExam('review.yourPinyin')} <code>${item.userAnswer}</code></div>
-                        <div>${tExam('review.expectedPinyin')} <code>${item.correctAnswer}</code></div>
-                    </div>
-                </div>
-            `).join('');
+        const bindReviewDynamicHandlers = () => {
+            container.querySelectorAll('[data-rev-lm]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const entry = (res.details.listeningMcq || []).find(x => x.item.id === btn.dataset.revLm);
+                    if (entry && window.AppTTS?.speakSequence) {
+                        window.AppTTS.speakSequence(entry.item.turnos || [], { rate: 1.0, buttonEl: btn });
+                    }
+                });
+            });
+        };
+        bindReviewDynamicHandlers();
 
-        case 3:
-            return (details.phase3 || []).map((item, idx) => `
-                <div class="review-item ${item.isCorrect ? 'correct' : 'incorrect'}">
-                    <div class="review-item-header">
-                        <span>${idx + 1}. ${item.oracion}</span>
-                        <span class="review-status">${item.isCorrect ? '✓ +1' : '✗ 0'}</span>
-                    </div>
-                    <div class="review-content-row">
-                        <div>${tExam('review.yourAnswer')} <strong>${item.userAnswer}</strong></div>
-                        <div>${tExam('review.correctAnswer')} <strong style="color:var(--accent);">${item.correctAnswer}</strong></div>
-                    </div>
-                </div>
-            `).join('');
+        container.querySelectorAll('[data-review-area]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                container.querySelectorAll('[data-review-area]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const detailsEl = container.querySelector('#review-area-details');
+                if (detailsEl) {
+                    detailsEl.innerHTML = renderReviewList(btn.dataset.reviewArea);
+                    bindReviewDynamicHandlers();
+                }
+            });
+        });
 
-        case 4:
-            return (details.phase4 || []).map((item, idx) => `
-                <div class="review-item ${item.isCorrect ? 'correct' : 'incorrect'}">
-                    <div class="review-item-header">
-                        <span>${idx + 1}. ${item.oracion}</span>
-                        <span class="review-status">${item.isCorrect ? '✓ +1' : '✗ 0'}</span>
-                    </div>
-                    <div class="review-content-row">
-                        <div>${tExam('review.yourChoice')} <strong>${item.userAnswer}</strong></div>
-                        <div>${tExam('review.correctOption')} <strong style="color:var(--accent);">${item.correctAnswer}</strong></div>
-                    </div>
-                </div>
-            `).join('');
+        container.querySelector('#btn-configure-new-exam')?.addEventListener('click', () => {
+            examSession = createEmptySession();
+            saveExamState();
+            renderExam();
+        });
+        container.querySelector('#btn-review-library')?.addEventListener('click', () => {
+            if (typeof navigateTo === 'function') navigateTo('biblioteca');
+        });
+        container.querySelector('#btn-eval-writing-ai')?.addEventListener('click', runOptionalAIWritingEvaluation);
+        container.querySelector('#btn-accc-review-study')?.addEventListener('click', openStudyModeDue);
+    };
 
-        case 5:
-            return (details.phase5 || []).map((item, idx) => `
-                <div class="review-item ${item.eval.puntaje >= 1 ? 'correct' : item.eval.puntaje > 0 ? 'partial' : 'incorrect'}">
-                    <div class="review-item-header">
-                        <span>${idx + 1}. ${item.escenario}</span>
-                        <span class="review-status">${item.eval.puntaje} / 1 pt</span>
-                    </div>
-                    <div class="review-q-prompt">${item.pregunta}</div>
-                    <div class="review-content-row">
-                        <div>${tExam('review.yourAnswer')} <strong style="font-family:var(--font-chinese);">${item.userAnswer}</strong></div>
-                    </div>
-                    <div class="review-ai-feedback">
-                        <p><strong>${tExam('review.feedback')}</strong> ${item.eval.comentario || tExam('review.evaluatedFallback')}</p>
-                        ${item.eval.correccion_sugerida ? `
-                            <p><strong>${tExam('review.modelAnswer')}</strong> <span style="font-family:var(--font-chinese); font-size:1.05rem;">${item.eval.correccion_sugerida}</span></p>
-                        ` : ''}
-                    </div>
-                </div>
-            `).join('');
+    const initExamMode = () => {
+        loadExamState();
+        renderExam();
+    };
 
-        case 6:
-            return (details.phase6 || []).map((item, idx) => `
-                <div class="review-item ${item.eval.puntaje >= 1 ? 'correct' : item.eval.puntaje > 0 ? 'partial' : 'incorrect'}">
-                    <div class="review-item-header">
-                        <span>${idx + 1}. <strong style="color:var(--accent); font-size:1.1rem;">${item.caracter_asignado}</strong></span>
-                        <span class="review-status">${item.eval.puntaje} / 1 pt</span>
-                    </div>
-                    <div class="review-q-prompt">${item.pregunta}</div>
-                    <div class="review-content-row">
-                        <div>${tExam('review.yourSentence')} <strong style="font-family:var(--font-chinese);">${item.userAnswer}</strong></div>
-                    </div>
-                    <div class="review-ai-feedback">
-                        <p><strong>${tExam('review.feedback')}</strong> ${item.eval.comentario || tExam('review.evaluatedFallback')}</p>
-                        ${item.eval.correccion_sugerida ? `
-                            <p><strong>${tExam('review.modelAnswer')}</strong> <span style="font-family:var(--font-chinese); font-size:1.05rem;">${item.eval.correccion_sugerida}</span></p>
-                        ` : ''}
-                    </div>
-                </div>
-            `).join('');
-
-        case 7:
-            return (details.phase7 || []).map((item, idx) => `
-                <div class="review-item ${item.isCorrect ? 'correct' : 'incorrect'}">
-                    <div class="review-item-header">
-                        <span>${idx + 1}. ${item.afirmacion}</span>
-                        <span class="review-status">${item.isCorrect ? '✓ +1' : '✗ 0'}</span>
-                    </div>
-                    <div class="review-content-row">
-                        <div>${tExam('review.yourAnswer')} <strong>${item.userAnswer}</strong></div>
-                        <div>${tExam('review.correctAnswer')} <strong style="color:var(--accent);">${item.correctAnswer}</strong></div>
-                    </div>
-                </div>
-            `).join('');
-
-        case 8:
-            return (details.phase8 || []).map((item, idx) => `
-                <div class="review-item ${item.isCorrect ? 'correct' : 'incorrect'}">
-                    <div class="review-item-header">
-                        <span>${idx + 1}. ${item.pregunta}</span>
-                        <span class="review-status">${item.isCorrect ? '✓ +1' : '✗ 0'}</span>
-                    </div>
-                    <div class="review-content-row">
-                        <div>${tExam('review.yourChoice')} <strong>${item.userAnswer}</strong></div>
-                        <div>${tExam('review.correctOption')} <strong style="color:var(--accent);">${item.correctAnswer}</strong></div>
-                    </div>
-                </div>
-            `).join('');
-
-        default:
-            return '';
-    }
-};
-
-const initExamMode = () => {
-    loadExamState();
-    renderExam();
-};
-
-window.initExamMode = initExamMode;
-window.renderExam = renderExam;
+    window.initExamMode = initExamMode;
+    window.renderExam = renderExam;
+})();

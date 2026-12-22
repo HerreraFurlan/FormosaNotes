@@ -1,0 +1,549 @@
+{
+  "bankId": "accc-b1-l3",
+  "book": 1,
+  "lesson": 3,
+  "listeningMcq": [
+    {
+      "id": "accc_b1l3_lm_01",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "妳今天晚上想做什麼？" },
+        { "hablante": "F", "genero": "female", "texto": "我想去看電影，妳呢？我們一起去吧！" }
+      ],
+      "pregunta": "這位小姐今天晚上想做什麼？",
+      "opciones": ["打籃球", "看電影", "踢足球", "游泳"],
+      "respuesta_correcta": 1,
+      "targetWords": ["今天", "晚上", "想", "電影", "一起"],
+      "explanation": {
+        "es": "Ella dice 我想去看電影 (quiero ir a ver una película).",
+        "en": "She says 我想去看電影 (I want to go watch a movie)."
+      }
+    },
+    {
+      "id": "accc_b1l3_lm_02",
+      "difficulty": "basico",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "F", "genero": "female", "texto": "你常打網球嗎？" },
+        { "hablante": "M", "genero": "male", "texto": "我不常打網球，我常去打棒球。" }
+      ],
+      "pregunta": "這位先生常做什麼運動？",
+      "opciones": ["打棒球", "打網球", "游泳", "看電影"],
+      "respuesta_correcta": 0,
+      "targetWords": ["常", "網球", "棒球", "運動"],
+      "explanation": {
+        "es": "Él aclara 我不常打網球，我常去打棒球 (no juego tenis a menudo; suelo ir a jugar béisbol).",
+        "en": "He clarifies 我不常打網球，我常去打棒球 (I don't play tennis often; I often play baseball)."
+      }
+    },
+    {
+      "id": "accc_b1l3_lm_03",
+      "difficulty": "estandar",
+      "tipo": "dialogo",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "我們明天吃越南菜還是美國菜？" },
+        { "hablante": "F", "genero": "female", "texto": "我也很喜歡越南菜，明天晚上吃越南菜吧！" }
+      ],
+      "pregunta": "他們明天晚上要吃什麼？",
+      "opciones": ["美國菜", "咖啡", "越南菜", "烏龍茶"],
+      "respuesta_correcta": 2,
+      "targetWords": ["明天", "越南", "菜", "還是", "吧"],
+      "explanation": {
+        "es": "Ante la elección 還是, ella propone 明天晚上吃越南菜吧！",
+        "en": "Given the 還是 choice, she suggests eating Vietnamese food tomorrow evening."
+      }
+    },
+    {
+      "id": "accc_b1l3_lm_04",
+      "difficulty": "avanzado",
+      "tipo": "enunciado",
+      "turnos": [
+        { "hablante": "M", "genero": "male", "texto": "烏龍茶，臺灣人都喜歡喝。週末早上我常去游泳，下午不去看電影，我要在家學中文、聽音樂。" }
+      ],
+      "pregunta": "這位先生週末早上常做什麼？",
+      "opciones": ["學中文", "看電影", "聽音樂", "去游泳"],
+      "respuesta_correcta": 3,
+      "targetWords": ["週末", "早上", "游泳", "學", "中文"],
+      "explanation": {
+        "es": "Menciona 週末早上我常去游泳 (los fines de semana por la mañana suelo ir a nadar).",
+        "en": "He says 週末早上我常去游泳 (on weekend mornings I often go swimming)."
+      }
+    }
+  ],
+  "listeningDictation": [
+    {
+      "id": "accc_b1l3_ld_01",
+      "difficulty": "basico",
+      "texto": "我們今天去看電影吧。",
+      "pinyin": "wǒmen jīntiān qù kàn diànyǐng ba",
+      "aceptables_hanzi": ["我們今天去看電影吧"],
+      "pista": { "es": "Sugerencia de ir al cine hoy", "en": "Suggestion to go watch a movie today" },
+      "targetWords": ["今天", "去", "電影", "吧"],
+      "explanation": {
+        "es": "La partícula final 吧 suaviza la propuesta (¿vamos al cine hoy?).",
+        "en": "The final particle 吧 softens the suggestion (let's go see a movie today)."
+      }
+    },
+    {
+      "id": "accc_b1l3_ld_02",
+      "difficulty": "estandar",
+      "texto": "明天早上我們去打網球。",
+      "pinyin": "míngtiān zǎoshang wǒmen qù dǎ wǎngqiú",
+      "aceptables_hanzi": ["明天早上我們去打網球", "我們明天早上去打網球"],
+      "pista": { "es": "Orden temporal de mayor a menor", "en": "Time order from larger to smaller unit" },
+      "targetWords": ["明天", "早上", "打", "網球"],
+      "explanation": {
+        "es": "El tiempo va de mayor a menor: 明天 (día) antes de 早上 (parte del día).",
+        "en": "Time goes from larger to smaller: 明天 (day) before 早上 (part of day)."
+      }
+    },
+    {
+      "id": "accc_b1l3_ld_03",
+      "difficulty": "estandar",
+      "texto": "他也不喜歡踢足球。",
+      "pinyin": "tā yě bù xǐhuān tī zúqiú",
+      "aceptables_hanzi": ["他也不喜歡踢足球"],
+      "pista": { "es": "A él tampoco le gusta jugar fútbol", "en": "He doesn't like playing soccer either" },
+      "targetWords": ["也", "不", "踢", "足球"],
+      "explanation": {
+        "es": "El adverbio 也 siempre precede a la negación 不: 也不喜歡。",
+        "en": "The adverb 也 always precedes the negation 不: 也不喜歡."
+      }
+    },
+    {
+      "id": "accc_b1l3_ld_04",
+      "difficulty": "avanzado",
+      "texto": "越南菜和美國電影，他都很喜歡。",
+      "pinyin": "yuènáncài hé měiguó diànyǐng tā dōu hěn xǐhuān",
+      "aceptables_hanzi": ["越南菜和美國電影他都很喜歡", "越南菜和美國電影，他都很喜歡"],
+      "pista": { "es": "Oración con tópico múltiple y 都", "en": "Topic-comment sentence with 都" },
+      "targetWords": ["越南", "菜", "和", "電影", "都"],
+      "explanation": {
+        "es": "和 une dos sustantivos (越南菜和美國電影) puestos como tópico; 都 retoma ambos antes del comentario.",
+        "en": "和 links two nouns placed as the topic, and 都 sums both up before the comment."
+      }
+    }
+  ],
+  "clozeDrag": [
+    {
+      "id": "accc_b1l3_cd_01",
+      "difficulty": "basico",
+      "oracion": "我們明天[ ___ ]去吃越南菜。",
+      "palabra_faltante": "晚上",
+      "distractores": ["網球", "音樂"],
+      "targetWords": ["明天", "晚上", "越南", "菜"],
+      "explanation": {
+        "es": "明天晚上 sigue el orden temporal correcto (unidad mayor → unidad menor).",
+        "en": "明天晚上 follows the proper time order (larger → smaller unit)."
+      }
+    },
+    {
+      "id": "accc_b1l3_cd_02",
+      "difficulty": "basico",
+      "oracion": "哥哥常去[ ___ ]足球。",
+      "palabra_faltante": "踢",
+      "distractores": ["打", "喝"],
+      "targetWords": ["踢", "足球", "常"],
+      "explanation": {
+        "es": "Para fútbol se usa el verbo 踢 (patear); 打 se usa para deportes con mano o raqueta.",
+        "en": "Soccer uses 踢 (to kick); 打 is used for hand/racket sports."
+      }
+    },
+    {
+      "id": "accc_b1l3_cd_03",
+      "difficulty": "estandar",
+      "oracion": "你喜歡聽音樂[ ___ ]看電影？",
+      "palabra_faltante": "還是",
+      "distractores": ["和", "一起"],
+      "targetWords": ["還是", "音樂", "電影"],
+      "explanation": {
+        "es": "還是 se usa en preguntas de alternativa (¿o...?) entre dos opciones verbales.",
+        "en": "還是 is used in alternative (or) questions between two options."
+      }
+    },
+    {
+      "id": "accc_b1l3_cd_04",
+      "difficulty": "avanzado",
+      "oracion": "他們[ ___ ]都常去打籃球。",
+      "palabra_faltante": "也",
+      "distractores": ["吧", "誰"],
+      "targetWords": ["也", "都", "常", "籃球"],
+      "explanation": {
+        "es": "El orden canónico de adverbios es 也 + 都 + 常 + VP.",
+        "en": "The canonical adverb order is 也 + 都 + 常 + VP."
+      }
+    }
+  ],
+  "sentenceScramble": [
+    {
+      "id": "accc_b1l3_ss_01",
+      "difficulty": "basico",
+      "pista": { "es": "Vamos juntos a nadar.", "en": "Let's go swimming together." },
+      "fichas": ["游泳吧", "一起", "我們", "去"],
+      "respuestas_validas": ["我們一起去游泳吧"],
+      "targetGrammar": "S + 一起 + 去 + VP + 吧",
+      "targetWords": ["一起", "去", "游泳", "吧"],
+      "explanation": {
+        "es": "一起 va antes del verbo 去, y 吧 cierra la sugerencia.",
+        "en": "一起 precedes the verb 去, and 吧 closes the suggestion."
+      }
+    },
+    {
+      "id": "accc_b1l3_ss_02",
+      "difficulty": "estandar",
+      "pista": { "es": "No voy a menudo a ver películas.", "en": "I don't often go see movies." },
+      "fichas": ["看電影", "去", "我", "不常"],
+      "respuestas_validas": ["我不常去看電影"],
+      "targetGrammar": "S + 不常 + 去 + VP",
+      "targetWords": ["常", "去", "電影"],
+      "explanation": {
+        "es": "La negación 不 antecede al adverbio de frecuencia 常: 不常去看電影。",
+        "en": "The negation 不 precedes the frequency adverb 常: 不常去看電影."
+      }
+    },
+    {
+      "id": "accc_b1l3_ss_03",
+      "difficulty": "estandar",
+      "pista": { "es": "A mí tampoco me gusta el béisbol.", "en": "I don't like baseball either." },
+      "fichas": ["棒球", "我", "不喜歡", "也"],
+      "respuestas_validas": ["我也不喜歡棒球"],
+      "targetGrammar": "S + 也 + 不 + V + O",
+      "targetWords": ["也", "不", "喜歡", "棒球"],
+      "explanation": {
+        "es": "El adverbio 也 siempre se coloca delante de 不: 也 + 不 + V。",
+        "en": "The adverb 也 always precedes 不: 也 + 不 + V."
+      }
+    },
+    {
+      "id": "accc_b1l3_ss_04",
+      "difficulty": "avanzado",
+      "pista": { "es": "¿Qué tal si mañana por la noche comemos comida vietnamita?", "en": "How about eating Vietnamese food tomorrow night?" },
+      "fichas": ["怎麼樣", "越南菜", "吃", "明天晚上"],
+      "respuestas_validas": ["明天晚上吃越南菜怎麼樣"],
+      "targetGrammar": "Tiempo + VP + 怎麼樣？",
+      "targetWords": ["明天", "晚上", "越南", "怎麼樣"],
+      "explanation": {
+        "es": "明天晚上 abre como marco temporal y 怎麼樣 cierra pidiendo opinión sobre el plan.",
+        "en": "明天晚上 sets the time frame and 怎麼樣 closes by asking how the plan sounds."
+      }
+    }
+  ],
+  "errorSpotting": [
+    {
+      "id": "accc_b1l3_es_01",
+      "difficulty": "basico",
+      "segmentos": ["他", "不也", "喜歡", "學中文。"],
+      "indice_error": 1,
+      "correcciones": ["也不", "都啊", "還是", "吧"],
+      "correccion_correcta": 0,
+      "oracion_corregida": "他也不喜歡學中文。",
+      "targetGrammar": "也 + 不 (no 不也)",
+      "targetWords": ["也", "不", "學", "中文"],
+      "explanation": {
+        "es": "也 nunca puede ir después de 不; el orden obligatorio es 也不.",
+        "en": "也 can never follow 不; the mandatory order is 也不."
+      }
+    },
+    {
+      "id": "accc_b1l3_es_02",
+      "difficulty": "estandar",
+      "segmentos": ["明天", "我們", "去", "打足球。"],
+      "indice_error": 3,
+      "correcciones": ["看足球", "踢足球", "聽足球", "喝足球"],
+      "correccion_correcta": 1,
+      "oracion_corregida": "明天我們去踢足球。",
+      "targetGrammar": "Colocación 踢足球 vs 打網球",
+      "targetWords": ["踢", "足球", "打"],
+      "explanation": {
+        "es": "El verbo para 足球 (fútbol) es 踢 (patear), no 打.",
+        "en": "The correct verb for 足球 (soccer) is 踢 (to kick), not 打."
+      }
+    },
+    {
+      "id": "accc_b1l3_es_03",
+      "difficulty": "avanzado",
+      "segmentos": ["晚上明天", "我們", "一起去看", "電影吧。"],
+      "indice_error": 0,
+      "correcciones": ["電影明天", "晚飯今天", "明天晚上", "昨天今晚"],
+      "correccion_correcta": 2,
+      "oracion_corregida": "明天晚上我們一起去看電影吧。",
+      "targetGrammar": "Jerarquía temporal Mayor → Menor",
+      "targetWords": ["明天", "晚上", "一起", "電影"],
+      "explanation": {
+        "es": "En mandarín las expresiones de tiempo van de la unidad mayor a la menor: 明天晚上.",
+        "en": "Mandarin time phrases move from larger to smaller unit: 明天晚上."
+      }
+    }
+  ],
+  "dialogueComplete": [
+    {
+      "id": "accc_b1l3_dc_01",
+      "difficulty": "basico",
+      "turnos": [
+        { "hablante": "A", "texto": "我們週末去打籃球，好不好？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["我不喜歡，我明天去打籃球。", "好啊，我們不去看吧！", "謝謝，我不打籃球嗎？", "好啊！我很喜歡打籃球。"],
+      "respuesta_correcta": 3,
+      "targetWords": ["週末", "籃球", "好不好", "好啊"],
+      "explanation": {
+        "es": "La respuesta entusiasta natural a una propuesta con 好不好 es 好啊！",
+        "en": "The natural enthusiastic reply to a 好不好 proposal is 好啊！"
+      }
+    },
+    {
+      "id": "accc_b1l3_dc_02",
+      "difficulty": "estandar",
+      "turnos": [
+        { "hablante": "A", "texto": "妳想喝咖啡還是烏龍茶？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["我想喝烏龍茶。", "我喜歡咖啡還是烏龍茶。", "我都不想喝，可是我要咖啡。", "我想去吃越南菜。"],
+      "respuesta_correcta": 0,
+      "targetWords": ["想", "還是", "咖啡", "烏龍茶"],
+      "explanation": {
+        "es": "En una pregunta con 還是 se elige una de las dos opciones propuestas.",
+        "en": "Answer a 還是 alternative question by picking one of the two choices."
+      }
+    },
+    {
+      "id": "accc_b1l3_dc_03",
+      "difficulty": "avanzado",
+      "turnos": [
+        { "hablante": "A", "texto": "你覺得學中文怎麼樣？" },
+        { "hablante": "B", "hueco": true }
+      ],
+      "opciones": ["我明天早上去學中文。", "我覺得學中文很好玩！", "我覺得他學中文。", "學中文，我沒有去。"],
+      "respuesta_correcta": 1,
+      "targetWords": ["覺得", "學", "中文", "怎麼樣", "好玩"],
+      "explanation": {
+        "es": "怎麼樣 pide una opinión; se responde con 我覺得… + verbo de estado (好玩).",
+        "en": "怎麼樣 asks for an opinion; respond with 我覺得… + state verb (好玩)."
+      }
+    }
+  ],
+  "readingVF": [
+    {
+      "id": "accc_b1l3_rvf_01",
+      "difficulty": "basico",
+      "titulo": "週末的運動",
+      "historia": "今天是週末，我和哥哥早上一起去打網球。我覺得打網球很好玩，哥哥不常打網球，他喜歡去游泳。晚上我們不去看電影，我們想吃越南菜。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l3_rvf_01_q1",
+          "afirmacion": "他們今天早上一起去打網球。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "El texto dice 我和哥哥早上一起去打網球。",
+            "en": "The text says 我和哥哥早上一起去打網球。"
+          }
+        },
+        {
+          "id": "accc_b1l3_rvf_01_q2",
+          "afirmacion": "哥哥常打網球，不喜歡游泳。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Dice lo contrario: 哥哥不常打網球，他喜歡去游泳。",
+            "en": "It states the opposite: the older brother rarely plays tennis and likes swimming."
+          }
+        },
+        {
+          "id": "accc_b1l3_rvf_01_q3",
+          "afirmacion": "他們今天晚上想去看電影。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "El texto dice 晚上我們不去看電影，我們想吃越南菜。",
+            "en": "The passage states they are not going to see a movie tonight; they want Vietnamese food."
+          }
+        }
+      ],
+      "targetWords": ["週末", "早上", "網球", "游泳", "電影", "越南"]
+    },
+    {
+      "id": "accc_b1l3_rvf_02",
+      "difficulty": "estandar",
+      "titulo": "陳小姐和她的朋友",
+      "historia": "陳小姐和王小姐都是美國人。她們都很喜歡聽音樂，也都喜歡學中文。學中文，她們覺得很好玩。明天晚上她們要去吃晚飯，還是去看臺灣電影呢？她們都想去。",
+      "verdadero_falso": [
+        {
+          "id": "accc_b1l3_rvf_02_q1",
+          "afirmacion": "陳小姐和王小姐都喜歡聽音樂。",
+          "es_verdadera": true,
+          "explanation": {
+            "es": "El texto afirma 她們都很喜歡聽音樂。",
+            "en": "The passage states 她們都很喜歡聽音樂."
+          }
+        },
+        {
+          "id": "accc_b1l3_rvf_02_q2",
+          "afirmacion": "她們覺得學中文不好玩。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Dice 學中文，她們覺得很好玩。",
+            "en": "It says 學中文，她們覺得很好玩 (they find studying Chinese fun)."
+          }
+        },
+        {
+          "id": "accc_b1l3_rvf_02_q3",
+          "afirmacion": "她們明天晚上都不想吃晚飯。",
+          "es_verdadera": false,
+          "explanation": {
+            "es": "Al final dice 她們都想去 (ambas quieren ir).",
+            "en": "At the end it says 她們都想去 (they both want to go)."
+          }
+        }
+      ],
+      "targetWords": ["音樂", "學", "中文", "覺得", "好玩", "晚飯"]
+    }
+  ],
+  "readingMcq": [
+    {
+      "id": "accc_b1l3_rm_01",
+      "difficulty": "basico",
+      "titulo": "明天做什麼？",
+      "historia": "林先生：妳明天晚上想做什麼？\n李小姐：我想去聽音樂。妳呢？\n林先生：我不喜歡聽音樂，我要去看棒球。\n李小姐：那我們明天一起去吃晚飯吧！好不好？\n林先生：好啊！",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l3_rm_01_q1",
+          "pregunta": "林先生明天要去看什麼？",
+          "opciones": ["電影", "籃球", "棒球", "網球"],
+          "respuesta_correcta": 2,
+          "explanation": {
+            "es": "Lin dice 我要去看棒球。",
+            "en": "Lin says 我要去看棒球."
+          }
+        },
+        {
+          "id": "accc_b1l3_rm_01_q2",
+          "pregunta": "他們明天要一起做什麼？",
+          "opciones": ["打網球", "吃晚飯", "聽音樂", "學中文"],
+          "respuesta_correcta": 1,
+          "explanation": {
+            "es": "李小姐 propone 明天一起去吃晚飯吧 y 林先生 acepta con 好啊！",
+            "en": "Miss Li suggests going to eat dinner together tomorrow and Mr. Lin agrees."
+          }
+        }
+      ],
+      "targetWords": ["明天", "晚上", "音樂", "棒球", "晚飯", "一起"]
+    },
+    {
+      "id": "accc_b1l3_rm_02",
+      "difficulty": "avanzado",
+      "titulo": "誰喜歡運動？",
+      "historia": "我們家有爸爸、媽媽、哥哥和我。爸爸和哥哥都很喜歡運動，他們常去踢足球和打籃球。媽媽不常運動，她喜歡在家看書、聽音樂。我呢？棒球、網球，我都不喜歡，我只喜歡游泳。",
+      "opcion_multiple": [
+        {
+          "id": "accc_b1l3_rm_02_q1",
+          "pregunta": "誰常去踢足球？",
+          "opciones": ["媽媽", "我和媽媽", "哥哥和我", "爸爸和哥哥"],
+          "respuesta_correcta": 3,
+          "explanation": {
+            "es": "El texto dice 爸爸和哥哥都很喜歡運動，他們常去踢足球和打籃球。",
+            "en": "The text states 爸爸和哥哥…常去踢足球和打籃球。"
+          }
+        },
+        {
+          "id": "accc_b1l3_rm_02_q2",
+          "pregunta": "「我」喜歡什麼運動？",
+          "opciones": ["游泳", "棒球", "網球", "足球"],
+          "respuesta_correcta": 0,
+          "explanation": {
+            "es": "Dice claramente 我只喜歡游泳。",
+            "en": "The narrator clearly says 我只喜歡游泳 (I only like swimming)."
+          }
+        }
+      ],
+      "targetWords": ["運動", "踢", "足球", "籃球", "游泳"]
+    }
+  ],
+  "writingPrompts": [
+    {
+      "id": "accc_b1l3_wr_01",
+      "kind": "situational",
+      "difficulty": "basico",
+      "escenario": {
+        "es": "Invitas a un amigo a ir al cine o a comer comida vietnamita mañana por la noche.",
+        "en": "Invite a friend to see a movie or eat Vietnamese food tomorrow evening."
+      },
+      "pregunta": "你會怎麼約他？",
+      "palabras_obligatorias": ["一起", "吧"],
+      "estructura_objetivo": "明天晚上我們一起去 + VP + 吧！",
+      "respuestas_modelo": [
+        "明天晚上我們一起去看電影吧！",
+        "我們明天一起去吃越南菜吧，好不好？"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Incluye 一起 antes del verbo y 吧 al final?",
+          "¿Respeta el orden temporal Mayor → Menor (明天晚上)?",
+          "¿La propuesta es natural?"
+        ],
+        "en": [
+          "Includes 一起 before the verb and 吧 at the end?",
+          "Follows larger-to-smaller time order (明天晚上)?",
+          "Natural sounding suggestion?"
+        ]
+      },
+      "targetWords": ["一起", "吧", "明天", "晚上"]
+    },
+    {
+      "id": "accc_b1l3_wr_02",
+      "kind": "required_word",
+      "difficulty": "estandar",
+      "escenario": {
+        "es": "Hablas sobre qué actividades haces y no haces a menudo en fin de semana.",
+        "en": "Talk about activities you often or rarely do on weekends."
+      },
+      "pregunta": "請用「週末」和「常」寫一個句子。",
+      "palabras_obligatorias": ["週末", "常"],
+      "estructura_objetivo": "S + 週末 + (不)常 + VP",
+      "respuestas_modelo": [
+        "我週末常去打籃球，不常看電影。",
+        "週末早上我常去游泳，也常聽音樂。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Usa 週末 y 常 (o 不常) en posición correcta antes del verbo?",
+          "¿Combina correctamente el verbo con el deporte (打籃球 / 踢足球 / 游泳)?",
+          "¿La oración es coherente y completa?"
+        ],
+        "en": [
+          "Places 週末 and 常 (or 不常) correctly before the verb?",
+          "Uses the right sport verb (打籃球 / 踢足球 / 游泳)?",
+          "Coherent and complete sentence?"
+        ]
+      },
+      "targetWords": ["週末", "常", "運動"]
+    },
+    {
+      "id": "accc_b1l3_wr_03",
+      "kind": "situational",
+      "difficulty": "avanzado",
+      "escenario": {
+        "es": "Usa la estructura tópico-comentario con 都 para expresar dos cosas que a todos en Taiwán o a ti te gustan.",
+        "en": "Use a topic-comment sentence with 都 to mention two things you or everyone in Taiwan like."
+      },
+      "pregunta": "請用「還是」或「都」寫出你的看法。",
+      "palabras_obligatorias": ["都", "覺得"],
+      "estructura_objetivo": "Tópico 1、Tópico 2，S + 都 + 覺得…",
+      "respuestas_modelo": [
+        "烏龍茶和越南菜，我都覺得很好。",
+        "打網球和看電影，我覺得都很好玩。"
+      ],
+      "rubrica": {
+        "es": [
+          "¿Menciona dos tópicos o actividades antes del comentario?",
+          "¿Usa 都 y 覺得 correctamente?",
+          "¿No mezcla 和 para unir verbos erróneamente si no es tópico?"
+        ],
+        "en": [
+          "Names two topics or activities before the comment?",
+          "Uses 都 and 覺得 correctly?",
+          "Avoids misusing 和 to join full verb predicates?"
+        ]
+      },
+      "targetWords": ["都", "覺得", "好玩"]
+    }
+  ]
+}

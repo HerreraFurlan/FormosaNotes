@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "banks": [
+    { "id": "accc-b1-l1", "book": 1, "lesson": 1, "path": "data/accc/b1-l1.json" },
+    { "id": "accc-b1-l2", "book": 1, "lesson": 2, "path": "data/accc/b1-l2.json" },
+    { "id": "accc-b1-l3", "book": 1, "lesson": 3, "path": "data/accc/b1-l3.json" },
+    { "id": "accc-b1-l4", "book": 1, "lesson": 4, "path": "data/accc/b1-l4.json" },
+    { "id": "accc-b1-l5", "book": 1, "lesson": 5, "path": "data/accc/b1-l5.json" },
+    { "id": "accc-b1-l6", "book": 1, "lesson": 6, "path": "data/accc/b1-l6.json" },
+    { "id": "accc-b1-l7", "book": 1, "lesson": 7, "path": "data/accc/b1-l7.json" },
+    { "id": "accc-b1-l8", "book": 1, "lesson": 8, "path": "data/accc/b1-l8.json" },
+    { "id": "accc-b1-l9", "book": 1, "lesson": 9, "path": "data/accc/b1-l9.json" },
+    { "id": "accc-b1-l10", "book": 1, "lesson": 10, "path": "data/accc/b1-l10.json" },
+    { "id": "accc-b1-l11", "book": 1, "lesson": 11, "path": "data/accc/b1-l11.json" },
+    { "id": "accc-b1-l12", "book": 1, "lesson": 12, "path": "data/accc/b1-l12.json" }
+  ]
+}

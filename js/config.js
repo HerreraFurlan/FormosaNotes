@@ -11,13 +11,13 @@
  * =====================================================
  */
 
-const LESSON_COUNT = 10;
+const LESSON_COUNT = 12;
 
 const APP_CONFIG = {
     app: {
         name: 'Formosa Notes',
-        version: '5.1.0',
-        dataVersion: '5.1.0',
+        version: '5.8.0',
+        dataVersion: '5.8.0',
         coreDataPath: 'data/core.json',
         // IDs de tarjetas semilla eliminadas: se purgan del localStorage al migrar
         removedSeedIds: [
@@ -29,7 +29,8 @@ const APP_CONFIG = {
             'id_mty018_zhangyijun',
             'id_mty019_maantong',
             'id_mty028_tianzhong',
-            'id_l3_bairuyu'
+            'id_l3_bairuyu',
+            'id_l11_lin'
         ],
     },
 
@@ -103,6 +104,26 @@ const APP_CONFIG = {
                 shortLabel: `B1L${num}`
             };
         })
+    },
+
+    // =====================================================
+    // 2B. CLASIFICACIÓN PARALELA TOCFL (Band A+, W1–W2+, Escalable)
+    // =====================================================
+    tocfl: {
+        allFilterId: 'todos',
+        unassignedFilterId: 'sin_tocfl',
+        manifestPath: 'data/tocfl/manifest.json',
+        officialTargets: {
+            A1: { words: 750, labelKey: 'tocflTargetA1', passAccuracy: 60 },
+            A2: { words: 1200, labelKey: 'tocflTargetA2', passAccuracy: 80, maxErrors50: 10 }
+        },
+        bands: [
+            { id: 'A', shortLabel: 'Band A', order: 2, color: '#B33A3A', bgLight: '#FADBD8' }
+        ],
+        sets: [
+            { id: 'A-W1', band: 'A', week: 1, shortLabel: 'W1' },
+            { id: 'A-W2', band: 'A', week: 2, shortLabel: 'W2' }
+        ]
     },
 
     // =====================================================
@@ -353,20 +374,50 @@ const APP_CONFIG = {
     // 6. PARÁMETROS DE EXAMEN Y CONVERSACIÓN
     // =====================================================
     exam: {
-        minWordsRequired: 10,
+        manifestPath: 'data/accc/manifest.json',
+        minWordsRequired: 5,
         defaultMaxLesson: LESSON_COUNT,
         includeUnassignedByDefault: false,
-        totalPhases: 8,
-        totalQuestions: 55,
-        phaseCountsByLength: {
-            corto: { 1: 3, 2: 5, 3: 5, 4: 5, 5: 3, 6: 3, 7: 3, 8: 3 },
-            medio: { 1: 5, 2: 10, 3: 10, 4: 10, 5: 5, 6: 5, 7: 5, 8: 5 },
-            largo: { 1: 8, 2: 15, 3: 15, 4: 15, 5: 8, 6: 8, 7: 8, 8: 8 }
-        },
-        contextBudget: {
-            maxFocusWords: 35,
-            maxSupportWords: 40,
-            maxSupportStructures: 12
+        countsByLength: {
+            corto: {
+                listeningMcq: 2,
+                listeningDictation: 2,
+                pinyin: 5,
+                classifiers: 4,
+                clozeDrag: 3,
+                sentenceScramble: 3,
+                errorSpotting: 2,
+                dialogueComplete: 2,
+                readingVF: 1,
+                readingMcq: 1,
+                writingPrompts: 1
+            },
+            medio: {
+                listeningMcq: 3,
+                listeningDictation: 3,
+                pinyin: 8,
+                classifiers: 6,
+                clozeDrag: 4,
+                sentenceScramble: 4,
+                errorSpotting: 3,
+                dialogueComplete: 3,
+                readingVF: 1,
+                readingMcq: 1,
+                writingPrompts: 2
+            },
+            largo: {
+                listeningMcq: 4,
+                listeningDictation: 4,
+                pinyin: 12,
+                classifiers: 8,
+                clozeDrag: 6,
+                sentenceScramble: 6,
+                errorSpotting: 4,
+                dialogueComplete: 4,
+                readingVF: 2,
+                readingMcq: 2,
+                writingPrompts: 3
+            }
         }
     },
 
@@ -393,16 +444,13 @@ const APP_CONFIG = {
             practiceEval: 0.1,
             convoStart: 0.4,
             convoContinue: 0.25,
-            examGen: 0.3,
             examEval: 0.1
         },
         maxTokens: {
             sentenceCheck: 1024,
-            examAreaGen: 2560,
             examEval: 2048
         },
         thinking: {
-            examAreaGen: { thinkingLevel: 'LOW', thinkingBudget: 0 },
             examEval: { thinkingLevel: 'LOW', thinkingBudget: 0 }
         }
     },
@@ -728,9 +776,25 @@ APP_CONFIG.matchesLessonFilter = (item, activeFilterIds) => {
         return true;
     }
 
+    const tocflIds = activeFilterIds
+        .filter(id => String(id).startsWith('tocfl:'))
+        .map(id => String(id).slice(6));
+    const lessonIds = activeFilterIds.filter(id => !String(id).startsWith('tocfl:'));
+
+    if (tocflIds.length > 0 && typeof APP_CONFIG.matchesTocflFilter === 'function') {
+        if (APP_CONFIG.matchesTocflFilter(item, tocflIds)) {
+            return true;
+        }
+    }
+
+    if (lessonIds.length === 0) {
+        return false;
+    }
+
     const rawLesson = item?.leccion;
     if (rawLesson === undefined || rawLesson === null || rawLesson === '') {
-        return activeFilterIds.includes(unassignedKey);
+        // Las tarjetas exclusivas de TOCFL (sin lección ACCC) no se mezclan en "Sin lección asignada"
+        return lessonIds.includes(unassignedKey) && !(item?.tocfl && item.tocfl.band);
     }
 
     const itemBook = Number(item?.libro || item?.book) || 1;
@@ -742,15 +806,15 @@ APP_CONFIG.matchesLessonFilter = (item, activeFilterIds) => {
         foundLesson = APP_CONFIG.getLessonItem(rawLesson);
     }
     if (!foundLesson) {
-        return activeFilterIds.includes(unassignedKey);
+        return lessonIds.includes(unassignedKey);
     }
 
     const lessonBook = Number(foundLesson.book) || 1;
-    if (activeFilterIds.includes(String(foundLesson.id))) {
+    if (lessonIds.includes(String(foundLesson.id))) {
         return true;
     }
     // Only match bare numeric lesson filter for Book 1 to prevent B1L1 colliding with B2L1
-    if (lessonBook === 1 && activeFilterIds.includes(String(foundLesson.number))) {
+    if (lessonBook === 1 && lessonIds.includes(String(foundLesson.number))) {
         return true;
     }
     return false;
@@ -768,7 +832,103 @@ APP_CONFIG.matchesCumulativeLesson = (item, maxLesson, includeUnassigned = false
     if (foundLesson) {
         return Number(foundLesson.number) <= Number(maxLesson);
     }
-    return !!includeUnassigned;
+    return !!includeUnassigned && !(item?.tocfl && item.tocfl.band);
+};
+
+// =====================================================
+// HELPERS DINÁMICOS TOCFL (BANDAS Y SEMANAS PARALELAS)
+// =====================================================
+
+APP_CONFIG.getAvailableTocflBands = () => {
+    return (APP_CONFIG.tocfl?.bands || []).slice();
+};
+
+APP_CONFIG.getAvailableTocflSets = () => {
+    return (APP_CONFIG.tocfl?.sets || []).slice();
+};
+
+APP_CONFIG.registerTocflSet = (setId, meta = {}) => {
+    if (!setId || !APP_CONFIG.tocfl) return null;
+    const strId = String(setId).trim();
+    const existing = (APP_CONFIG.tocfl.sets || []).find(s => s.id === strId);
+    if (existing) return existing;
+
+    const match = strId.match(/^([A-Za-z0-9]+)-W(\d+)$/i);
+    const band = String(meta.band || (match ? match[1] : 'A')).toUpperCase();
+    const week = Number.isFinite(Number(meta.week)) ? Number(meta.week) : (match ? parseInt(match[2], 10) : (APP_CONFIG.tocfl.sets.length + 1));
+    const shortLabel = meta.shortLabel || `W${week}`;
+
+    if (!APP_CONFIG.tocfl.bands.some(b => b.id === band)) {
+        const bandOrderMap = { NOVICE: 1, A: 2, B: 3, C: 4 };
+        APP_CONFIG.tocfl.bands.push({
+            id: band,
+            shortLabel: band === 'NOVICE' ? 'Novice' : `Band ${band}`,
+            order: bandOrderMap[band] || 10,
+            color: '#B33A3A',
+            bgLight: '#FADBD8'
+        });
+        APP_CONFIG.tocfl.bands.sort((a, b) => (a.order || 99) - (b.order || 99));
+    }
+
+    const item = { id: strId, band, week, shortLabel };
+    APP_CONFIG.tocfl.sets.push(item);
+    APP_CONFIG.tocfl.sets.sort((a, b) => {
+        if (a.band !== b.band) return a.band.localeCompare(b.band);
+        return (a.week || 0) - (b.week || 0);
+    });
+    return item;
+};
+
+APP_CONFIG.syncTocflFromData = (words = [], structures = []) => {
+    let added = false;
+    const scan = (list) => {
+        (list || []).forEach(it => {
+            const tocfl = it?.tocfl;
+            if (!tocfl) return;
+            const sets = Array.isArray(tocfl.sets) ? tocfl.sets : [];
+            sets.forEach(sid => {
+                if (sid && !(APP_CONFIG.tocfl?.sets || []).some(s => s.id === sid)) {
+                    APP_CONFIG.registerTocflSet(sid, { band: tocfl.band });
+                    added = true;
+                }
+            });
+        });
+    };
+    scan(words);
+    scan(structures);
+    return added;
+};
+
+APP_CONFIG.matchesTocflFilter = (item, activeFilterIds) => {
+    const allKey = APP_CONFIG.tocfl?.allFilterId || 'todos';
+    const unassignedKey = APP_CONFIG.tocfl?.unassignedFilterId || 'sin_tocfl';
+    if (!Array.isArray(activeFilterIds) || activeFilterIds.length === 0 || activeFilterIds.includes(allKey)) {
+        return true;
+    }
+
+    const tocfl = item?.tocfl;
+    if (!tocfl || !tocfl.band) {
+        return activeFilterIds.includes(unassignedKey);
+    }
+
+    if (activeFilterIds.includes(`band:${tocfl.band}`)) {
+        return true;
+    }
+
+    const sets = Array.isArray(tocfl.sets) ? tocfl.sets : [];
+    return sets.some(sid => activeFilterIds.includes(sid));
+};
+
+APP_CONFIG.getTocflShortLabel = (item) => {
+    const tocfl = item?.tocfl;
+    if (!tocfl || !tocfl.band) return '';
+    const sets = Array.isArray(tocfl.sets) ? tocfl.sets : [];
+    if (sets.length === 0) return `TOCFL ${tocfl.band}`;
+    const shortWeeks = sets.map(sid => {
+        const found = (APP_CONFIG.tocfl?.sets || []).find(s => s.id === sid);
+        return found ? found.shortLabel : sid.replace(/^[A-Za-z]+-/, '');
+    });
+    return `TOCFL ${tocfl.band} · ${shortWeeks.join('·')}`;
 };
 
 APP_CONFIG.getDBCollections = () => {

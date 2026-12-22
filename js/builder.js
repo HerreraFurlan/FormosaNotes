@@ -837,7 +837,7 @@ const initBuilder = () => {
  * soporte de clic rápido para insertar y proyección en vivo de Ghost Slots en el DOM.
  * @param {string} filter - Filtro de categoría ('todos' o una de las categorías: N, V, Adv, Conj, Prep, M, Ptc, Det, Num, Phr)
  */
-const renderWordBank = (catFilter = null, lessonFilter = null, bookFilter = null) => {
+const renderWordBank = (catFilter = null, lessonFilter = null, bookFilter = null, tocflFilter = null) => {
     const bankEl = document.getElementById('word-bank-grid');
     if (!bankEl) return;
 
@@ -865,6 +865,9 @@ const renderWordBank = (catFilter = null, lessonFilter = null, bookFilter = null
     const activeLessons = lessonFilter
         ? (Array.isArray(lessonFilter) ? lessonFilter : [lessonFilter])
         : (Array.isArray(window.currentBankLessons) ? window.currentBankLessons : ['todas']);
+    const activeTocfl = tocflFilter
+        ? (Array.isArray(tocflFilter) ? tocflFilter : [tocflFilter])
+        : (Array.isArray(window.currentBankTocfl) ? window.currentBankTocfl : ['todos']);
 
     let words = getAllWords();
     if (!activeCats.includes('todos') && activeCats.length > 0) {
@@ -875,6 +878,9 @@ const renderWordBank = (catFilter = null, lessonFilter = null, bookFilter = null
     }
     if (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.matchesLessonFilter === 'function') {
         words = words.filter(w => APP_CONFIG.matchesLessonFilter(w, activeLessons));
+    }
+    if (typeof APP_CONFIG !== 'undefined' && typeof APP_CONFIG.matchesTocflFilter === 'function') {
+        words = words.filter(w => APP_CONFIG.matchesTocflFilter(w, activeTocfl));
     }
 
     const initialBatch = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ui?.initialCardBatchSize)
@@ -1016,4 +1022,62 @@ const renderWordBank = (catFilter = null, lessonFilter = null, bookFilter = null
             renderSVOSlotBar(val.activeSlots, []);
         }
     });
+};
+
+/**
+ * Abre una estructura gramatical desde la vista Estructuras directamente en el Constructor
+ * mostrando una guía visual fija con su fórmula y ejemplo, y ajustando el banco al set TOCFL si aplica.
+ * @param {object} struct
+ */
+window.openStructureInBuilder = (struct) => {
+    if (!struct) return;
+    const builderArea = document.querySelector('#section-constructor .builder-area');
+    if (builderArea) {
+        let banner = document.getElementById('builder-target-structure-banner');
+        if (!banner) {
+            banner = document.createElement('div');
+            banner.id = 'builder-target-structure-banner';
+            banner.className = 'builder-target-structure-banner';
+            const header = builderArea.querySelector('.builder-header');
+            if (header) header.insertAdjacentElement('afterend', banner);
+            else builderArea.prepend(banner);
+        }
+
+        const tFn = (k, fb) => (typeof I18N !== 'undefined' && I18N.t(k) !== k ? I18N.t(k) : fb);
+        const goalLabel = tFn('builderTargetGoal', 'Meta gramatical');
+        const closeLabel = tFn('btnClose', 'Cerrar');
+        const firstEx = (struct.ejemplo_tradicional || '').split(/\s*\/\s*/)[0] || '';
+        const firstTrans = (typeof I18N !== 'undefined' && I18N.getStructureTranslation
+            ? I18N.getStructureTranslation(struct)
+            : (struct.ejemplo_espanol || '')).split(/\s*\/\s*/)[0] || '';
+
+        const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        banner.style.display = 'flex';
+        banner.innerHTML = `
+            <div class="target-struct-body">
+                <div class="target-struct-top">
+                    <span class="target-struct-kicker">${esc(goalLabel)}</span>
+                    <strong>${esc(struct.nombre)}</strong>
+                </div>
+                <div class="target-struct-formula">${esc(struct.formula)}</div>
+                ${firstEx ? `<div class="target-struct-example">${esc(firstEx)}${firstTrans ? ` — <span>${esc(firstTrans)}</span>` : ''}</div>` : ''}
+            </div>
+            <button type="button" class="btn-ghost btn-icon target-struct-close" title="${esc(closeLabel)}" aria-label="${esc(closeLabel)}">✕</button>
+        `;
+        banner.querySelector('.target-struct-close')?.addEventListener('click', () => {
+            banner.style.display = 'none';
+            banner.innerHTML = '';
+        });
+    }
+
+    if (struct.tocfl?.band && typeof window.setBankTocflFilter === 'function') {
+        const sets = Array.isArray(struct.tocfl.sets) && struct.tocfl.sets.length > 0
+            ? struct.tocfl.sets
+            : [`band:${struct.tocfl.band}`];
+        window.setBankTocflFilter(sets);
+    }
+
+    if (typeof window.navigateTo === 'function') {
+        window.navigateTo('constructor');
+    }
 };
