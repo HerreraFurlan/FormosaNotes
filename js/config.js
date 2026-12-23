@@ -16,8 +16,8 @@ const LESSON_COUNT = 12;
 const APP_CONFIG = {
     app: {
         name: 'Formosa Notes',
-        version: '5.8.0',
-        dataVersion: '5.8.0',
+        version: '5.8.3',
+        dataVersion: '5.8.3',
         coreDataPath: 'data/core.json',
         // IDs de tarjetas semilla eliminadas: se purgan del localStorage al migrar
         removedSeedIds: [
@@ -364,6 +364,8 @@ const APP_CONFIG = {
     ui: {
         initialCardBatchSize: 36,
         scrollBatchSize: 24,
+        initialStructureBatchSize: 12,
+        structureScrollBatchSize: 12,
         skeletonCount: 12,
         miniSkeletonCount: 24,
         cardsPerPrintPage: 6,

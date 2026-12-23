@@ -1645,12 +1645,12 @@
                             <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-exam">${tExam('active.leave')}</button>
                         </div>
                     </div>
-                    <div class="exam-stepper">
-                        ${active.map((key, i) => {
+                    <div class="exam-stepper" style="--stepper-cols: ${Math.max(1, active.length)};">
+                        ${active.map(key => {
                             const st = getAreaTotals(key);
                             return `
                                 <button type="button" class="exam-step-btn ${key === current ? 'active' : ''} ${st.completed ? 'completed' : ''}" data-area-step="${key}">
-                                    <span class="step-num">${i + 1}. ${getAreaLabel(key)}</span>
+                                    <span class="step-num">${getAreaLabel(key)}</span>
                                     <span class="step-label">${st.label}</span>
                                 </button>
                             `;

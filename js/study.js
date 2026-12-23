@@ -417,10 +417,23 @@ const getClassifierHtml = (word) => {
 };
 
 /**
+ * Estimates visual character length so ASCII spaces/slashes/punctuation do not shrink CJK words.
+ * @param {string} text
+ * @returns {number}
+ */
+const getEffectiveCharLen = (text) => {
+    let units = 0;
+    for (const ch of String(text || '')) {
+        units += /[\s/()\-·.,?!]/.test(ch) ? 0.45 : 1;
+    }
+    return Math.ceil(units);
+};
+
+/**
  * Renders the front and back faces based on current study mode.
  */
 const buildCardFacesHtml = (word) => {
-    const charLen = (word.tradicional || '').length;
+    const charLen = getEffectiveCharLen(word.tradicional);
     const lenClass = charLen <= 1 ? 'len-1' : charLen === 2 ? 'len-2' : charLen === 3 ? 'len-3' : charLen === 4 ? 'len-4' : charLen === 5 ? 'len-5' : charLen === 6 ? 'len-6' : 'len-long';
     const pinyinLenClass = (word.pinyin || '').length > 16 ? 'pinyin-long' : '';
 
@@ -622,6 +635,20 @@ const buildCardFacesHtml = (word) => {
 };
 
 /**
+ * Flips the active study card and triggers auto-play TTS identically for click, button, and keyboard.
+ */
+const flipCurrentStudyCard = () => {
+    const studyCard = document.getElementById('study-card');
+    const word = studyDeck[studyIndex];
+    if (!studyCard || !word) return;
+    const isNowFlipped = studyCard.classList.toggle('is-flipped');
+    if (isNowFlipped && window.AppTTS && window.AppTTS.getPrefs().autoPlayStudy && currentStudyMode !== 'pronunciacion') {
+        const btn = studyCard.querySelector('.card-back .study-tts-btn');
+        window.AppTTS.speak(word.tradicional, { rate: 1, buttonEl: btn });
+    }
+};
+
+/**
  * Renders the current study card and navigation controls.
  * @param {{ autoPlay?: boolean }} [options]
  */
@@ -748,21 +775,12 @@ const renderStudyCard = ({ autoPlay = true } = {}) => {
     }
     lastStudyProgressPct = progressPct;
 
-    const toggleFlip = () => {
-        if (!studyCard) return;
-        const isNowFlipped = studyCard.classList.toggle('is-flipped');
-        if (isNowFlipped && window.AppTTS && window.AppTTS.getPrefs().autoPlayStudy && currentStudyMode !== 'pronunciacion') {
-            const btn = studyCard.querySelector('.card-back .study-tts-btn');
-            window.AppTTS.speak(word.tradicional, { rate: 1, buttonEl: btn });
-        }
-    };
-
     if (autoPlay && window.AppTTS && (currentStudyMode === 'escucha' || (window.AppTTS.getPrefs().autoPlayStudy && currentStudyMode === 'pronunciacion'))) {
         const frontBtn = studyCard?.querySelector('.card-front .study-tts-btn');
         window.AppTTS.speak(word.tradicional, { rate: 1, buttonEl: frontBtn });
     }
 
-    studyWrapper?.addEventListener('click', toggleFlip);
+    studyWrapper?.addEventListener('click', flipCurrentStudyCard);
 
     // Prevent TTS button clicks from flipping the study card
     studyWrapper?.querySelectorAll('.study-card-tts-group, .tts-btn, .tts-slow-btn').forEach(el => {
@@ -771,7 +789,7 @@ const renderStudyCard = ({ autoPlay = true } = {}) => {
 
     document.getElementById('study-flip')?.addEventListener('click', (e) => {
         e.stopPropagation();
-        toggleFlip();
+        flipCurrentStudyCard();
     });
 
     document.getElementById('study-rate-again')?.addEventListener('click', (e) => {
@@ -914,17 +932,18 @@ const initStudyEventListeners = () => {
 
         if (e.code === 'Space' || e.code === 'Enter') {
             e.preventDefault();
-            const card = document.getElementById('study-card');
-            if (card) card.classList.toggle('is-flipped');
+            flipCurrentStudyCard();
         } else if (e.code === 'ArrowLeft') {
             e.preventDefault();
             if (studyIndex > 0) {
+                if (window.AppTTS) window.AppTTS.stop();
                 studyIndex--;
                 renderStudyCard();
             }
         } else if (e.code === 'ArrowRight') {
             e.preventDefault();
             if (studyDeck.length > 0) {
+                if (window.AppTTS) window.AppTTS.stop();
                 studyIndex = (studyIndex + 1) % studyDeck.length;
                 renderStudyCard();
             }

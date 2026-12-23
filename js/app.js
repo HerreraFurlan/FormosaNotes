@@ -79,6 +79,7 @@ window.currentBankTocfl = currentBankTocfl;
 
 let libraryGridObserver = null;
 let exportGridObserver = null;
+let structuresObserver = null;
 
 // Set of selected word IDs for PDF export (persists across lazy rendering batches)
 const selectedExportIds = new Set();
@@ -902,6 +903,12 @@ const renderGrid = () => {
 const renderStructures = () => {
     const listEl = document.getElementById('structures-list');
     if (!listEl) return;
+
+    if (structuresObserver) {
+        structuresObserver.disconnect();
+        structuresObserver = null;
+    }
+
     listEl.innerHTML = '';
     const db = loadDB();
     let structures = db.estructuras || [];
@@ -952,9 +959,50 @@ const renderStructures = () => {
         return;
     }
 
-    const frag = document.createDocumentFragment();
-    structures.forEach(s => frag.appendChild(createStructureCard(s)));
-    listEl.appendChild(frag);
+    const initialBatch = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ui?.initialStructureBatchSize) || 12;
+    const scrollBatch = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.ui?.structureScrollBatchSize) || 12;
+    let renderedCount = 0;
+
+    const appendNextBatch = (batchSize) => {
+        const slice = structures.slice(renderedCount, renderedCount + batchSize);
+        if (slice.length === 0) return;
+        const frag = document.createDocumentFragment();
+        slice.forEach(s => frag.appendChild(createStructureCard(s)));
+        const sentinel = listEl.querySelector('.grid-lazy-sentinel');
+        if (sentinel) {
+            listEl.insertBefore(frag, sentinel);
+        } else {
+            listEl.appendChild(frag);
+        }
+        renderedCount += slice.length;
+    };
+
+    appendNextBatch(initialBatch);
+
+    if (renderedCount < structures.length) {
+        if (typeof IntersectionObserver !== 'undefined') {
+            const sentinel = document.createElement('div');
+            sentinel.className = 'grid-lazy-sentinel';
+            sentinel.style.height = '1px';
+            sentinel.style.width = '100%';
+            listEl.appendChild(sentinel);
+
+            structuresObserver = new IntersectionObserver((entries) => {
+                if (entries.some(e => e.isIntersecting)) {
+                    appendNextBatch(scrollBatch);
+                    if (renderedCount >= structures.length) {
+                        sentinel.remove();
+                        structuresObserver?.disconnect();
+                        structuresObserver = null;
+                    }
+                }
+            }, { rootMargin: '400px' });
+
+            structuresObserver.observe(sentinel);
+        } else {
+            appendNextBatch(structures.length - renderedCount);
+        }
+    }
 };
 
 /**

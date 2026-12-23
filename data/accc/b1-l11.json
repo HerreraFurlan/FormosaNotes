@@ -296,15 +296,15 @@
       "id": "accc_b1l11_dc_02",
       "difficulty": "estandar",
       "turnos": [
-        { "hablante": "A", "texto": "明天早上我們幾點去學校？我現在有空。" },
+        { "hablante": "A", "texto": "房東說今天下午他有空，我們可以去看那間套房。" },
         { "hablante": "B", "hueco": true }
       ],
-      "opciones": ["那我們今天下午先去看套房吧。", "我已經付房租了。", "走路五分鐘就到了。", "房間的客廳空空的。"],
+      "opciones": ["好啊！那我們下午兩點一起去看看吧。", "我已經付這個月的房租了。", "廚房在客廳的左邊。", "房間裡的熱水器好像壞了。"],
       "respuesta_correcta": 0,
-      "targetWords": ["空", "那", "套房"],
+      "targetWords": ["房東", "空", "間", "套房", "那"],
       "explanation": {
-        "es": "La conjunción discursiva 那 (entonces, en ese caso) propone un plan según lo recién dicho (現在有空).",
-        "en": "The discourse conjunction 那 (then, in that case) suggests a plan based on 現在有空."
+        "es": "B acepta la propuesta de A y usa la conjunción 那 (entonces, en ese caso) para acordar la hora de ir a ver el estudio.",
+        "en": "B accepts A's suggestion and uses the conjunction 那 (then, in that case) to agree on a time to go see the studio."
       }
     },
     {
