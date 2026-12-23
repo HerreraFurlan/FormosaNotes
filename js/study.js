@@ -775,9 +775,22 @@ const renderStudyCard = ({ autoPlay = true } = {}) => {
     }
     lastStudyProgressPct = progressPct;
 
-    if (autoPlay && window.AppTTS && (currentStudyMode === 'escucha' || (window.AppTTS.getPrefs().autoPlayStudy && currentStudyMode === 'pronunciacion'))) {
+    const shouldAutoFront = autoPlay && window.AppTTS && (currentStudyMode === 'escucha' || (window.AppTTS.getPrefs().autoPlayStudy && currentStudyMode === 'pronunciacion'));
+    if (shouldAutoFront) {
         const frontBtn = studyCard?.querySelector('.card-front .study-tts-btn');
         window.AppTTS.speak(word.tradicional, { rate: 1, buttonEl: frontBtn });
+    }
+
+    if (window.AppTTS && typeof window.AppTTS.preload === 'function' && (currentStudyMode === 'escucha' || window.AppTTS.getPrefs().autoPlayStudy)) {
+        if (!shouldAutoFront) {
+            window.AppTTS.preload(word.tradicional, { rate: 1 });
+        }
+        if (studyDeck.length > 1) {
+            const nextWord = studyDeck[(studyIndex + 1) % studyDeck.length];
+            if (nextWord?.tradicional) {
+                window.AppTTS.preload(nextWord.tradicional, { rate: 1 });
+            }
+        }
     }
 
     studyWrapper?.addEventListener('click', flipCurrentStudyCard);

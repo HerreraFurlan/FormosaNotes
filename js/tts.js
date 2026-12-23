@@ -23,9 +23,62 @@
     let prefs = { ...DEFAULT_PREFS };
     let currentAudio = null;
     let currentObjectUrl = null;
+    let currentSourceNode = null;
+    let audioCtx = null;
+    let lastAudioEndAt = 0;
     let activeButtonEl = null;
     let dbPromise = null;
     let requestCounter = 0;
+
+    const decodedBufferCache = new Map();
+    const MAX_DECODED_BUFFERS = 40;
+    const AUDIO_COLD_IDLE_MS = 4000;
+    const COLD_WAKE_PAD_MS = 180;
+    const WARM_PAD_MS = 35;
+
+    const getAudioContext = () => {
+        if (audioCtx) return audioCtx;
+        const AudioCtx = typeof window !== 'undefined'
+            ? (window.AudioContext || window.webkitAudioContext)
+            : null;
+        if (!AudioCtx) return null;
+        try {
+            audioCtx = new AudioCtx();
+        } catch {
+            audioCtx = null;
+        }
+        return audioCtx;
+    };
+
+    const unlockAudioContext = () => {
+        const ctx = getAudioContext();
+        if (ctx && ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+        }
+    };
+
+    const cacheDecodedBuffer = (key, buffer) => {
+        if (!key || !buffer) return;
+        if (decodedBufferCache.has(key)) {
+            decodedBufferCache.delete(key);
+        }
+        decodedBufferCache.set(key, buffer);
+        if (decodedBufferCache.size > MAX_DECODED_BUFFERS) {
+            const oldestKey = decodedBufferCache.keys().next().value;
+            decodedBufferCache.delete(oldestKey);
+        }
+    };
+
+    const prependSilenceToBuffer = (ctx, buffer, padMs) => {
+        if (!ctx || !buffer || !padMs || padMs <= 0) return buffer;
+        const padSamples = Math.max(1, Math.round((ctx.sampleRate * padMs) / 1000));
+        const padded = ctx.createBuffer(buffer.numberOfChannels, padSamples + buffer.length, buffer.sampleRate);
+        for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+            const dest = padded.getChannelData(ch);
+            dest.set(buffer.getChannelData(ch), padSamples);
+        }
+        return padded;
+    };
 
     // --------------------------------------------------
     // Preferences
@@ -141,6 +194,7 @@
     };
 
     const clearCache = async () => {
+        decodedBufferCache.clear();
         const db = await openCacheDB();
         if (!db) return;
         return new Promise((resolve) => {
@@ -167,6 +221,14 @@
 
     const stop = () => {
         requestCounter++;
+        if (currentSourceNode) {
+            try {
+                currentSourceNode.onended = null;
+                currentSourceNode.stop(0);
+                currentSourceNode.disconnect();
+            } catch (_) {}
+            currentSourceNode = null;
+        }
         if (currentAudio) {
             try {
                 currentAudio.pause();
@@ -182,7 +244,9 @@
         }
         if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
             try {
-                window.speechSynthesis.cancel();
+                if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                    window.speechSynthesis.cancel();
+                }
             } catch (_) {}
         }
         clearActiveButtonState();
@@ -196,7 +260,7 @@
             .trim();
     };
 
-    const playBlob = (blob, reqId, buttonEl) => {
+    const playBlobWithHtmlAudio = (blob, reqId, buttonEl) => {
         return new Promise((resolve, reject) => {
             if (reqId !== requestCounter) {
                 resolve(false);
@@ -205,9 +269,23 @@
             const url = URL.createObjectURL(blob);
             currentObjectUrl = url;
             const audio = new Audio(url);
+            audio.preload = 'auto';
             currentAudio = audio;
 
+            let started = false;
+            let readyTimer = null;
+
+            const clearReadyListeners = () => {
+                if (readyTimer) {
+                    clearTimeout(readyTimer);
+                    readyTimer = null;
+                }
+                audio.removeEventListener('canplaythrough', triggerPlay);
+                audio.removeEventListener('loadeddata', triggerPlay);
+            };
+
             const cleanup = () => {
+                clearReadyListeners();
                 if (currentObjectUrl === url) {
                     URL.revokeObjectURL(url);
                     currentObjectUrl = null;
@@ -228,6 +306,7 @@
             };
 
             audio.onended = () => {
+                lastAudioEndAt = Date.now();
                 cleanup();
                 resolve(true);
             };
@@ -237,11 +316,100 @@
                 reject(err);
             };
 
-            audio.play().catch((err) => {
-                cleanup();
-                reject(err);
-            });
+            const triggerPlay = () => {
+                if (started) return;
+                started = true;
+                clearReadyListeners();
+                if (reqId !== requestCounter) {
+                    cleanup();
+                    resolve(false);
+                    return;
+                }
+                try {
+                    audio.currentTime = 0;
+                } catch (_) {}
+                audio.play().catch((err) => {
+                    cleanup();
+                    reject(err);
+                });
+            };
+
+            if (audio.readyState >= 3) {
+                triggerPlay();
+            } else {
+                audio.addEventListener('canplaythrough', triggerPlay, { once: true });
+                audio.addEventListener('loadeddata', triggerPlay, { once: true });
+                readyTimer = setTimeout(triggerPlay, 250);
+            }
         });
+    };
+
+    const playBlob = async (blob, reqId, buttonEl, cacheKey = null) => {
+        if (reqId !== requestCounter) return false;
+
+        const ctx = getAudioContext();
+        if (!ctx) {
+            return playBlobWithHtmlAudio(blob, reqId, buttonEl);
+        }
+
+        try {
+            const isCold = ctx.state !== 'running'
+                || lastAudioEndAt === 0
+                || (Date.now() - lastAudioEndAt) > AUDIO_COLD_IDLE_MS;
+
+            if (ctx.state === 'suspended') {
+                await ctx.resume();
+            }
+            if (reqId !== requestCounter) return false;
+
+            let decoded = cacheKey ? decodedBufferCache.get(cacheKey) : null;
+            if (!decoded) {
+                const arrBuf = await blob.arrayBuffer();
+                if (reqId !== requestCounter) return false;
+                decoded = await ctx.decodeAudioData(arrBuf);
+                if (cacheKey) cacheDecodedBuffer(cacheKey, decoded);
+            }
+            if (reqId !== requestCounter) return false;
+
+            const padMs = isCold ? COLD_WAKE_PAD_MS : WARM_PAD_MS;
+            const bufferToPlay = prependSilenceToBuffer(ctx, decoded, padMs);
+
+            return await new Promise((resolve) => {
+                if (reqId !== requestCounter) {
+                    resolve(false);
+                    return;
+                }
+                const source = ctx.createBufferSource();
+                source.buffer = bufferToPlay;
+                source.connect(ctx.destination);
+                currentSourceNode = source;
+
+                if (buttonEl) {
+                    buttonEl.classList.remove('is-loading');
+                    buttonEl.classList.add('is-speaking');
+                }
+
+                source.onended = () => {
+                    lastAudioEndAt = Date.now();
+                    if (currentSourceNode === source) {
+                        try {
+                            source.disconnect();
+                        } catch (_) {}
+                        currentSourceNode = null;
+                    }
+                    if (activeButtonEl === buttonEl) {
+                        clearActiveButtonState();
+                    }
+                    resolve(true);
+                };
+
+                source.start(0);
+            });
+        } catch (err) {
+            console.warn('Web Audio playback failed, falling back to HTMLAudio:', err);
+            if (reqId !== requestCounter) return false;
+            return playBlobWithHtmlAudio(blob, reqId, buttonEl);
+        }
     };
 
     // --------------------------------------------------
@@ -310,7 +478,19 @@
                     resolve(false);
                 };
 
-                window.speechSynthesis.speak(utter);
+                delayMs(60).then(() => {
+                    if (reqId !== requestCounter) {
+                        if (activeButtonEl === buttonEl) clearActiveButtonState();
+                        resolve(false);
+                        return;
+                    }
+                    try {
+                        window.speechSynthesis.speak(utter);
+                    } catch {
+                        clearActiveButtonState();
+                        resolve(false);
+                    }
+                });
             } catch {
                 clearActiveButtonState();
                 resolve(false);
@@ -421,7 +601,8 @@
                 }
 
                 if (blob) {
-                    await playBlob(blob, reqId, null);
+                    const turnCacheKey = `v2|${turn.accent}|${turn.gender}|${turn.rate}|${turn.text}`;
+                    await playBlob(blob, reqId, null, turnCacheKey);
                 } else {
                     await speakWithWebSpeech(turn.text, { accent: turn.accent, rate: turn.rate, buttonEl: null, reqId });
                 }
@@ -474,7 +655,7 @@
             const cachedBlob = await getCachedBlob(cacheKey);
             if (reqId !== requestCounter) return false;
             if (cachedBlob) {
-                await playBlob(cachedBlob, reqId, buttonEl);
+                await playBlob(cachedBlob, reqId, buttonEl, cacheKey);
                 return true;
             }
         } catch (err) {
@@ -498,7 +679,7 @@
                     if (reqId !== requestCounter) return false;
                     // Save in background for future 0ms playback
                     putCachedBlob(cacheKey, blob);
-                    await playBlob(blob, reqId, buttonEl);
+                    await playBlob(blob, reqId, buttonEl, cacheKey);
                     return true;
                 }
             } catch (err) {
@@ -521,6 +702,10 @@
         if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
             window.speechSynthesis.getVoices();
         }
+
+        // Pre-unlock shared AudioContext on first user gesture to eliminate cold-start clipping
+        window.addEventListener('pointerdown', unlockAudioContext, { once: true, capture: true });
+        window.addEventListener('keydown', unlockAudioContext, { once: true, capture: true });
 
         document.addEventListener('click', (e) => {
             const btn = e.target.closest('.tts-btn, .tts-slow-btn');
